@@ -1,0 +1,12 @@
+build/
+*.gguf
+*.bin
+*.pte
+/models/**/weights/
+/results/raw/
+__pycache__/
+.venv/
+local.properties
+.gradle/
+/app/build/
+.env

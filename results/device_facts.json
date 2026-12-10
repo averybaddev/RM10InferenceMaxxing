@@ -1,0 +1,438 @@
+{
+  "cleared": {
+    "raw_dir": "step0-cleared-20261210-202223",
+    "props": {
+      "ro.product.model": "NX789J",
+      "ro.product.device": "NX789J",
+      "ro.product.manufacturer": "nubia",
+      "ro.soc.manufacturer": "QTI",
+      "ro.soc.model": "SM8750",
+      "ro.board.platform": "sun",
+      "ro.build.version.release": "16",
+      "ro.build.version.sdk": "36",
+      "ro.build.version.security_patch": "2026-08-01",
+      "ro.build.display.id": "RedMagicOS11.0.6_EU",
+      "ro.boot.verifiedbootstate": "green",
+      "ro.config.low_ram": "",
+      "ro.lmk.use_minfree_levels": "",
+      "ro.vendor.qti.va_aosp.support": "1",
+      "persist.vendor.qti.npu.enabled": ""
+    },
+    "kernel": "Linux localhost 6.6.92-android15-8-g3637f4904cf5-ab13944661-4k #1 SMP PREEMPT Sat Aug 16 00:04:49 UTC 2025 aarch64 Toybox",
+    "cpus": [
+      {
+        "cpu": 0,
+        "max_mhz": 3532,
+        "cluster": "0,1,2,3,4,5"
+      },
+      {
+        "cpu": 1,
+        "max_mhz": 3532,
+        "cluster": "0,1,2,3,4,5"
+      },
+      {
+        "cpu": 2,
+        "max_mhz": 3532,
+        "cluster": "0,1,2,3,4,5"
+      },
+      {
+        "cpu": 3,
+        "max_mhz": 3532,
+        "cluster": "0,1,2,3,4,5"
+      },
+      {
+        "cpu": 4,
+        "max_mhz": 3532,
+        "cluster": "0,1,2,3,4,5"
+      },
+      {
+        "cpu": 5,
+        "max_mhz": 3532,
+        "cluster": "0,1,2,3,4,5"
+      },
+      {
+        "cpu": 6,
+        "max_mhz": 4320,
+        "cluster": "6,7"
+      },
+      {
+        "cpu": 7,
+        "max_mhz": 4320,
+        "cluster": "6,7"
+      }
+    ],
+    "caches": [
+      "cpu0 L1 Data size= line= shared=0",
+      "cpu0 L1 Instruction size= line= shared=0",
+      "cpu0 L2 Unified size= line= shared=0-5",
+      "cpu7 L1 Data size= line= shared=7",
+      "cpu7 L1 Instruction size= line= shared=7",
+      "cpu7 L2 Unified size= line= shared=6-7"
+    ],
+    "cpu_features": [
+      "Features\t: fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm jscvt fcma lrcpc dcpop sha3 sm3 sm4 asimddp sha512 asimdfhm dit uscat ilrcpc flagm ssbs sb paca pacg dcpodp flagm2 frint i8mm bf16 rng bti ecv afp rpres",
+      "CPU implementer\t: 0x51",
+      "CPU variant\t: 0x4",
+      "CPU part\t: 0x001"
+    ],
+    "meminfo": [
+      "MemTotal:       11429508 kB",
+      "MemFree:          935904 kB",
+      "MemAvailable:    4634496 kB",
+      "Cached:          3874708 kB",
+      "Mlocked:          197656 kB",
+      "SwapTotal:      12582908 kB",
+      "SwapFree:        9631660 kB",
+      "AnonHugePages:      4096 kB",
+      "ShmemHugePages:        0 kB"
+    ],
+    "zram": [],
+    "thp": [
+      "[always] madvise never"
+    ],
+    "gpu": {
+      "gpu_model": "Adreno830v2",
+      "max_gpuclk": "",
+      "min_clock_mhz": "",
+      "max_clock_mhz": "",
+      "devfreq/available_frequencies": ""
+    },
+    "thermal": [
+      "IsStatusOverride: false",
+      "Thermal Status: 0",
+      "\tTemperature{mValue=3.778, mType=6, mName=vbat, mStatus=0}",
+      "\tTemperature{mValue=41.5, mType=9, mName=nsp5, mStatus=0}",
+      "\tTemperature{mValue=41.5, mType=9, mName=nsp4, mStatus=0}",
+      "\tTemperature{mValue=41.1, mType=9, mName=nsp3, mStatus=0}",
+      "\tTemperature{mValue=42.4, mType=1, mName=GPU7, mStatus=0}",
+      "\tTemperature{mValue=42.8, mType=1, mName=GPU5, mStatus=0}",
+      "\tTemperature{mValue=42.4, mType=1, mName=GPU3, mStatus=0}",
+      "\tTemperature{mValue=36.0, mType=2, mName=battery, mStatus=0}",
+      "\tTemperature{mValue=42.0, mType=1, mName=GPU1, mStatus=0}",
+      "\tTemperature{mValue=42.4, mType=1, mName=GPU0, mStatus=0}",
+      "\tTemperature{mValue=46.5, mType=0, mName=CPU0, mStatus=0}",
+      "\tTemperature{mValue=41.9, mType=9, mName=nsp2, mStatus=0}",
+      "\tTemperature{mValue=42.8, mType=0, mName=CPU7, mStatus=0}",
+      "\tTemperature{mValue=45.7, mType=0, mName=CPU5, mStatus=0}",
+      "\tTemperature{mValue=41.7, mType=1, mName=GPU2, mStatus=0}",
+      "\tTemperature{mValue=36.0, mType=8, mName=socd, mStatus=0}",
+      "\tTemperature{mValue=46.1, mType=0, mName=CPU2, mStatus=0}",
+      "\tTemperature{mValue=46.9, mType=0, mName=CPU4, mStatus=0}",
+      "\tTemperature{mValue=41.9, mType=9, mName=nsp6, mStatus=0}",
+      "\tTemperature{mValue=45.7, mType=0, mName=CPU1, mStatus=0}",
+      "\tTemperature{mValue=42.4, mType=1, mName=GPU6, mStatus=0}",
+      "\tTemperature{mValue=45.3, mType=0, mName=CPU3, mStatus=0}",
+      "\tTemperature{mValue=42.4, mType=1, mName=GPU4, mStatus=0}",
+      "\tTemperature{mValue=39.759, mType=3, mName=skin, mStatus=0}",
+      "\tTemperature{mValue=41.5, mType=9, mName=nsp0, mStatus=0}",
+      "\tTemperature{mValue=42.4, mType=0, mName=CPU6, mStatus=0}",
+      "\tTemperature{mValue=-40.96, mType=17, mName=alps, mStatus=0}",
+      "\tTemperature{mValue=41.9, mType=9, mName=nsp1, mStatus=0}",
+      "\tTemperature{mValue=0.0, mType=7, mName=ibat, mStatus=0}",
+      "\tCoolingDevice{mValue=2, mType=1, mName=battery}",
+      "\tCoolingDevice{mValue=0, mType=5, mName=cdsp}",
+      "\tCoolingDevice{mValue=0, mType=2, mName=cpufreq-cpu0}",
+      "\tCoolingDevice{mValue=3, mType=3, mName=gpu}",
+      "\tCoolingDevice{mValue=0, mType=2, mName=thermal-pause-2}",
+      "\tCoolingDevice{mValue=0, mType=2, mName=thermal-pause-20}",
+      "\tCoolingDevice{mValue=0, mType=2, mName=thermal-pause-8}",
+      "\tCoolingDevice{mValue=0, mType=2, mName=thermal-pause-1}",
+      "\tCoolingDevice{mValue=0, mType=2, mName=thermal-pause-4}",
+      "\tCoolingDevice{mValue=0, mType=2, mName=cpufreq-cpu6}",
+      "\tCoolingDevice{mValue=0, mType=9, mName=display-fps}",
+      "\tCoolingDevice{mValue=0, mType=5, mName=cdsp_hw}",
+      "\tCoolingDevice{mValue=0, mType=2, mName=thermal-pause-40}",
+      "\tCoolingDevice{mValue=0, mType=2, mName=thermal-pause-10}",
+      "\tCoolingDevice{mValue=0, mType=2, mName=thermal-pause-80}"
+    ],
+    "battery": [
+      "  AC powered: false",
+      "  USB powered: true",
+      "  Max charging voltage: 5000000",
+      "  status: 2",
+      "  level: 64",
+      "  voltage: 8075",
+      " Time when the latest updated value of the voltage was sent via battery changed broadcast: +9d13h19m14s243ms",
+      " The last voltage value sent via the battery changed broadcast: 8076",
+      "  temperature: 360",
+      "  Capacity level: -1"
+    ],
+    "npu": {
+      "nodes": [
+        "ls: /dev/adsprpc-*: No such file or directory",
+        "",
+        "crw-r--r-- 1 system system 10, 104 1971-09-30 13:28 /dev/fastrpc-adsp-secure",
+        "crw-rw-r-- 1 system system 10, 107 1971-09-30 13:28 /dev/fastrpc-cdsp",
+        "crw-r--r-- 1 system system 10, 108 1971-09-30 13:28 /dev/fastrpc-cdsp-secure",
+        "",
+        "/dev/dma_heap:",
+        "total 0",
+        "cr--r--r-- 1 system system 249,  10 1971-09-30 13:28 qcom,cma-secure-cdsp",
+        "cr--r--r-- 1 system system 249,   4 1971-09-30 13:28 qcom,display",
+        "cr--r--r-- 1 system system 249,   5 1971-09-30 13:28 qcom,qseecom",
+        "cr--r--r-- 1 system system 249,   6 1971-09-30 13:28 qcom,qseecom-ta",
+        "cr--r--r-- 1 system system 249,   3 1971-09-30 13:28 qcom,secure-non-pixel",
+        "cr--r--r-- 1 system system 249,   2 1971-09-30 13:28 qcom,secure-pixel",
+        "cr--r--r-- 1 system system 249,   9 1971-09-30 13:28 qcom,secure-sp-modem",
+        "cr--r--r-- 1 system system 249,   8 1971-09-30 13:28 qcom,secure-sp-tz",
+        "cr--r--r-- 1 system system 249,   7 1971-09-30 13:28 qcom,sp-hlos",
+        "cr--r--r-- 1 system system 249,   0 1971-09-30 13:28 qcom,system",
+        "cr--r--r-- 1 system system 249,   1 1971-09-30 13:28 system"
+      ],
+      "libs": [
+        "libQnnHtp.so",
+        "libQnnHtpNetRunExtensions.so",
+        "libQnnHtpPrepare.so",
+        "libQnnHtpProfilingReader.so",
+        "libQnnHtpV79.so",
+        "libQnnHtpV79CalculatorStub.so",
+        "libQnnHtpV79Stub.so",
+        "libQnnJsonProfilingReader.so",
+        "libQnnSaver.so",
+        "libQnnSystem.so",
+        "libadsprpc.so",
+        "libcdsprpc.so",
+        "libhalide_hexagon_host.so",
+        "libDspIOProxy_skel.so",
+        "libQnnHtpV79Skel.so",
+        "libadsp_jpege_skel.so",
+        "libdsp_streamer_binning.so",
+        "libdsp_streamer_qvrcam_receiver.so",
+        "libeye_tracking_dsp_sample_skel.so",
+        "libhalide_hexagon_remote_skel.so",
+        "libhme_dsp_skel.so",
+        "libmctfengine_skel.so",
+        "libmlawbpostproc_dsp_skel.so",
+        "libqvr_3dof_tracker_skel.so",
+        "libqvr_cam_dsp_driver_skel.so",
+        "libqvr_dsp_driver_skel.so",
+        "libtracker_6dof_skel_8450.so"
+      ],
+      "unsigned_pd_adb_shell": "works (see results/npu_access.json)"
+    },
+    "opencl": [
+      "-rw-r--r-- 1 root root  87504 2009-01-01 01:00 /system/vendor/lib64/libOpenCL.so",
+      "-rw-r--r-- 1 root root 200392 2009-01-01 01:00 /system/vendor/lib64/libOpenCL_adreno.so",
+      "-rw-r--r-- 1 root root  87504 2009-01-01 01:00 /vendor/lib64/libOpenCL.so",
+      "-rw-r--r-- 1 root root 200392 2009-01-01 01:00 /vendor/lib64/libOpenCL_adreno.so",
+      "vulkan.adreno.so"
+    ],
+    "selinux": [
+      "Enforcing",
+      "uid=2000(shell) gid=2000(shell) groups=2000(shell),1004(input),1007(log),1011(adb),1015(sdcard_rw),1028(sdcard_r),1078(ext_data_rw),1079(ext_obb_rw),3001(net_bt_admin),3002(net_bt),3003(inet),3006(net_bw_stats),3009(readproc),3011(uhid),3012(readtracefs) context=u:r:shell:s0"
+    ],
+    "cpu_bandwidth": {
+      "tool": "membw",
+      "buffer_mb": 1024,
+      "reps": 7,
+      "cpu_order": [
+        7,
+        6,
+        5,
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "dram": [
+        {
+          "threads": 1,
+          "mode": "read",
+          "gbps_median": 58.7,
+          "gbps_best": 60.08
+        },
+        {
+          "threads": 1,
+          "mode": "write",
+          "gbps_median": 29.0,
+          "gbps_best": 29.8
+        },
+        {
+          "threads": 1,
+          "mode": "copy",
+          "gbps_median": 40.95,
+          "gbps_best": 42.81
+        },
+        {
+          "threads": 2,
+          "mode": "read",
+          "gbps_median": 67.32,
+          "gbps_best": 68.13
+        },
+        {
+          "threads": 2,
+          "mode": "write",
+          "gbps_median": 30.79,
+          "gbps_best": 33.51
+        },
+        {
+          "threads": 2,
+          "mode": "copy",
+          "gbps_median": 39.52,
+          "gbps_best": 41.49
+        },
+        {
+          "threads": 6,
+          "mode": "read",
+          "gbps_median": 62.41,
+          "gbps_best": 66.05
+        },
+        {
+          "threads": 6,
+          "mode": "write",
+          "gbps_median": 28.37,
+          "gbps_best": 29.21
+        },
+        {
+          "threads": 6,
+          "mode": "copy",
+          "gbps_median": 40.37,
+          "gbps_best": 40.55
+        },
+        {
+          "threads": 8,
+          "mode": "read",
+          "gbps_median": 64.18,
+          "gbps_best": 65.38
+        },
+        {
+          "threads": 8,
+          "mode": "write",
+          "gbps_median": 28.95,
+          "gbps_best": 30.25
+        },
+        {
+          "threads": 8,
+          "mode": "copy",
+          "gbps_median": 40.04,
+          "gbps_best": 40.21
+        }
+      ],
+      "cache_sweep_prime_core_read": [
+        {
+          "kib": 16,
+          "gbps_median": 143.21,
+          "gbps_best": 143.84
+        },
+        {
+          "kib": 32,
+          "gbps_median": 146.97,
+          "gbps_best": 147.16
+        },
+        {
+          "kib": 64,
+          "gbps_median": 145.4,
+          "gbps_best": 145.81
+        },
+        {
+          "kib": 128,
+          "gbps_median": 68.52,
+          "gbps_best": 69.08
+        },
+        {
+          "kib": 256,
+          "gbps_median": 67.29,
+          "gbps_best": 67.64
+        },
+        {
+          "kib": 512,
+          "gbps_median": 67.37,
+          "gbps_best": 68.47
+        },
+        {
+          "kib": 1024,
+          "gbps_median": 66.76,
+          "gbps_best": 67.04
+        },
+        {
+          "kib": 2048,
+          "gbps_median": 65.52,
+          "gbps_best": 66.05
+        },
+        {
+          "kib": 4096,
+          "gbps_median": 64.49,
+          "gbps_best": 64.62
+        },
+        {
+          "kib": 8192,
+          "gbps_median": 55.48,
+          "gbps_best": 57.96
+        },
+        {
+          "kib": 16384,
+          "gbps_median": 62.41,
+          "gbps_best": 62.54
+        },
+        {
+          "kib": 32768,
+          "gbps_median": 62.14,
+          "gbps_best": 62.58
+        },
+        {
+          "kib": 65536,
+          "gbps_median": 62.21,
+          "gbps_best": 62.41
+        },
+        {
+          "kib": 131072,
+          "gbps_median": 61.87,
+          "gbps_best": 62.08
+        },
+        {
+          "kib": 262144,
+          "gbps_median": 62.08,
+          "gbps_best": 62.6
+        }
+      ]
+    },
+    "gpu_bandwidth": {
+      "tool": "clbw",
+      "device": "QUALCOMM Adreno(TM) 830",
+      "version": "OpenCL 3.0 Adreno(TM) 830",
+      "driver": "OpenCL 3.0 QUALCOMM build: 0800.72 Compiler E031.47.18.49",
+      "max_alloc_mb": 1024,
+      "global_mem_mb": 5580,
+      "buffer_mb": 512,
+      "global": 262144,
+      "local": 256,
+      "results": [
+        {
+          "mode": "read",
+          "gbps_median": 38.86,
+          "gbps_best": 44.79
+        },
+        {
+          "mode": "write",
+          "gbps_median": 47.98,
+          "gbps_best": 50.52
+        },
+        {
+          "mode": "copy",
+          "gbps_median": 22.92,
+          "gbps_best": 25.92
+        }
+      ]
+    },
+    "cpu_read_gbps_best": 68.13,
+    "memory_ceiling": {
+      "start_mem_available_mb": 4636,
+      "peak_held_mb": 6528,
+      "peak_swap_mb": 6350,
+      "survived_hold": false,
+      "killed": true,
+      "mem_available_at_peak_mb": 340,
+      "steps": 52
+    },
+    "run_conditions": {
+      "samples": 20,
+      "max_thermal_status": 0,
+      "headroom10s_min": 0.65,
+      "headroom10s_max": 0.682,
+      "battery_pct_start": 64,
+      "battery_pct_end": 64,
+      "battery_temp_c_max": 36.0
+    }
+  }
+}

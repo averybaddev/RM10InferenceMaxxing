@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-10",
+  "device": "NX789J (RedMagic 10 Pro), SM8750, RedMagicOS11.0.6_EU, Android 16, SELinux enforcing, unrooted",
+  "qairt_version": "2.50.0.260828",
+  "hexagon_arch": "v79",
+  "context": "adb shell (uid 2000)",
+  "qnn_platform_validator_dsp": "Passed",
+  "unsigned_pd_adb_shell": true,
+  "evidence": "qnn-platform-validator calculator test passes with ADSP_LIBRARY_PATH pointing at QAIRT's lib/hexagon-v79/unsigned (libCalculator_skel.so). The phone has no calculator skel of its own; without our directory the same test fails with error -6 'use testsig if using unsigned images'. So our unsigned skel ran on the cDSP.",
+  "unsigned_pd_in_app": "untested (Step 5 / app wrapper)",
+  "vendor_qnn_libs_present": "libQnnHtpV79Stub.so, libQnnHtpV79Skel.so, libQnnHtp.so in /vendor (version unknown); we ship our own QAIRT copies",
+  "fastrpc_nodes": "/dev/fastrpc-cdsp crw-rw-r-- system:system; still usable from shell via libcdsprpc"
+}
