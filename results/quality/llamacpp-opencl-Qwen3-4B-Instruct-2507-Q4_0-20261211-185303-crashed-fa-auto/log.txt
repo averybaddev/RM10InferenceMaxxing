@@ -1,0 +1,22 @@
+0.00.318.717 W load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.08.068.478 I cmn          init: llama threadpool init, n_threads = 2
+0.09.948.399 I 
+0.09.948.477 I system_info: n_threads = 2 (n_threads_batch = 2) / 8 | CPU : NEON = 1 | ARM_FMA = 1 | FP16_VA = 1 | MATMUL_INT8 = 1 | DOTPROD = 1 | REPACK = 1 | 
+0.09.963.657 I kl_divergence: computing over 40 chunks, n_ctx=512, batch_size=512, n_seq=1
+/home/miles/RM10InferenceMaxxing/native/engines/llamacpp/llama.cpp/ggml/src/ggml-opencl/ops/../cl-common.h:1025: GGML_ASSERT(0) failed
+0.10.020.940 E ggml_opencl: clEnqueueNDRangeKernel(queue, kernel, work_dim, NULL, global_work_size, local_work_size, 0, NULL, NULL) error -54 at /home/miles/RM10InferenceMaxxing/native/engines/llamacpp/llama.cpp/ggml/src/ggml-opencl/ops/../cl-common.h:1025
+0: 0x5812753184 
+1: 0x5812753090 
+2: 0x5812753308 
+3: 0x58127097d8 
+4: 0x58126a85b0 
+5: 0x58126c9660 
+6: 0x58126334b8 
+7: 0x581276a980 
+8: 0x5812380dd8 
+9: 0x581238088c 
+10: 0x58123825a0 
+11: 0x5812142fac 
+12: 0x581213de34 
+13: 0x7e854b06fc __libc_init
+Aborted 

@@ -1,0 +1,133 @@
+{
+  "dir": "opencl-Qwen3-4B-Instruct-2507-Q4_0-threadsel-20261211-185504",
+  "tests": [
+    {
+      "test": "pp512",
+      "threads": 1,
+      "cpu_mask": "0x80",
+      "tok_s_median": 271.97,
+      "tok_s_min": 271.97,
+      "tok_s_max": 271.97,
+      "reps": 1,
+      "model_type": "qwen3 4B Q4_0",
+      "model_size_bytes": 2369816064,
+      "backend": "OpenCL"
+    },
+    {
+      "test": "tg128",
+      "threads": 1,
+      "cpu_mask": "0x80",
+      "tok_s_median": 21.09,
+      "tok_s_min": 21.09,
+      "tok_s_max": 21.09,
+      "reps": 1,
+      "model_type": "qwen3 4B Q4_0",
+      "model_size_bytes": 2369816064,
+      "backend": "OpenCL"
+    },
+    {
+      "test": "pp512",
+      "threads": 4,
+      "cpu_mask": "0xf0",
+      "tok_s_median": 268.18,
+      "tok_s_min": 268.18,
+      "tok_s_max": 268.18,
+      "reps": 1,
+      "model_type": "qwen3 4B Q4_0",
+      "model_size_bytes": 2369816064,
+      "backend": "OpenCL"
+    },
+    {
+      "test": "tg128",
+      "threads": 4,
+      "cpu_mask": "0xf0",
+      "tok_s_median": 21.08,
+      "tok_s_min": 21.08,
+      "tok_s_max": 21.08,
+      "reps": 1,
+      "model_type": "qwen3 4B Q4_0",
+      "model_size_bytes": 2369816064,
+      "backend": "OpenCL"
+    },
+    {
+      "test": "pp512",
+      "threads": 8,
+      "cpu_mask": "0xff",
+      "tok_s_median": 270.34,
+      "tok_s_min": 270.34,
+      "tok_s_max": 270.34,
+      "reps": 1,
+      "model_type": "qwen3 4B Q4_0",
+      "model_size_bytes": 2369816064,
+      "backend": "OpenCL"
+    },
+    {
+      "test": "tg128",
+      "threads": 8,
+      "cpu_mask": "0xff",
+      "tok_s_median": 21.07,
+      "tok_s_min": 21.07,
+      "tok_s_max": 21.07,
+      "reps": 1,
+      "model_type": "qwen3 4B Q4_0",
+      "model_size_bytes": 2369816064,
+      "backend": "OpenCL"
+    }
+  ],
+  "best": {
+    "pp512": {
+      "test": "pp512",
+      "threads": 1,
+      "cpu_mask": "0x80",
+      "tok_s_median": 271.97,
+      "tok_s_min": 271.97,
+      "tok_s_max": 271.97,
+      "reps": 1,
+      "model_type": "qwen3 4B Q4_0",
+      "model_size_bytes": 2369816064,
+      "backend": "OpenCL"
+    },
+    "tg128": {
+      "test": "tg128",
+      "threads": 1,
+      "cpu_mask": "0x80",
+      "tok_s_median": 21.09,
+      "tok_s_min": 21.09,
+      "tok_s_max": 21.09,
+      "reps": 1,
+      "model_type": "qwen3 4B Q4_0",
+      "model_size_bytes": 2369816064,
+      "backend": "OpenCL"
+    }
+  },
+  "conditions": {
+    "samples": 117,
+    "max_thermal_status": 0,
+    "headroom10s_max": 0.683,
+    "battery_pct": [
+      72,
+      71
+    ],
+    "battery_temp_c_max": 32.0,
+    "battery_current_ua_mean": -377256,
+    "bypass_charging_likely": false
+  },
+  "mode_start": {
+    "benchhost_perf_mode": "300",
+    "fan_manual": "100",
+    "fan_mode": "0",
+    "game_scene_pkg": "dev.rm10.benchhost",
+    "game_mode_on_off": "2",
+    "usb_powered": "true"
+  },
+  "mode_end": {
+    "benchhost_perf_mode": "300",
+    "fan_manual": "100",
+    "fan_mode": "0",
+    "game_scene_pkg": "dev.rm10.benchhost",
+    "game_mode_on_off": "2",
+    "usb_powered": "true"
+  },
+  "aborted": null,
+  "llamacpp_commit": "03ab4fa02a8cedfb6f2ff5b26245df9319179502"
+}

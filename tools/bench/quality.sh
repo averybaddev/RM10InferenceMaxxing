@@ -12,7 +12,7 @@
 # llama.cpp with llama-perplexity --kl-divergence, Genie with genie_kld (teacher-forced
 # custom sampler, see native/engines/genie/genie_kld.cpp).
 # Env: CHUNKS=40  REF_GGUF=~/models/.../Qwen3-4B-Instruct-2507-F16.gguf
-#      WIKI=~/models/data/wt2/wikitext-2-raw/wiki.test.raw  THREADS=8 MASK=ff (llama.cpp)
+#      WIKI=~/models/data/wt2/wikitext-2-raw/wiki.test.raw  THREADS=8 MASK=ff LLAMA_EXTRA="-ngl 99" (llama.cpp)
 set -euo pipefail
 ROOTQ=$(cd "$(dirname "$0")/../.." && pwd)
 CHUNKS=${CHUNKS:-40}
@@ -47,7 +47,7 @@ case $cmd in
     trap 'kill $WD 2>/dev/null || true' EXIT
     adb shell "cd $DEV_DIR/llamacpp-$variant && ./llama-perplexity -m $DEV_DIR/models/$(basename "$model") \
       --kl-divergence-base $DB --kl-divergence -c 512 -b 512 --chunks $CHUNKS \
-      -t ${THREADS:-8} -C 0x${MASK:-ff} --cpu-strict 1" > "$out/log.txt" 2>&1
+      -t ${THREADS:-8} -C 0x${MASK:-ff} --cpu-strict 1 ${LLAMA_EXTRA:-}" > "$out/log.txt" 2>&1
     python3 - "$out" <<'PY'
 import json, re, sys
 t = open(sys.argv[1] + "/log.txt").read()
