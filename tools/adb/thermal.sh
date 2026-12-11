@@ -7,12 +7,16 @@
 #   BATT_RESUME_C=37  wait_cool will not start a run above this
 #   COOL_HEADROOM=0.65  ... nor while 10 s thermal headroom is above this
 #   COOL_TIMEOUT_S=1800 give up waiting after this long
+#   BATT_MIN_PCT=15   watchdog stops the run below this charge: Qualcomm's
+#                     low-battery throttle (socd) goes severe near 10%, which
+#                     would skew results (bypass charging does not charge)
 BATT_ABORT_C=${BATT_ABORT_C:-42}
 BATT_RESUME_C=${BATT_RESUME_C:-37}
 COOL_HEADROOM=${COOL_HEADROOM:-0.65}
 COOL_TIMEOUT_S=${COOL_TIMEOUT_S:-1800}
+BATT_MIN_PCT=${BATT_MIN_PCT:-15}
 
-# Prints "status headroom batt_c age_s" from the newest bench-host sample.
+# Prints "status headroom batt_c age_s batt_pct" from the newest bench-host sample.
 rm10_state() {
   local line now
   line=$(adb logcat -d -s RM10:I 2>/dev/null | grep thermal_status | tail -1)
@@ -22,9 +26,9 @@ import json, sys
 line, now = sys.argv[1], sys.argv[2]
 try:
     r = json.loads(line[line.index("{"):])
-    print(r["thermal_status"], r["headroom10s"], r["battery_temp_dc"] / 10, int(float(now) - r["unix"]))
+    print(r["thermal_status"], r["headroom10s"], r["battery_temp_dc"] / 10, int(float(now) - r["unix"]), r["battery_pct"])
 except Exception:
-    print("-1 -1 -1 9999")
+    print("-1 -1 -1 9999 -1")
 ' "$line" "$now"
 }
 
@@ -38,9 +42,12 @@ rm10_ensure_benchhost() {
 
 # Blocks until thermal status 0, headroom <= COOL_HEADROOM and battery <= BATT_RESUME_C.
 rm10_wait_cool() {
-  local start=$SECONDS st hr bt age
+  local start=$SECONDS st hr bt age pct
   while :; do
-    read -r st hr bt age < <(rm10_state)
+    read -r st hr bt age pct < <(rm10_state)
+    if [ "$pct" -ge 0 ] && [ "$pct" -lt "$BATT_MIN_PCT" ]; then
+      echo "  battery at ${pct}% (< ${BATT_MIN_PCT}%): not starting another run" >&2; return 1
+    fi
     if [ "$age" -gt 10 ]; then
       echo "  bench host log is stale (${age}s); reopening it" >&2
       rm10_ensure_benchhost || return 1; sleep 2; continue
@@ -60,9 +67,14 @@ rm10_wait_cool() {
 # reaches BATT_ABORT_C, and creates the file $2 so the runner knows.
 # Usage: rm10_watchdog llama-bench "$out/ABORTED" & WD=$!; ...; kill $WD
 rm10_watchdog() {
-  local pattern=$1 flag=$2 st hr bt age
+  local pattern=$1 flag=$2 st hr bt age pct
   while :; do
-    read -r st hr bt age < <(rm10_state)
+    read -r st hr bt age pct < <(rm10_state)
+    if [ "$pct" -ge 0 ] && [ "$pct" -lt "$BATT_MIN_PCT" ]; then
+      adb shell "pkill -x $pattern" >/dev/null 2>&1
+      echo "battery ${pct}% < ${BATT_MIN_PCT}%: killed $pattern at $(date -Is)" >> "$flag"
+      echo "  WATCHDOG: battery ${pct}%, benchmark killed" >&2
+    fi
     if python3 -c "import sys; sys.exit(not ($bt >= $BATT_ABORT_C))"; then
       adb shell "pkill -x $pattern" >/dev/null 2>&1
       echo "battery ${bt}C >= ${BATT_ABORT_C}C: killed $pattern at $(date -Is)" >> "$flag"

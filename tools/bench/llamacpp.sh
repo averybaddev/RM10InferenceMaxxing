@@ -55,7 +55,7 @@ for tm in $THREADS; do
     case $test in pp*) args="-p $n -n 0" ;; tg*) args="-p 0 -n $n" ;; *) echo "bad test $test" >&2; exit 1 ;; esac
     for r in $(seq 1 "$REPS"); do
       rm10_wait_cool || { echo "aborting: could not cool down" >&2; exit 1; }
-      read -r st hr bt age < <(rm10_state)
+      read -r st hr bt age _pct < <(rm10_state)
       printf '%-7s t=%s mask=0x%s rep %s/%s  (start: status=%s headroom=%s battery=%sC)\n' \
         "$test" "$t" "$mask" "$r" "$REPS" "$st" "$hr" "$bt"
       f="$out/t$t-$mask-$test-r$r"

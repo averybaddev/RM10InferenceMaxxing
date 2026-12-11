@@ -1,0 +1,85 @@
+{
+  "dir": "cpu-Qwen3-4B-Instruct-2507-Q4_0-baseline-tg-20261211-112026",
+  "tests": [
+    {
+      "test": "tg128",
+      "threads": 6,
+      "cpu_mask": "0xfc",
+      "tok_s_median": 25.29,
+      "tok_s_min": 24.7,
+      "tok_s_max": 25.35,
+      "reps": 5,
+      "model_type": "qwen3 4B Q4_0",
+      "model_size_bytes": 2369816064,
+      "backend": "CPU"
+    },
+    {
+      "test": "tg512",
+      "threads": 6,
+      "cpu_mask": "0xfc",
+      "tok_s_median": 21.89,
+      "tok_s_min": 20.02,
+      "tok_s_max": 22.23,
+      "reps": 5,
+      "model_type": "qwen3 4B Q4_0",
+      "model_size_bytes": 2369816064,
+      "backend": "CPU"
+    }
+  ],
+  "best": {
+    "tg128": {
+      "test": "tg128",
+      "threads": 6,
+      "cpu_mask": "0xfc",
+      "tok_s_median": 25.29,
+      "tok_s_min": 24.7,
+      "tok_s_max": 25.35,
+      "reps": 5,
+      "model_type": "qwen3 4B Q4_0",
+      "model_size_bytes": 2369816064,
+      "backend": "CPU"
+    },
+    "tg512": {
+      "test": "tg512",
+      "threads": 6,
+      "cpu_mask": "0xfc",
+      "tok_s_median": 21.89,
+      "tok_s_min": 20.02,
+      "tok_s_max": 22.23,
+      "reps": 5,
+      "model_type": "qwen3 4B Q4_0",
+      "model_size_bytes": 2369816064,
+      "backend": "CPU"
+    }
+  },
+  "conditions": {
+    "samples": 1600,
+    "max_thermal_status": 0,
+    "headroom10s_max": 0.959,
+    "battery_pct": [
+      19,
+      21
+    ],
+    "battery_temp_c_max": 39.0,
+    "battery_current_ua_mean": 107299,
+    "bypass_charging_likely": false
+  },
+  "mode_start": {
+    "benchhost_perf_mode": "300",
+    "fan_manual": "100",
+    "fan_mode": "0",
+    "game_scene_pkg": "dev.rm10.benchhost",
+    "game_mode_on_off": "2",
+    "usb_powered": "true"
+  },
+  "mode_end": {
+    "benchhost_perf_mode": "300",
+    "fan_manual": "100",
+    "fan_mode": "0",
+    "game_scene_pkg": "dev.rm10.benchhost",
+    "game_mode_on_off": "2",
+    "usb_powered": "true"
+  },
+  "aborted": null,
+  "llamacpp_commit": "03ab4fa02a8cedfb6f2ff5b26245df9319179502"
+}
