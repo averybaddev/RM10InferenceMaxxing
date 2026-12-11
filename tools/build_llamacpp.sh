@@ -2,6 +2,10 @@
 # Build llama.cpp (pinned submodule) for the phone, CPU backend.
 #   tools/build_llamacpp.sh cpu        -> build/llamacpp-cpu
 #   tools/build_llamacpp.sh cpu-kleidi -> build/llamacpp-cpu-kleidi (Arm KleidiAI micro-kernels)
+#   tools/build_llamacpp.sh opencl     -> build/llamacpp-opencl (Adreno GPU backend + CPU)
+#     needs ~/src/OpenCL-Headers and an NDK build of ~/src/OpenCL-ICD-Loader (build-ndk/):
+#     the loader is only linked for the libOpenCL.so soname; on the phone the vendor
+#     /vendor/lib64/libOpenCL.so is used.
 # Parallelism is capped (JOBS, default 6; one link at a time): a full -j LTO link
 # OOM-killed the PC (14 GB RAM) once.
 # Flags match llama.cpp's own Snapdragon preset (armv8.7a+fp16+dotprod+i8mm, LTO, no OpenMP).
@@ -15,6 +19,9 @@ extra=()
 case $variant in
   cpu) ;;
   cpu-kleidi) extra+=(-DGGML_CPU_KLEIDIAI=ON) ;;
+  opencl) CL=${OPENCL_SRC:-$HOME/src}
+    extra+=(-DGGML_OPENCL=ON -DGGML_OPENCL_EMBED_KERNELS=ON -DGGML_OPENCL_USE_ADRENO_KERNELS=ON
+            -DOpenCL_INCLUDE_DIR="$CL/OpenCL-Headers" -DOpenCL_LIBRARY="$CL/OpenCL-ICD-Loader/build-ndk/libOpenCL.so") ;;
   *) echo "unknown variant $variant" >&2; exit 1 ;;
 esac
 FLAGS="-march=armv8.7a+fp16+dotprod+i8mm -fvectorize -ffp-model=fast -fno-finite-math-only -flto=thin -D_GNU_SOURCE"

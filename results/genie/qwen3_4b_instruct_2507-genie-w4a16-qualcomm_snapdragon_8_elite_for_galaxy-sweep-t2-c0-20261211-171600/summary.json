@@ -1,0 +1,84 @@
+{
+  "dir": "qwen3_4b_instruct_2507-genie-w4a16-qualcomm_snapdragon_8_elite_for_galaxy-sweep-t2-c0-20261211-171600",
+  "engine": "genie",
+  "tests": {
+    "pp512": {
+      "tok_s": {
+        "median": 2190.71,
+        "min": 2173.91,
+        "max": 2207.51
+      },
+      "ttft_ms": {
+        "median": 234.1,
+        "min": 232.4,
+        "max": 235.8
+      },
+      "init_s": {
+        "median": 3.99,
+        "min": 3.95,
+        "max": 4.02
+      },
+      "reps": 2,
+      "n_prompt": [
+        512
+      ],
+      "n_gen": [
+        0
+      ]
+    },
+    "tg128": {
+      "tok_s": {
+        "median": 22.63,
+        "min": 22.52,
+        "max": 22.74
+      },
+      "ttft_ms": {
+        "median": 57.3,
+        "min": 46.7,
+        "max": 67.9
+      },
+      "init_s": {
+        "median": 3.88,
+        "min": 3.52,
+        "max": 4.23
+      },
+      "reps": 2,
+      "n_prompt": [
+        1
+      ],
+      "n_gen": [
+        128
+      ]
+    }
+  },
+  "conditions": {
+    "samples": 83,
+    "max_thermal_status": 0,
+    "headroom10s_max": 0.751,
+    "battery_pct": [
+      81,
+      81
+    ],
+    "battery_temp_c_max": 35.0,
+    "battery_current_ua_mean": -63867,
+    "bypass_charging_likely": false
+  },
+  "mode_start": {
+    "benchhost_perf_mode": "300",
+    "fan_manual": "100",
+    "fan_mode": "0",
+    "game_scene_pkg": "dev.rm10.benchhost",
+    "game_mode_on_off": "2",
+    "usb_powered": "true"
+  },
+  "mode_end": {
+    "benchhost_perf_mode": "300",
+    "fan_manual": "100",
+    "fan_mode": "0",
+    "game_scene_pkg": "dev.rm10.benchhost",
+    "game_mode_on_off": "2",
+    "usb_powered": "true"
+  },
+  "aborted": null,
+  "qairt": "/home/miles/qairt/qairt/2.51.0.260929"
+}

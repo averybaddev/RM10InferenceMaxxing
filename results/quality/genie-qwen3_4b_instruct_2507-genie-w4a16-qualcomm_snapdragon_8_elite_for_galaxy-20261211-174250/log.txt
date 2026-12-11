@@ -1,0 +1,55 @@
+n_ctx=512 n_vocab=151936 chunks 0..7 of 40, scored/chunk=255
+[INFO]  "Using create From Binary"
+[INFO]  "Allocated total size = 343933440 across 8 buffers"
+[1] ppl=7.4418 kld=0.09530 same_top=90.20%
+[2] ppl=10.8806 kld=0.09796 same_top=89.22%
+[3] ppl=10.2950 kld=0.11330 same_top=88.24%
+[4] ppl=10.1581 kld=0.11062 same_top=87.16%
+[5] ppl=10.3729 kld=0.11047 same_top=86.59%
+[6] ppl=10.7678 kld=0.10842 same_top=86.67%
+[7] ppl=11.1010 kld=0.10928 same_top=86.72%
+[8] ppl=11.6483 kld=0.11766 same_top=85.59%
+n_ctx=512 n_vocab=151936 chunks 8..15 of 40, scored/chunk=255
+[INFO]  "Using create From Binary"
+[INFO]  "Allocated total size = 343933440 across 8 buffers"
+[9] ppl=20.5163 kld=0.12958 same_top=85.10%
+[10] ppl=20.7117 kld=0.12548 same_top=84.51%
+[11] ppl=17.8880 kld=0.12811 same_top=84.44%
+[12] ppl=17.3293 kld=0.12973 same_top=83.73%
+[13] ppl=18.3968 kld=0.12481 same_top=83.92%
+[14] ppl=15.7876 kld=0.13047 same_top=84.25%
+[15] ppl=14.8358 kld=0.13018 same_top=84.43%
+[16] ppl=14.9528 kld=0.12624 same_top=84.41%
+n_ctx=512 n_vocab=151936 chunks 16..23 of 40, scored/chunk=255
+[INFO]  "Using create From Binary"
+[INFO]  "Allocated total size = 343933440 across 8 buffers"
+[17] ppl=3.8793 kld=0.07931 same_top=85.88%
+[18] ppl=6.8619 kld=0.11122 same_top=86.47%
+[19] ppl=7.7126 kld=0.10597 same_top=85.49%
+[20] ppl=8.7145 kld=0.10893 same_top=86.18%
+[21] ppl=8.2699 kld=0.11001 same_top=85.96%
+[22] ppl=8.5839 kld=0.10923 same_top=86.01%
+[23] ppl=7.6667 kld=0.10387 same_top=86.67%
+[24] ppl=6.8518 kld=0.10038 same_top=87.16%
+n_ctx=512 n_vocab=151936 chunks 24..31 of 40, scored/chunk=255
+[INFO]  "Using create From Binary"
+[INFO]  "Allocated total size = 343933440 across 8 buffers"
+[25] ppl=5.1424 kld=0.13284 same_top=84.71%
+[26] ppl=5.1414 kld=0.11628 same_top=85.69%
+[27] ppl=4.9350 kld=0.11062 same_top=87.71%
+[28] ppl=5.0365 kld=0.10494 same_top=88.53%
+[29] ppl=5.8368 kld=0.10108 same_top=88.16%
+[30] ppl=6.1120 kld=0.10420 same_top=87.58%
+[31] ppl=6.3022 kld=0.09937 same_top=88.01%
+[32] ppl=6.6287 kld=0.10531 same_top=87.70%
+n_ctx=512 n_vocab=151936 chunks 32..39 of 40, scored/chunk=255
+[INFO]  "Using create From Binary"
+[INFO]  "Allocated total size = 343933440 across 8 buffers"
+[33] ppl=5.4212 kld=0.11882 same_top=85.88%
+[34] ppl=7.8610 kld=0.12148 same_top=85.49%
+[35] ppl=9.1162 kld=0.12853 same_top=84.84%
+[36] ppl=10.7259 kld=0.12141 same_top=84.90%
+[37] ppl=11.9813 kld=0.12217 same_top=84.78%
+[38] ppl=12.3253 kld=0.12449 same_top=85.16%
+[39] ppl=11.6242 kld=0.11964 same_top=85.27%
+[40] ppl=11.9536 kld=0.11781 same_top=85.25%

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Repeatable NPU-access check: QNN validator with QAIRT's unsigned v79 skels.
-# QAIRT_ROOT defaults to ~/qairt/qairt/2.50.0.260828.
+# QAIRT_ROOT defaults to ~/qairt/qairt/2.51.0.260929.
 set -euo pipefail; source "$(dirname "$0")/common.sh"
-Q=${QAIRT_ROOT:-$HOME/qairt/qairt/2.50.0.260828}; D=$DEV_DIR/qnn
+Q=${QAIRT_ROOT:-$HOME/qairt/qairt/2.51.0.260929}; D=$DEV_DIR/qnn
 adb shell mkdir -p $D/dsp_unsigned >/dev/null
 adb push $Q/bin/aarch64-android/qnn-platform-validator $Q/lib/aarch64-android/{libQnnHtp.so,libQnnHtpV79Stub.so,libQnnHtpV79CalculatorStub.so,libQnnHtpPrepare.so,libQnnSystem.so} $D/ >/dev/null
 adb push $Q/lib/hexagon-v79/unsigned/. $D/dsp_unsigned/ >/dev/null

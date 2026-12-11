@@ -1,0 +1,14 @@
+{
+  "chunks": 40,
+  "count": 10200,
+  "ppl": 9.888813463675264,
+  "ppl_err": 0.2923158307582986,
+  "ppl_base": 9.206260794303951,
+  "ln_ppl_ratio": 0.07152039137254906,
+  "kld_mean": 0.11347941723529412,
+  "kld_err": 0.002884026292662602,
+  "same_top_pct": 86.01960784313725,
+  "rms_p_diff_pct": 10.536879755895294,
+  "max_p_diff_pct": 98.75954985999999,
+  "note": "chunks 0-31 run 17:42-18:00, chunks 32-39 run 18:28 after a pause (same binary/config)"
+}

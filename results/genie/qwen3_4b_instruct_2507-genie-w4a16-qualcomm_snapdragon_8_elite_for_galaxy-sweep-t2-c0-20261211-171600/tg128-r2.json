@@ -1,0 +1,72 @@
+{
+  "header": {
+    "header_version": {
+      "major": 0,
+      "minor": 1,
+      "patch": 0
+    },
+    "version": {
+      "major": 0,
+      "minor": 1,
+      "patch": 0
+    },
+    "artifact_type": "GENIE_PROFILE"
+  },
+  "metadata": {
+    "timestamp": 628078916802
+  },
+  "components": [
+    {
+      "name": "dialog0",
+      "type": "dialog",
+      "events": [
+        {
+          "type": "GenieDialog_create",
+          "duration": 4233405,
+          "start": 628078927379,
+          "stop": 628083160784,
+          "init-time": {
+            "value": 4227914,
+            "unit": "us"
+          }
+        },
+        {
+          "type": "GenieDialog_query",
+          "duration": 5652708,
+          "start": 628083172887,
+          "stop": 628088825595,
+          "num-prompt-tokens": {
+            "value": 1,
+            "unit": ""
+          },
+          "prompt-processing-rate": {
+            "value": 14.725154876708984,
+            "unit": "toks/sec"
+          },
+          "time-to-first-token": {
+            "value": 67911,
+            "unit": "us"
+          },
+          "num-generated-tokens": {
+            "value": 128,
+            "unit": ""
+          },
+          "token-generation-rate": {
+            "value": 22.740711212158203,
+            "unit": "toks/sec"
+          },
+          "token-generation-time": {
+            "value": 5584776,
+            "unit": "us"
+          }
+        },
+        {
+          "type": "GenieDialog_free",
+          "duration": 280110,
+          "start": 628088825602,
+          "stop": 628089105712
+        }
+      ]
+    }
+  ]
+}
