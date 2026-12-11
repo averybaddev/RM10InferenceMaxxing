@@ -1,0 +1,167 @@
+{
+  "dir": "cpu-Qwen3-4B-Instruct-2507-Q4_0-baseline-20261211-001542-rise-heatsoaked-partial",
+  "tests": [
+    {
+      "test": "pp512",
+      "threads": 2,
+      "cpu_mask": "0xc0",
+      "tok_s_median": 69.89,
+      "tok_s_min": 69.27,
+      "tok_s_max": 70.3,
+      "reps": 5,
+      "model_type": "qwen3 4B Q4_0",
+      "model_size_bytes": 2369816064,
+      "backend": "CPU"
+    },
+    {
+      "test": "pp2048",
+      "threads": 2,
+      "cpu_mask": "0xc0",
+      "tok_s_median": 52.32,
+      "tok_s_min": 51.77,
+      "tok_s_max": 53.24,
+      "reps": 5,
+      "model_type": "qwen3 4B Q4_0",
+      "model_size_bytes": 2369816064,
+      "backend": "CPU"
+    },
+    {
+      "test": "tg128",
+      "threads": 2,
+      "cpu_mask": "0xc0",
+      "tok_s_median": 17.77,
+      "tok_s_min": 17.47,
+      "tok_s_max": 19.46,
+      "reps": 5,
+      "model_type": "qwen3 4B Q4_0",
+      "model_size_bytes": 2369816064,
+      "backend": "CPU"
+    },
+    {
+      "test": "tg512",
+      "threads": 2,
+      "cpu_mask": "0xc0",
+      "tok_s_median": 15.65,
+      "tok_s_min": 15.51,
+      "tok_s_max": 16.43,
+      "reps": 5,
+      "model_type": "qwen3 4B Q4_0",
+      "model_size_bytes": 2369816064,
+      "backend": "CPU"
+    },
+    {
+      "test": "pp512",
+      "threads": 4,
+      "cpu_mask": "0xf0",
+      "tok_s_median": 85.62,
+      "tok_s_min": 85.17,
+      "tok_s_max": 87.25,
+      "reps": 5,
+      "model_type": "qwen3 4B Q4_0",
+      "model_size_bytes": 2369816064,
+      "backend": "CPU"
+    },
+    {
+      "test": "pp2048",
+      "threads": 4,
+      "cpu_mask": "0xf0",
+      "tok_s_median": 57.99,
+      "tok_s_min": 57.47,
+      "tok_s_max": 58.07,
+      "reps": 5,
+      "model_type": "qwen3 4B Q4_0",
+      "model_size_bytes": 2369816064,
+      "backend": "CPU"
+    },
+    {
+      "test": "tg128",
+      "threads": 4,
+      "cpu_mask": "0xf0",
+      "tok_s_median": 21.48,
+      "tok_s_min": 21.13,
+      "tok_s_max": 21.61,
+      "reps": 5,
+      "model_type": "qwen3 4B Q4_0",
+      "model_size_bytes": 2369816064,
+      "backend": "CPU"
+    },
+    {
+      "test": "tg512",
+      "threads": 4,
+      "cpu_mask": "0xf0",
+      "tok_s_median": 17.82,
+      "tok_s_min": 17.4,
+      "tok_s_max": 18.53,
+      "reps": 5,
+      "model_type": "qwen3 4B Q4_0",
+      "model_size_bytes": 2369816064,
+      "backend": "CPU"
+    }
+  ],
+  "best": {
+    "pp512": {
+      "test": "pp512",
+      "threads": 4,
+      "cpu_mask": "0xf0",
+      "tok_s_median": 85.62,
+      "tok_s_min": 85.17,
+      "tok_s_max": 87.25,
+      "reps": 5,
+      "model_type": "qwen3 4B Q4_0",
+      "model_size_bytes": 2369816064,
+      "backend": "CPU"
+    },
+    "pp2048": {
+      "test": "pp2048",
+      "threads": 4,
+      "cpu_mask": "0xf0",
+      "tok_s_median": 57.99,
+      "tok_s_min": 57.47,
+      "tok_s_max": 58.07,
+      "reps": 5,
+      "model_type": "qwen3 4B Q4_0",
+      "model_size_bytes": 2369816064,
+      "backend": "CPU"
+    },
+    "tg128": {
+      "test": "tg128",
+      "threads": 4,
+      "cpu_mask": "0xf0",
+      "tok_s_median": 21.48,
+      "tok_s_min": 21.13,
+      "tok_s_max": 21.61,
+      "reps": 5,
+      "model_type": "qwen3 4B Q4_0",
+      "model_size_bytes": 2369816064,
+      "backend": "CPU"
+    },
+    "tg512": {
+      "test": "tg512",
+      "threads": 4,
+      "cpu_mask": "0xf0",
+      "tok_s_median": 17.82,
+      "tok_s_min": 17.4,
+      "tok_s_max": 18.53,
+      "reps": 5,
+      "model_type": "qwen3 4B Q4_0",
+      "model_size_bytes": 2369816064,
+      "backend": "CPU"
+    }
+  },
+  "conditions": {
+    "samples": 1031,
+    "max_thermal_status": 3,
+    "headroom10s_max": 1.209,
+    "battery_pct": [
+      52,
+      44
+    ],
+    "battery_temp_c_max": 46.0,
+    "battery_current_ua_mean": -662683,
+    "bypass_charging_likely": false
+  },
+  "mode_start": null,
+  "mode_end": null,
+  "aborted": null,
+  "llamacpp_commit": null
+}

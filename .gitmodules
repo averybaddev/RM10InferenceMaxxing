@@ -1,0 +1,3 @@
+[submodule "native/engines/llamacpp/llama.cpp"]
+	path = native/engines/llamacpp/llama.cpp
+	url = https://github.com/ggml-org/llama.cpp

@@ -1,0 +1,1 @@
+Stopped early 2026-12-11: Rise mode, no cooldown gating, phone charging over USB. Reached thermal status 3 and 46 C battery. Kept as a heat-soaked data point, NOT a baseline.
