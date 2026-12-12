@@ -1,0 +1,61 @@
+{
+  "dir": "opencl-Qwen3-4B-Instruct-2507-Q4_0-pp8192-nowarmup-20261212-165108",
+  "tests": [
+    {
+      "test": "pp8192",
+      "threads": 2,
+      "cpu_mask": "0xc0",
+      "tok_s_median": 105.51,
+      "tok_s_min": 105.43,
+      "tok_s_max": 105.52,
+      "reps": 3,
+      "model_type": "qwen3 4B Q4_0",
+      "model_size_bytes": 2369816064,
+      "backend": "OpenCL"
+    }
+  ],
+  "best": {
+    "pp8192": {
+      "test": "pp8192",
+      "threads": 2,
+      "cpu_mask": "0xc0",
+      "tok_s_median": 105.51,
+      "tok_s_min": 105.43,
+      "tok_s_max": 105.52,
+      "reps": 3,
+      "model_type": "qwen3 4B Q4_0",
+      "model_size_bytes": 2369816064,
+      "backend": "OpenCL"
+    }
+  },
+  "conditions": {
+    "samples": 1485,
+    "max_thermal_status": 3,
+    "headroom10s_max": 1.025,
+    "battery_pct": [
+      89,
+      91
+    ],
+    "battery_temp_c_max": 41.0,
+    "battery_current_ua_mean": 87799,
+    "bypass_charging_likely": false
+  },
+  "mode_start": {
+    "benchhost_perf_mode": "300",
+    "fan_manual": "100",
+    "fan_mode": "0",
+    "game_scene_pkg": "dev.rm10.benchhost",
+    "game_mode_on_off": "2",
+    "usb_powered": "true"
+  },
+  "mode_end": {
+    "benchhost_perf_mode": "300",
+    "fan_manual": "100",
+    "fan_mode": "0",
+    "game_scene_pkg": "dev.rm10.benchhost",
+    "game_mode_on_off": "2",
+    "usb_powered": "true"
+  },
+  "aborted": null,
+  "llamacpp_commit": "03ab4fa02a8cedfb6f2ff5b26245df9319179502"
+}
