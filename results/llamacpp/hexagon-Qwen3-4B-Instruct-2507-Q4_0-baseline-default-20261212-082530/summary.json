@@ -1,0 +1,126 @@
+{
+  "dir": "hexagon-Qwen3-4B-Instruct-2507-Q4_0-baseline-default-20261212-082530",
+  "tests": [
+    {
+      "test": "pp2048",
+      "threads": 6,
+      "cpu_mask": "0xfc",
+      "tok_s_median": 2789,
+      "tok_s_min": 2729.02,
+      "tok_s_max": 2812.52,
+      "reps": 5,
+      "model_type": "qwen3 4B Q4_0",
+      "model_size_bytes": 2369816064,
+      "backend": "HTP"
+    },
+    {
+      "test": "pp512",
+      "threads": 6,
+      "cpu_mask": "0xfc",
+      "tok_s_median": 3103.23,
+      "tok_s_min": 3061.85,
+      "tok_s_max": 3133.81,
+      "reps": 5,
+      "model_type": "qwen3 4B Q4_0",
+      "model_size_bytes": 2369816064,
+      "backend": "HTP"
+    },
+    {
+      "test": "pp8192",
+      "threads": 6,
+      "cpu_mask": "0xfc",
+      "tok_s_median": 1108.37,
+      "tok_s_min": 1084.55,
+      "tok_s_max": 1118.29,
+      "reps": 4,
+      "model_type": "qwen3 4B Q4_0",
+      "model_size_bytes": 2369816064,
+      "backend": "HTP"
+    },
+    {
+      "test": "tg128",
+      "threads": 6,
+      "cpu_mask": "0xfc",
+      "tok_s_median": 22.3,
+      "tok_s_min": 22.3,
+      "tok_s_max": 22.3,
+      "reps": 1,
+      "model_type": "qwen3 4B Q4_0",
+      "model_size_bytes": 2369816064,
+      "backend": "HTP"
+    }
+  ],
+  "best": {
+    "pp2048": {
+      "test": "pp2048",
+      "threads": 6,
+      "cpu_mask": "0xfc",
+      "tok_s_median": 2789,
+      "tok_s_min": 2729.02,
+      "tok_s_max": 2812.52,
+      "reps": 5,
+      "model_type": "qwen3 4B Q4_0",
+      "model_size_bytes": 2369816064,
+      "backend": "HTP"
+    },
+    "pp512": {
+      "test": "pp512",
+      "threads": 6,
+      "cpu_mask": "0xfc",
+      "tok_s_median": 3103.23,
+      "tok_s_min": 3061.85,
+      "tok_s_max": 3133.81,
+      "reps": 5,
+      "model_type": "qwen3 4B Q4_0",
+      "model_size_bytes": 2369816064,
+      "backend": "HTP"
+    },
+    "pp8192": {
+      "test": "pp8192",
+      "threads": 6,
+      "cpu_mask": "0xfc",
+      "tok_s_median": 1108.37,
+      "tok_s_min": 1084.55,
+      "tok_s_max": 1118.29,
+      "reps": 4,
+      "model_type": "qwen3 4B Q4_0",
+      "model_size_bytes": 2369816064,
+      "backend": "HTP"
+    },
+    "tg128": {
+      "test": "tg128",
+      "threads": 6,
+      "cpu_mask": "0xfc",
+      "tok_s_median": 22.3,
+      "tok_s_min": 22.3,
+      "tok_s_max": 22.3,
+      "reps": 1,
+      "model_type": "qwen3 4B Q4_0",
+      "model_size_bytes": 2369816064,
+      "backend": "HTP"
+    }
+  },
+  "conditions": {
+    "samples": 662,
+    "max_thermal_status": 0,
+    "headroom10s_max": 0.877,
+    "battery_pct": [
+      33,
+      33
+    ],
+    "battery_temp_c_max": 38.0,
+    "battery_current_ua_mean": 62782,
+    "bypass_charging_likely": false
+  },
+  "mode_start": {
+    "benchhost_perf_mode": "300",
+    "fan_manual": "100",
+    "fan_mode": "0",
+    "game_scene_pkg": "dev.rm10.benchhost",
+    "game_mode_on_off": "2",
+    "usb_powered": "true"
+  },
+  "mode_end": null,
+  "aborted": null,
+  "llamacpp_commit": "03ab4fa02a8cedfb6f2ff5b26245df9319179502"
+}

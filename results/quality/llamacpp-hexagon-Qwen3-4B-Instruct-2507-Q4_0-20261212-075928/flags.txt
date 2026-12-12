@@ -1,0 +1,1 @@
+GGML_HEXAGON_MM_SELECT=2 --device HTP0 -ngl 99 -fa on

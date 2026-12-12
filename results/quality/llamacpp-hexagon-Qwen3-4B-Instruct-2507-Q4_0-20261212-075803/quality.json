@@ -1,0 +1,9 @@
+{
+  "ppl": 9.515724,
+  "ppl_base": 9.206261,
+  "ln_ppl_ratio": 0.033062,
+  "kld_mean": 0.059906,
+  "same_top_pct": 89.402,
+  "rms_p_diff_pct": 7.776,
+  "max_p_diff_pct": 84.728
+}
