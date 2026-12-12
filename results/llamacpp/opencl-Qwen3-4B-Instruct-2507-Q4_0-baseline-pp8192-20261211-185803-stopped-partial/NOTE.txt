@@ -1,1 +1,3 @@
 r4 = r1 of opencl-Qwen3-4B-Instruct-2507-Q4_0-baseline-pp8192-part2-20261211-191034 (resumed 19:10 after a user pause); r5 killed mid-run by the 19:19 cutoff.
+r5 = r1 of opencl-Qwen3-4B-Instruct-2507-Q4_0-baseline-pp8192-rep5-20261212-073716, run the next morning from a much colder phone
+(battery 18 C at start, max thermal status 0). The "conditions" block in summary.json covers r1-r3 only.

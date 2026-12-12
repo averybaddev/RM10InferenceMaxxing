@@ -1,0 +1,32 @@
+--- a/ggml/src/ggml-opencl/kernels/gemm_noshuffle_q6_k_f32_tiled.cl
++++ b/ggml/src/ggml-opencl/kernels/gemm_noshuffle_q6_k_f32_tiled.cl
+@@ -31,7 +31,7 @@
+ #define REQD_SUBGROUP_SIZE_64  __attribute__((qcom_reqd_sub_group_size("half")))
+ #endif
+ 
+-#define NTILES     4        // 64-row tiles per work-group (NTILES*64 = 256 rows)
++#define NTILES     2        // 64-row tiles per work-group (128 rows; Adreno 830 caps this kernel at 192)
+ #define TILE_ROWS  64
+ #define BN         16       // output columns handled per work-group (global z step)
+ #define WG_THREADS (NTILES * TILE_ROWS)
+--- a/ggml/src/ggml-opencl/ops/mul_mat_adreno.cpp
++++ b/ggml/src/ggml-opencl/ops/mul_mat_adreno.cpp
+@@ -8891,12 +8891,13 @@
+             CL_CHECK(clSetKernelArg(kt, 8, sizeof(int),      &ne01));
+             CL_CHECK(clSetKernelArg(kt, 9, sizeof(int),      &ne1));
+ 
+-            // Must match the kernel: NTILES=4 64-row tiles per work-group (256 rows),
+-            // BN=8 output columns per work-group.
++            // Must match the kernel: NTILES 64-row tiles per work-group,
++            // BN=16 output columns per work-group.
++            const size_t NTILES = 2;
+             const int BN_T  = 16;
+-            const int WROWS = 4 * 64; // NTILES * TILE_ROWS
+-            size_t local_work_size[3]  = {64, 4, 1};
+-            size_t global_work_size[3] = {(size_t)CEIL_DIV(ne01, WROWS) * 64, 4, (size_t)CEIL_DIV(ne1, BN_T)};
++            const int WROWS = (int)NTILES * 64; // NTILES * TILE_ROWS
++            size_t local_work_size[3]  = {64, NTILES, 1};
++            size_t global_work_size[3] = {(size_t)CEIL_DIV(ne01, WROWS) * 64, NTILES, (size_t)CEIL_DIV(ne1, BN_T)};
+             backend_ctx->enqueue_ndrange_kernel(kt, 3, global_work_size, local_work_size, dst);
+ 
+             CL_CHECK(clReleaseMemObject(b_img_t));

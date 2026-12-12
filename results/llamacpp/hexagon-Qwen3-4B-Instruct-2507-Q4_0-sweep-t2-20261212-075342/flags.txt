@@ -1,0 +1,1 @@
+BENCH_EXTRA=--device HTP0 -ngl 99 -fa on -ub 1024 BENCH_ENV=
