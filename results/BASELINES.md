@@ -5,8 +5,8 @@
 | pp512  | 130.94 (126.79–134.22)     | 269.98 (266.08–271.36)    | 2197.8 (2032.5–2247.2), TTFT 233 ms       | 2768.5 (2730.3–2774.8) | 3103.2 (3061.9–3133.8) |
 | pp2048 | 98.23 (97.04–98.77)        | 199.67 (198.78–200.73)    | 1941.8 (1938.0–1953.1), TTFT 1055 ms      | 2532.8 (2482.6–2579.8) | 2789.0 (2729.0–2812.5) |
 | pp8192 | pending                    | 104.83 (104.71–107.66)    | not possible (4096 context)               | 1086.4 (1083.2–1100.5) | 1108.4 (1084.6–1118.3), 4 reps, 1 failed |
-| tg128  | 25.29 (24.70–25.35)        | 21.00 (20.94–21.02)       | 23.93 (23.85–24.31)                       | 22.35 (21.26–22.39) | 22.30 (1 rep) |
-| tg512  | 21.89 (20.02–22.23)        | 20.77 (20.75–20.80)       | 23.90 (23.48–24.19)                       | 21.12 (21.07–21.13) | pending |
+| tg128  | 25.29 (24.70–25.35)        | 21.00 (20.94–21.02)       | 23.93 (23.85–24.31)                       | 22.35 (21.26–22.39) | 22.80 (22.62–22.90) |
+| tg512  | 21.89 (20.02–22.23)        | 20.77 (20.75–20.80)       | 23.90 (23.48–24.19)                       | 21.12 (21.07–21.13) | 21.59 (21.44–21.66) |
 
 OpenCL: Adreno 830, -ngl 99, 2 CPU threads (0xc0), pp8192 rep 5 started from a much colder phone
 (18 C battery vs 32–37 C), hence the 107.66 max; its earlier reps reached thermal status 2.
@@ -28,9 +28,13 @@ Details: results/llamacpp/CPU_BASELINE.md, results/genie/*-baseline-*/summary.js
 | llama.cpp NPU, careful 8-bit| 9.5157 (+3.4%)        | 0.0599 ± 0.0015 | 89.4%      | 7.8%    |
 | llama.cpp NPU, default 8-bit| 9.5372 (+3.6%)        | 0.0709 ± 0.0018 | 88.3%      | 8.4%    |
 | llama.cpp NPU, FP16 (MM_SELECT=2) | NaN from chunk 13 | NaN         | -          | -       |
+| same + FP32 intermediates (OPLOWER=0) | 19.9055 (+116%) | 0.7956 ± 0.0607 | 88.2%  | 10.3%   |
 | Genie NPU w4a16 (AI Hub)    | 9.8888 (+7.4%)        | 0.1135 ± 0.0029 | 86.0%      | 10.5%   |
 
 \* Needs our work-group patch; stock llama.cpp aborts here (results/quality/OPENCL_KLD_CRASH.md). Speeds are from the stock build.
+
+Both FP16 modes break on the same chunk (13 of 40): KLD is 0.047 over chunks 1-12, then that one chunk scores ~30 (OPLOWER=0)
+or NaN. Not usable for this model, so not benchmarked.
 
 Reference: llama-perplexity --kl-divergence-base on the PC from the F16 GGUF (tools/bench/quality.sh make-base).
 llama.cpp: llama-perplexity --kl-divergence on the phone. Genie: native/engines/genie/genie_kld (same tokens and
