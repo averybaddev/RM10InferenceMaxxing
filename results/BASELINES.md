@@ -4,7 +4,7 @@
 |--------|----------------------------|---------------------------|-------------------------------------------|---|---|
 | pp512  | 130.94 (126.79–134.22)     | 269.98 (266.08–271.36)    | 2197.8 (2032.5–2247.2), TTFT 233 ms       | 2768.5 (2730.3–2774.8) | 3103.2 (3061.9–3133.8) |
 | pp2048 | 98.23 (97.04–98.77)        | 199.67 (198.78–200.73)    | 1941.8 (1938.0–1953.1), TTFT 1055 ms      | 2532.8 (2482.6–2579.8) | 2789.0 (2729.0–2812.5) |
-| pp8192 | pending                    | 104.83 (104.71–107.66)    | not possible (4096 context)               | 1086.4 (1083.2–1100.5) | 1108.4 (1084.6–1118.3), 4 reps, 1 failed |
+| pp8192 | pending                    | 104.83 (104.71–107.66)    | not possible (4096 context)               | 1086.4 (1083.2–1100.5) | 1106.9 (1089.4–1116.5), 10 reps |
 | tg128  | 25.29 (24.70–25.35)        | 21.00 (20.94–21.02)       | 23.93 (23.85–24.31)                       | 22.35 (21.26–22.39) | 22.80 (22.62–22.90) |
 | tg512  | 21.89 (20.02–22.23)        | 20.77 (20.75–20.80)       | 23.90 (23.48–24.19)                       | 21.12 (21.07–21.13) | 21.59 (21.44–21.66) |
 
@@ -14,7 +14,8 @@ The "Q4_0" GGUF keeps its embedding/output matrix in Q6_K.
 All other runs: thermal status 0 throughout, battery <= 39 C.
 Hexagon: `--device HTP0 -ngl 99 -fa on -ub 2048`, 6 CPU threads (0xfc; thread count makes no difference). "Default 8-bit" is
 GGML_HEXAGON_MM_SELECT=3; "careful" adds GGML_HEXAGON_MM_FWHT=2. Not faster with other -ub values beyond 1-rep noise (1024 vs 2048).
-One default-mode pp8192 rep died without an error message (see NOTE.txt in that run folder); cause unknown.
+Default-mode pp8192 is the 10-rep repro run (0 failures). In the morning run 1 of 5 reps died without an error message
+(NOTE.txt in that folder); it did not recur, cause unknown.
 Genie model load (init) ~4.1 s per process; bundle context 4096, so no pp8192.
 Genie uses the bundle's default engine settings (n-threads 3, cpu-mask 0xe0, poll, burst); the sweep below found nothing better.
 Details: results/llamacpp/CPU_BASELINE.md, results/genie/*-baseline-*/summary.json.

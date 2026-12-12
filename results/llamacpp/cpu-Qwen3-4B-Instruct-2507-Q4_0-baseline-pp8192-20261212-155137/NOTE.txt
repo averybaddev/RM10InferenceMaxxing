@@ -1,0 +1,1 @@
+r1 killed by the 42 C battery watchdog ~180 s in. llama-bench runs a full unmeasured pp8192 warm-up first, so each rep heats the phone twice; redone with --no-warmup.
