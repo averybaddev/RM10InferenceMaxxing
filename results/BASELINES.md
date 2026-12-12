@@ -45,3 +45,15 @@ llama.cpp: llama-perplexity --kl-divergence on the phone. Genie: native/engines/
 scored positions; teacher-forced custom sampler, so scored logits come from Genie's decode graph).
 Genie's genie-t2t-run accuracy path only reports PPL, hence the custom tool.
 Genie tuning sweep (n-threads/cpu-mask/poll, results/genie/*sweep*): defaults are best; poll=false costs ~15%.
+
+## Step 1 status (2026-12-12, 18:05)
+
+Done: speed and quality for llama.cpp CPU / GPU / NPU and Genie. MLC skipped (user decision).
+Next, tools built and checked but no real results yet (after `tools/build_session.sh`, phone on the bench screen):
+
+    tools/bench/session.sh cold cpu opencl hexagon genie
+    tools/bench/session.sh cold-cached cpu opencl hexagon genie
+    tools/bench/session.sh multiturn cpu opencl hexagon hexagon-careful genie
+    BATT_RESUME_C=35 tools/bench/session.sh sustained genie hexagon opencl cpu
+
+After that: energy per token (phone unplugged). llama_session reads within ~3% of llama-bench at the same context depth.
