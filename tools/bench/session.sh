@@ -6,7 +6,7 @@
 #     engine: cpu opencl hexagon hexagon-careful genie
 #   Env: REPS (default 5; sustained 1)  SECONDS_SUSTAINED=600  LABEL=  + limits in tools/adb/thermal.sh
 # Needs tools/build_session.sh, and tools/bench/{llamacpp,genie}.sh run once (they push engines + models).
-# Output: results/session/<mode>-<engine>[-label]-<ts>/r<N>.jsonl, thermal log, summary.json.
+# Output: results/session/<mode>-<engine>[-label]-<ts>/r<N>.jsonl, thermal log, telemetry.csv (clocks, throttling, temperatures), summary.json.
 set -euo pipefail
 source "$(dirname "$0")/../adb/common.sh"
 source "$(dirname "$0")/../adb/thermal.sh"
@@ -48,10 +48,11 @@ PY
   adb shell "dumpsys battery; grep -E 'MemAvailable|SwapFree' /proc/meminfo" > "$out/device_state_start.txt"
   adb logcat -c; sleep 2
   rm10_watchdog "${proc:0:15}" "$out/ABORTED" & WD=$!     # comm is truncated to 15 chars
-  trap 'kill $WD 2>/dev/null || true' EXIT
+  rm10_telemetry "$out/telemetry.csv" & TM=$!
+  trap 'kill $WD $TM 2>/dev/null || true' EXIT
   for r in $(seq 1 "$REPS"); do
     rm10_wait_cool || { echo "aborting: could not cool down" >&2; exit 1; }
-    rm10_check_mem || exit 1
+    rm10_check_mem $([ $eng = genie ] && echo 6500 || echo 4500) || exit 1
     read -r st hr bt _age _pct < <(rm10_state)
     echo "$mode $eng rep $r/$REPS (start: status=$st headroom=$hr battery=${bt}C)"
     echo "{\"start_status\":$st,\"start_headroom\":$hr,\"start_battery_c\":$bt,\"unix\":$(date +%s)}" > "$out/r$r.start.json"
@@ -60,7 +61,7 @@ PY
       || { echo "  stopped early (exit $?, no error text usually means the USB link dropped), see $out/r$r.err"; }
     [ ! -f "$out/ABORTED" ] || { echo "  battery watchdog: $(head -1 "$out/ABORTED")"; break; }
   done
-  kill $WD 2>/dev/null || true
+  kill $WD $TM 2>/dev/null || true
   adb logcat -d -s RM10:I -v epoch > "$out/benchhost_log.txt" || true
   python3 "$ROOT/tools/bench/summarize_session.py" "$out"
 done

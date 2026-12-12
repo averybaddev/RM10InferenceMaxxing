@@ -1,0 +1,3 @@
+Stopped by the watchdog after 251 s: battery 28 -> 42 C. The phone was in a hot train (user's report; ambient not measured),
+plugged in, fan on at 100%, notification shade open over the bench app. Speed held (19.8 -> 18.9 tok/s), but how long the
+phone lasts before 42 C is NOT comparable with runs at normal room temperature. Repeat somewhere cooler.

@@ -1,3 +1,4 @@
-r1 (83.9 s) is not a normal launch: the phone ran out of memory while Genie loaded (about 450 MB available, bench-host samples
-missing for ~80 s, Android killed ~20 background apps and restarted Bluetooth). Session started with ~4.1 GB available.
-r2-r5: 4.04-4.72 s, after that memory was freed. tools/bench/session.sh now requires 5.5 GB before each rep.
+r1 (83.9 s) is not a normal launch: the phone ran out of memory while Genie loaded. It had 6.3 GB available at the start and
+fell to 454 MB; the bench-host app logged nothing for ~80 s, Android killed ~20 background apps and restarted Bluetooth.
+r2-r5: 4.04-4.72 s. In 9 other Genie starts (0.6-7.1 GB available) the minimum was 542-870 MB, so Genie always uses nearly
+all free memory while loading. tools/bench/session.sh now asks for 6.5 GB before a Genie rep, 4.5 GB for the others.

@@ -63,11 +63,19 @@ rm10_wait_cool() {
   done
 }
 
-# Fails unless the phone has MIN_MEM_MB available (waits up to 60 s for the previous run's memory to
-# come back). The NPU engines take ~5 GB while loading; starting Genie with ~4 GB available froze the
-# whole phone for ~80 s on 2026-12-12 and made Android kill ~20 background apps.
+# Background logger: per-core clocks, frequency caps, CPU/GPU/NPU/DDR/skin temperature and battery power
+# into CSV file $1, every ${TELEMETRY_S:-2} s (columns: tools/adb/telemetry_device.sh).
+# Usage: rm10_telemetry "$out/telemetry.csv" & TM=$!; ...; kill $TM   (the phone side ends with the pipe)
+rm10_telemetry() {
+  adb push "$ROOT/tools/adb/telemetry_device.sh" $DEV_DIR/ >/dev/null 2>&1 || true
+  exec adb shell "sh $DEV_DIR/telemetry_device.sh ${TELEMETRY_S:-2}" > "$1" 2>/dev/null
+}
+
+# Fails unless the phone has $1 (or MIN_MEM_MB) MB available; waits up to 60 s for the previous run's
+# memory to come back. Genie takes ~6 GB while loading: a start with 6.3 GB available dropped to 454 MB,
+# froze the whole phone for ~80 s (2026-12-12) and made Android kill ~20 background apps.
 rm10_check_mem() {
-  local need=${MIN_MEM_MB:-5500} have i
+  local need=${MIN_MEM_MB:-${1:-4500}} have i
   for i in $(seq 1 12); do
     have=$(( $(adb shell "grep MemAvailable /proc/meminfo" | tr -dc 0-9) / 1024 ))
     [ "$have" -lt "$need" ] || return 0

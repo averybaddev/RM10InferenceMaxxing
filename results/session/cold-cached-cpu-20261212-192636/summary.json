@@ -1,0 +1,41 @@
+{
+  "dir": "cold-cached-cpu-20261212-192636",
+  "launch_to_first_token_s": {
+    "median": 1.576,
+    "min": 1.528,
+    "max": 3.279,
+    "reps": 5
+  },
+  "load_s": {
+    "median": 1.399,
+    "min": 1.379,
+    "max": 2.844,
+    "reps": 5
+  },
+  "ttft_s": {
+    "median": 0.173,
+    "min": 0.141,
+    "max": 0.425,
+    "reps": 5
+  },
+  "pss_mb": {
+    "median": 5077.0,
+    "min": 4792.0,
+    "max": 5077.0,
+    "reps": 5
+  },
+  "mem_available_mb_at_end": {
+    "median": 3441.0,
+    "min": 3382.0,
+    "max": 3453.0,
+    "reps": 5
+  },
+  "conditions": {
+    "max_thermal_status": 0,
+    "battery_temp_c_max": 41.0,
+    "battery_pct": [
+      75,
+      77
+    ]
+  }
+}

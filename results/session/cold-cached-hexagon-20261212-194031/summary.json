@@ -1,0 +1,33 @@
+{
+  "dir": "cold-cached-hexagon-20261212-194031",
+  "launch_to_first_token_s": {
+    "median": 3.748,
+    "min": 3.748,
+    "max": 3.748,
+    "reps": 1
+  },
+  "load_s": {
+    "median": 3.576,
+    "min": 3.576,
+    "max": 3.576,
+    "reps": 1
+  },
+  "ttft_s": {
+    "median": 0.117,
+    "min": 0.117,
+    "max": 0.117,
+    "reps": 1
+  },
+  "pss_mb": {
+    "median": 57.0,
+    "min": 57.0,
+    "max": 57.0,
+    "reps": 1
+  },
+  "mem_available_mb_at_end": {
+    "median": 1597.0,
+    "min": 1597.0,
+    "max": 1597.0,
+    "reps": 1
+  }
+}

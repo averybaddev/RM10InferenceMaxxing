@@ -69,13 +69,25 @@ Genie tuning sweep (n-threads/cpu-mask/poll, results/genie/*sweep*): defaults ar
 
 § Turns 4-5 have 4 reps: a USB reconnect ended one run (NOTE.txt).
 
-## Step 1 status (2026-12-12, 19:05)
+With the model files still in the page cache (second launch): llama.cpp CPU 1.58 s (1.53–3.28, 5 reps; the first rep was probably
+not fully cached). llama.cpp NPU 3.75 s (1 rep). GPU and Genie not run yet.
+
+Genie uses almost all free memory while loading: from 6.3–7.1 GB available it fell to 454–870 MB, and once froze the phone for ~80 s.
+
+## Sustained generation — 10-minute target, rounds of 1024 tokens
+
+llama.cpp NPU only, stopped by the 42 C battery limit after 251 s: 19.8 -> 18.9 tok/s, thermal status 3. The phone was in a hot
+train, so the time to overheat is not representative; repeat at room temperature.
+
+## Step 1 status (2026-12-12, 19:45)
 
 Done: speed, quality, cold start, multi-turn (CPU has 1 of 5 reps). MLC skipped (user decision).
-Next (after `tools/build_session.sh`, phone on the bench screen, background apps closed: 5.5 GB available needed):
+Next, at normal room temperature (`tools/build_session.sh` done, phone on the bench screen, background apps closed, good USB cable;
+Genie needs 6.5 GB available). session.sh now also logs clocks, throttling and temperatures to telemetry.csv: not yet used
+in a real run, so check the first one.
 
+    tools/bench/session.sh cold-cached hexagon opencl genie
+    BATT_RESUME_C=35 tools/bench/session.sh sustained hexagon genie opencl cpu
     tools/bench/session.sh multiturn cpu
-    BATT_RESUME_C=35 tools/bench/session.sh sustained genie hexagon opencl cpu
-    tools/bench/session.sh cold-cached cpu opencl hexagon genie
 
 After that: energy per token (phone unplugged). llama_session reads within ~3% of llama-bench at the same context depth.

@@ -1,0 +1,39 @@
+{
+  "dir": "sustained-hexagon-20261212-191916",
+  "sustained": {
+    "seconds": 251.29,
+    "tps_mean": 19.45,
+    "tps_min_window": 17.981,
+    "per_minute": [
+      {
+        "minute": 1,
+        "tps_mean": 19.83
+      },
+      {
+        "minute": 2,
+        "tps_mean": 19.57
+      },
+      {
+        "minute": 3,
+        "tps_mean": 19.29
+      },
+      {
+        "minute": 4,
+        "tps_mean": 19.26
+      },
+      {
+        "minute": 5,
+        "tps_mean": 18.85
+      }
+    ]
+  },
+  "conditions": {
+    "max_thermal_status": 3,
+    "battery_temp_c_max": 42.0,
+    "battery_pct": [
+      78,
+      75
+    ]
+  },
+  "aborted": "battery 42.0C >= 42C: killed llama_session-h at 2026-12-12T19:23:37+01:00"
+}

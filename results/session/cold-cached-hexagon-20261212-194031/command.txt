@@ -1,0 +1,1 @@
+LD_LIBRARY_PATH=/data/local/tmp/rm10/llamacpp-hexagon ADSP_LIBRARY_PATH=/data/local/tmp/rm10/llamacpp-hexagon GGML_HEXAGON_MM_SELECT=3 llama_session-hexagon cold /data/local/tmp/rm10/models/Qwen3-4B-Instruct-2507-Q4_0.gguf /data/local/tmp/rm10/session/pp2048.txt -t 6 -C fc -dev HTP0 -ngl 99 -fa on -ub 2048
