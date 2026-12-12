@@ -1,0 +1,3 @@
+3 of 5 reps; stopped on purpose between reps because the battery watchdog was not running: it started while the battery
+was still at 42 C from the previous run, its pkill matched nothing, and `set -e` ended it (fixed in tools/adb/thermal.sh).
+Each rep reached 42 C (1 C sensor resolution) for its last ~10-25 s. Remaining reps: the -part2 folder, started at <= 35 C.

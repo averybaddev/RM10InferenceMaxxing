@@ -65,20 +65,25 @@ rm10_wait_cool() {
 
 # Background watchdog: kills processes matching $1 on the phone if the battery
 # reaches BATT_ABORT_C, and creates the file $2 so the runner knows.
+# Must survive the caller's `set -e`: pkill fails when nothing matches (e.g. the battery is
+# still at the limit from an earlier run), and that used to end the watchdog silently.
+# Flags the run only when it really killed something.
 # Usage: rm10_watchdog llama-bench "$out/ABORTED" & WD=$!; ...; kill $WD
 rm10_watchdog() {
   local pattern=$1 flag=$2 st hr bt age pct
   while :; do
     read -r st hr bt age pct < <(rm10_state)
     if [ "$pct" -ge 0 ] && [ "$pct" -lt "$BATT_MIN_PCT" ]; then
-      adb shell "pkill -x $pattern" >/dev/null 2>&1
-      echo "battery ${pct}% < ${BATT_MIN_PCT}%: killed $pattern at $(date -Is)" >> "$flag"
-      echo "  WATCHDOG: battery ${pct}%, benchmark killed" >&2
+      if adb shell "pkill -x $pattern" >/dev/null 2>&1; then
+        echo "battery ${pct}% < ${BATT_MIN_PCT}%: killed $pattern at $(date -Is)" >> "$flag"
+        echo "  WATCHDOG: battery ${pct}%, benchmark killed" >&2
+      fi
     fi
     if python3 -c "import sys; sys.exit(not ($bt >= $BATT_ABORT_C))"; then
-      adb shell "pkill -x $pattern" >/dev/null 2>&1
-      echo "battery ${bt}C >= ${BATT_ABORT_C}C: killed $pattern at $(date -Is)" >> "$flag"
-      echo "  WATCHDOG: battery ${bt}C, benchmark killed" >&2
+      if adb shell "pkill -x $pattern" >/dev/null 2>&1; then
+        echo "battery ${bt}C >= ${BATT_ABORT_C}C: killed $pattern at $(date -Is)" >> "$flag"
+        echo "  WATCHDOG: battery ${bt}C, benchmark killed" >&2
+      fi
     fi
     sleep 3
   done
