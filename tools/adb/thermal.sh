@@ -63,6 +63,19 @@ rm10_wait_cool() {
   done
 }
 
+# Fails unless the phone has MIN_MEM_MB available (waits up to 60 s for the previous run's memory to
+# come back). The NPU engines take ~5 GB while loading; starting Genie with ~4 GB available froze the
+# whole phone for ~80 s on 2026-12-12 and made Android kill ~20 background apps.
+rm10_check_mem() {
+  local need=${MIN_MEM_MB:-5500} have i
+  for i in $(seq 1 12); do
+    have=$(( $(adb shell "grep MemAvailable /proc/meminfo" | tr -dc 0-9) / 1024 ))
+    [ "$have" -lt "$need" ] || return 0
+    sleep 5
+  done
+  echo "  only ${have} MB available, need ${need} MB: close background apps on the phone" >&2; return 1
+}
+
 # Background watchdog: kills processes matching $1 on the phone if the battery
 # reaches BATT_ABORT_C, and creates the file $2 so the runner knows.
 # Must survive the caller's `set -e`: pkill fails when nothing matches (e.g. the battery is

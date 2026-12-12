@@ -51,12 +51,13 @@ PY
   trap 'kill $WD 2>/dev/null || true' EXIT
   for r in $(seq 1 "$REPS"); do
     rm10_wait_cool || { echo "aborting: could not cool down" >&2; exit 1; }
+    rm10_check_mem || exit 1
     read -r st hr bt _age _pct < <(rm10_state)
     echo "$mode $eng rep $r/$REPS (start: status=$st headroom=$hr battery=${bt}C)"
     echo "{\"start_status\":$st,\"start_headroom\":$hr,\"start_battery_c\":$bt,\"unix\":$(date +%s)}" > "$out/r$r.start.json"
     [ $mode != cold ] || adb shell "$S/evict $files" > "$out/r$r.evict.txt"
     adb shell "cd $MD && export $pre RM10_T0=\$(date +%s%N); exec $S/$proc $tool $args" > "$out/r$r.jsonl" 2> "$out/r$r.err" \
-      || echo "  stopped early, see $out/r$r.err"
+      || { echo "  stopped early (exit $?, no error text usually means the USB link dropped), see $out/r$r.err"; }
     [ ! -f "$out/ABORTED" ] || { echo "  battery watchdog: $(head -1 "$out/ABORTED")"; break; }
   done
   kill $WD 2>/dev/null || true

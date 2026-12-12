@@ -46,14 +46,36 @@ scored positions; teacher-forced custom sampler, so scored logits come from Geni
 Genie's genie-t2t-run accuracy path only reports PPL, hence the custom tool.
 Genie tuning sweep (n-threads/cpu-mask/poll, results/genie/*sweep*): defaults are best; poll=false costs ~15%.
 
-## Step 1 status (2026-12-12, 18:05)
+## Cold start — process launch to first token, 20-token prompt, model files evicted from the page cache (5 reps)
 
-Done: speed and quality for llama.cpp CPU / GPU / NPU and Genie. MLC skipped (user decision).
-Next, tools built and checked but no real results yet (after `tools/build_session.sh`, phone on the bench screen):
+| engine             | launch to first token, s | of which load, s | first token after load, s |
+|--------------------|--------------------------|------------------|---------------------------|
+| llama.cpp CPU      | 2.52 (2.36–4.46)         | 2.31             | 0.22                      |
+| llama.cpp NPU      | 3.85 (3.59–3.88)         | 3.72             | 0.10                      |
+| Genie NPU          | 4.16 (4.04–4.72) ‡       | 4.07             | 0.06                      |
+| llama.cpp GPU      | 10.58 (10.36–10.60)      | 8.59             | 1.95                      |
 
-    tools/bench/session.sh cold cpu opencl hexagon genie
-    tools/bench/session.sh cold-cached cpu opencl hexagon genie
-    tools/bench/session.sh multiturn cpu opencl hexagon hexagon-careful genie
+‡ One of the 5 reps took 83.9 s because the phone ran out of memory (NOTE.txt in that folder); it counts in the median, not the range.
+
+## Multi-turn chat — one 4096-token context, 512 new tokens then 4 x 128, 128 generated per turn (median of 5 reps)
+
+| engine                        | time to first token per turn, ms  | generation per turn, tok/s          |
+|-------------------------------|-----------------------------------|-------------------------------------|
+| llama.cpp NPU, default 8-bit  | 166 / 88 / 94 / 99 / 103          | 19.1 / 18.4 / 17.8 / 17.3 / 16.8    |
+| llama.cpp NPU, careful 8-bit  | 187 / 107 / 115 / 123 / 129 §     | 19.1 / 18.4 / 17.8 / 17.3 / 16.8 §  |
+| Genie NPU                     | 245 / 126 / 146 / 147 / 148       | 24.7 / 24.5 / 23.3 / 23.2 / 23.2    |
+| llama.cpp GPU                 | 1894 / 706 / 770 / 843 / 910      | 20.5 / 20.0 / 19.8 / 19.5 / 18.9    |
+| llama.cpp CPU (1 rep only)    | 3622 / 1383 / 1552 / 1738 / 1909  | 18.8 / 17.2 / 15.7 / 13.6 / 11.6    |
+
+§ Turns 4-5 have 4 reps: a USB reconnect ended one run (NOTE.txt).
+
+## Step 1 status (2026-12-12, 19:05)
+
+Done: speed, quality, cold start, multi-turn (CPU has 1 of 5 reps). MLC skipped (user decision).
+Next (after `tools/build_session.sh`, phone on the bench screen, background apps closed: 5.5 GB available needed):
+
+    tools/bench/session.sh multiturn cpu
     BATT_RESUME_C=35 tools/bench/session.sh sustained genie hexagon opencl cpu
+    tools/bench/session.sh cold-cached cpu opencl hexagon genie
 
 After that: energy per token (phone unplugged). llama_session reads within ~3% of llama-bench at the same context depth.

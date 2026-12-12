@@ -1,0 +1,7 @@
+{"turn":1,"ctx_before":0,"n_new":512,"ttft_ms":165.92,"n_gen":128,"decode_tps":19.118}
+{"turn":2,"ctx_before":640,"n_new":128,"ttft_ms":88.13,"n_gen":128,"decode_tps":18.363}
+{"turn":3,"ctx_before":896,"n_new":128,"ttft_ms":93.81,"n_gen":128,"decode_tps":17.845}
+{"turn":4,"ctx_before":1152,"n_new":128,"ttft_ms":98.74,"n_gen":128,"decode_tps":17.267}
+{"turn":5,"ctx_before":1408,"n_new":128,"ttft_ms":102.35,"n_gen":128,"decode_tps":16.827}
+{"pss_kb":58406,"vmhwm_kb":377564,"mem_available_kb":2204800}
+{"sample_ms_per_token":0.0206}

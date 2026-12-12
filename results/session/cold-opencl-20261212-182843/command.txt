@@ -1,0 +1,1 @@
+ llama_session-opencl cold /data/local/tmp/rm10/models/Qwen3-4B-Instruct-2507-Q4_0.gguf /data/local/tmp/rm10/session/pp2048.txt -t 2 -C c0 -ngl 99

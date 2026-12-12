@@ -1,0 +1,41 @@
+{
+  "dir": "cold-hexagon-20261212-182943",
+  "launch_to_first_token_s": {
+    "median": 3.847,
+    "min": 3.594,
+    "max": 3.877,
+    "reps": 5
+  },
+  "load_s": {
+    "median": 3.722,
+    "min": 3.476,
+    "max": 3.762,
+    "reps": 5
+  },
+  "ttft_s": {
+    "median": 0.096,
+    "min": 0.094,
+    "max": 0.1,
+    "reps": 5
+  },
+  "pss_mb": {
+    "median": 58.0,
+    "min": 49.0,
+    "max": 58.0,
+    "reps": 5
+  },
+  "mem_available_mb_at_end": {
+    "median": 1417.0,
+    "min": 1360.0,
+    "max": 1461.0,
+    "reps": 5
+  },
+  "conditions": {
+    "max_thermal_status": 0,
+    "battery_temp_c_max": 24.0,
+    "battery_pct": [
+      89,
+      89
+    ]
+  }
+}

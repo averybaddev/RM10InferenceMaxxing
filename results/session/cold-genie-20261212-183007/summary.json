@@ -1,0 +1,41 @@
+{
+  "dir": "cold-genie-20261212-183007",
+  "launch_to_first_token_s": {
+    "median": 4.159,
+    "min": 4.038,
+    "max": 83.892,
+    "reps": 5
+  },
+  "load_s": {
+    "median": 4.073,
+    "min": 3.964,
+    "max": 83.811,
+    "reps": 5
+  },
+  "ttft_s": {
+    "median": 0.062,
+    "min": 0.058,
+    "max": 0.073,
+    "reps": 5
+  },
+  "pss_mb": {
+    "median": 16.0,
+    "min": 16.0,
+    "max": 16.0,
+    "reps": 5
+  },
+  "mem_available_mb_at_end": {
+    "median": 1302.0,
+    "min": 1166.0,
+    "max": 1461.0,
+    "reps": 5
+  },
+  "conditions": {
+    "max_thermal_status": 0,
+    "battery_temp_c_max": 29.0,
+    "battery_pct": [
+      89,
+      88
+    ]
+  }
+}

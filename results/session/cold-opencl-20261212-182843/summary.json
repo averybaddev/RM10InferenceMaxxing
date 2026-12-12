@@ -1,0 +1,41 @@
+{
+  "dir": "cold-opencl-20261212-182843",
+  "launch_to_first_token_s": {
+    "median": 10.581,
+    "min": 10.357,
+    "max": 10.598,
+    "reps": 5
+  },
+  "load_s": {
+    "median": 8.593,
+    "min": 8.396,
+    "max": 8.641,
+    "reps": 5
+  },
+  "ttft_s": {
+    "median": 1.945,
+    "min": 1.929,
+    "max": 1.952,
+    "reps": 5
+  },
+  "pss_mb": {
+    "median": 478.0,
+    "min": 472.0,
+    "max": 480.0,
+    "reps": 5
+  },
+  "mem_available_mb_at_end": {
+    "median": 2042.0,
+    "min": 1925.0,
+    "max": 2123.0,
+    "reps": 5
+  },
+  "conditions": {
+    "max_thermal_status": 0,
+    "battery_temp_c_max": 24.0,
+    "battery_pct": [
+      89,
+      89
+    ]
+  }
+}

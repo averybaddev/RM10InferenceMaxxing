@@ -1,0 +1,105 @@
+{
+  "dir": "multiturn-hexagon-careful-20261212-184452",
+  "turns": [
+    {
+      "turn": 1,
+      "ctx_before": 0,
+      "ttft_ms": {
+        "median": 187.1,
+        "min": 187.0,
+        "max": 187.4,
+        "reps": 5
+      },
+      "decode_tps": {
+        "median": 19.09,
+        "min": 19.05,
+        "max": 19.13,
+        "reps": 5
+      }
+    },
+    {
+      "turn": 2,
+      "ctx_before": 640,
+      "ttft_ms": {
+        "median": 107.3,
+        "min": 107.2,
+        "max": 107.5,
+        "reps": 5
+      },
+      "decode_tps": {
+        "median": 18.37,
+        "min": 18.32,
+        "max": 18.4,
+        "reps": 5
+      }
+    },
+    {
+      "turn": 3,
+      "ctx_before": 896,
+      "ttft_ms": {
+        "median": 115.2,
+        "min": 114.5,
+        "max": 115.5,
+        "reps": 5
+      },
+      "decode_tps": {
+        "median": 17.75,
+        "min": 17.72,
+        "max": 17.83,
+        "reps": 5
+      }
+    },
+    {
+      "turn": 4,
+      "ctx_before": 1152,
+      "ttft_ms": {
+        "median": 122.7,
+        "min": 121.5,
+        "max": 123.2,
+        "reps": 4
+      },
+      "decode_tps": {
+        "median": 17.26,
+        "min": 17.22,
+        "max": 17.29,
+        "reps": 4
+      }
+    },
+    {
+      "turn": 5,
+      "ctx_before": 1408,
+      "ttft_ms": {
+        "median": 129.3,
+        "min": 126.3,
+        "max": 129.9,
+        "reps": 4
+      },
+      "decode_tps": {
+        "median": 16.77,
+        "min": 16.72,
+        "max": 16.78,
+        "reps": 4
+      }
+    }
+  ],
+  "pss_mb": {
+    "median": 57.0,
+    "min": 57.0,
+    "max": 57.0,
+    "reps": 4
+  },
+  "mem_available_mb_at_end": {
+    "median": 2020.0,
+    "min": 1957.0,
+    "max": 2308.0,
+    "reps": 4
+  },
+  "conditions": {
+    "max_thermal_status": 0,
+    "battery_temp_c_max": 36.0,
+    "battery_pct": [
+      83,
+      82
+    ]
+  }
+}

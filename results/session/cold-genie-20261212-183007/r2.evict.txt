@@ -1,0 +1,4 @@
+/data/local/tmp/rm10/genie/qwen3_4b_instruct_2507-genie-w4a16-qualcomm_snapdragon_8_elite_for_galaxy/part1_of_4.bin cached_mb=0 of 742
+/data/local/tmp/rm10/genie/qwen3_4b_instruct_2507-genie-w4a16-qualcomm_snapdragon_8_elite_for_galaxy/part2_of_4.bin cached_mb=0 of 629
+/data/local/tmp/rm10/genie/qwen3_4b_instruct_2507-genie-w4a16-qualcomm_snapdragon_8_elite_for_galaxy/part3_of_4.bin cached_mb=0 of 629
+/data/local/tmp/rm10/genie/qwen3_4b_instruct_2507-genie-w4a16-qualcomm_snapdragon_8_elite_for_galaxy/part4_of_4.bin cached_mb=0 of 1008

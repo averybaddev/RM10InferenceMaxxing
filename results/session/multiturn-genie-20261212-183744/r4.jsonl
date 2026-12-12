@@ -1,0 +1,6 @@
+{"turn":1,"ctx_before":0,"n_new":512,"ttft_ms":245.23,"n_gen":128,"decode_tps":23.665}
+{"turn":2,"ctx_before":640,"n_new":128,"ttft_ms":126.13,"n_gen":128,"decode_tps":24.411}
+{"turn":3,"ctx_before":896,"n_new":128,"ttft_ms":148.01,"n_gen":128,"decode_tps":23.163}
+{"turn":4,"ctx_before":1152,"n_new":128,"ttft_ms":146.62,"n_gen":128,"decode_tps":23.155}
+{"turn":5,"ctx_before":1408,"n_new":128,"ttft_ms":149.01,"n_gen":128,"decode_tps":23.222}
+{"pss_kb":12500,"vmhwm_kb":929760,"mem_available_kb":1067120}

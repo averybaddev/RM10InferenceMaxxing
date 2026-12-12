@@ -1,0 +1,475 @@
+12-12 19:00:57.466 I/RM10    ( 9136): {"unix":1797098457.466,"thermal_status":0,"headroom10s":0.846,"battery_pct":80,"battery_temp_dc":350,"current_ua":-1021000,"voltage_uv":8179000,"mem_available_mb":6691}
+12-12 19:00:57.568 I/RM10    ( 9136): {"unix":1797098457.568,"thermal_status":0,"headroom10s":0.846,"battery_pct":80,"battery_temp_dc":350,"current_ua":-1021000,"voltage_uv":8179000,"mem_available_mb":6691}
+12-12 19:00:58.507 I/RM10    ( 9136): {"unix":1797098458.507,"thermal_status":0,"headroom10s":0.849,"battery_pct":80,"battery_temp_dc":350,"current_ua":39000,"voltage_uv":8263000,"mem_available_mb":6691}
+12-12 19:00:58.588 I/RM10    ( 9136): {"unix":1797098458.587,"thermal_status":0,"headroom10s":0.849,"battery_pct":80,"battery_temp_dc":350,"current_ua":39000,"voltage_uv":8263000,"mem_available_mb":6691}
+12-12 19:00:59.181 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:00:59.193 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:00:59.552 I/RM10    ( 9136): {"unix":1797098459.552,"thermal_status":0,"headroom10s":0.852,"battery_pct":80,"battery_temp_dc":350,"current_ua":76000,"voltage_uv":8274000,"mem_available_mb":6690}
+12-12 19:00:59.605 I/RM10    ( 9136): {"unix":1797098459.604,"thermal_status":0,"headroom10s":0.853,"battery_pct":80,"battery_temp_dc":350,"current_ua":76000,"voltage_uv":8274000,"mem_available_mb":6690}
+12-12 19:01:00.594 I/RM10    ( 9136): {"unix":1797098460.594,"thermal_status":0,"headroom10s":0.853,"battery_pct":80,"battery_temp_dc":350,"current_ua":107000,"voltage_uv":8277000,"mem_available_mb":6689}
+12-12 19:01:00.621 I/RM10    ( 9136): {"unix":1797098460.621,"thermal_status":0,"headroom10s":0.852,"battery_pct":80,"battery_temp_dc":350,"current_ua":107000,"voltage_uv":8277000,"mem_available_mb":6689}
+12-12 19:01:01.391 I/RM10    ( 9136): {"unix":1797098461.390,"thermal_status":0,"headroom10s":0.852,"battery_pct":80,"battery_temp_dc":350,"current_ua":119000,"voltage_uv":8274000,"mem_available_mb":6689}
+12-12 19:01:01.637 I/RM10    ( 9136): {"unix":1797098461.637,"thermal_status":0,"headroom10s":0.849,"battery_pct":80,"battery_temp_dc":350,"current_ua":119000,"voltage_uv":8274000,"mem_available_mb":6688}
+12-12 19:01:02.265 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:01:02.410 I/RM10    ( 9136): {"unix":1797098462.409,"thermal_status":0,"headroom10s":0.849,"battery_pct":80,"battery_temp_dc":350,"current_ua":143000,"voltage_uv":8284000,"mem_available_mb":6689}
+12-12 19:01:02.440 I/RM10    ( 9136): {"unix":1797098462.440,"thermal_status":0,"headroom10s":0.849,"battery_pct":80,"battery_temp_dc":350,"current_ua":143000,"voltage_uv":8284000,"mem_available_mb":6689}
+12-12 19:01:03.434 I/RM10    ( 9136): {"unix":1797098463.434,"thermal_status":0,"headroom10s":0.844,"battery_pct":80,"battery_temp_dc":350,"current_ua":162000,"voltage_uv":8285000,"mem_available_mb":6689}
+12-12 19:01:03.474 I/RM10    ( 9136): {"unix":1797098463.474,"thermal_status":0,"headroom10s":0.844,"battery_pct":80,"battery_temp_dc":350,"current_ua":162000,"voltage_uv":8285000,"mem_available_mb":6689}
+12-12 19:01:04.453 I/RM10    ( 9136): {"unix":1797098464.453,"thermal_status":0,"headroom10s":0.839,"battery_pct":80,"battery_temp_dc":350,"current_ua":178000,"voltage_uv":8288000,"mem_available_mb":6686}
+12-12 19:01:04.511 I/RM10    ( 9136): {"unix":1797098464.510,"thermal_status":0,"headroom10s":0.839,"battery_pct":80,"battery_temp_dc":350,"current_ua":178000,"voltage_uv":8288000,"mem_available_mb":6686}
+12-12 19:01:05.343 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:01:05.471 I/RM10    ( 9136): {"unix":1797098465.471,"thermal_status":0,"headroom10s":0.831,"battery_pct":80,"battery_temp_dc":350,"current_ua":185000,"voltage_uv":8281000,"mem_available_mb":6684}
+12-12 19:01:05.563 I/RM10    ( 9136): {"unix":1797098465.562,"thermal_status":0,"headroom10s":0.831,"battery_pct":80,"battery_temp_dc":350,"current_ua":185000,"voltage_uv":8281000,"mem_available_mb":6684}
+12-12 19:01:06.494 I/RM10    ( 9136): {"unix":1797098466.494,"thermal_status":0,"headroom10s":0.824,"battery_pct":80,"battery_temp_dc":350,"current_ua":192000,"voltage_uv":8287000,"mem_available_mb":6683}
+12-12 19:01:06.606 I/RM10    ( 9136): {"unix":1797098466.606,"thermal_status":0,"headroom10s":0.824,"battery_pct":80,"battery_temp_dc":350,"current_ua":192000,"voltage_uv":8287000,"mem_available_mb":6683}
+12-12 19:01:07.407 I/RM10    ( 9136): {"unix":1797098467.406,"thermal_status":0,"headroom10s":0.814,"battery_pct":80,"battery_temp_dc":350,"current_ua":198000,"voltage_uv":8288000,"mem_available_mb":6683}
+12-12 19:01:07.513 I/RM10    ( 9136): {"unix":1797098467.512,"thermal_status":0,"headroom10s":0.814,"battery_pct":80,"battery_temp_dc":350,"current_ua":198000,"voltage_uv":8288000,"mem_available_mb":6683}
+12-12 19:01:08.425 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:01:08.446 I/RM10    ( 9136): {"unix":1797098468.446,"thermal_status":0,"headroom10s":0.804,"battery_pct":80,"battery_temp_dc":350,"current_ua":205000,"voltage_uv":8286000,"mem_available_mb":6682}
+12-12 19:01:08.533 I/RM10    ( 9136): {"unix":1797098468.533,"thermal_status":0,"headroom10s":0.804,"battery_pct":80,"battery_temp_dc":350,"current_ua":205000,"voltage_uv":8286000,"mem_available_mb":6683}
+12-12 19:01:09.269 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:01:09.477 I/RM10    ( 9136): {"unix":1797098469.476,"thermal_status":0,"headroom10s":0.794,"battery_pct":80,"battery_temp_dc":350,"current_ua":209000,"voltage_uv":8292000,"mem_available_mb":6683}
+12-12 19:01:09.551 I/RM10    ( 9136): {"unix":1797098469.550,"thermal_status":0,"headroom10s":0.794,"battery_pct":80,"battery_temp_dc":350,"current_ua":209000,"voltage_uv":8292000,"mem_available_mb":6683}
+12-12 19:01:10.525 I/RM10    ( 9136): {"unix":1797098470.525,"thermal_status":0,"headroom10s":0.784,"battery_pct":80,"battery_temp_dc":350,"current_ua":219000,"voltage_uv":8295000,"mem_available_mb":6683}
+12-12 19:01:10.568 I/RM10    ( 9136): {"unix":1797098470.568,"thermal_status":0,"headroom10s":0.784,"battery_pct":80,"battery_temp_dc":350,"current_ua":219000,"voltage_uv":8295000,"mem_available_mb":6683}
+12-12 19:01:11.506 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:01:11.562 I/RM10    ( 9136): {"unix":1797098471.562,"thermal_status":0,"headroom10s":0.772,"battery_pct":80,"battery_temp_dc":350,"current_ua":216000,"voltage_uv":8290000,"mem_available_mb":6681}
+12-12 19:01:11.586 I/RM10    ( 9136): {"unix":1797098471.586,"thermal_status":0,"headroom10s":0.772,"battery_pct":80,"battery_temp_dc":350,"current_ua":216000,"voltage_uv":8290000,"mem_available_mb":6681}
+12-12 19:01:12.602 I/RM10    ( 9136): {"unix":1797098472.602,"thermal_status":0,"headroom10s":0.761,"battery_pct":80,"battery_temp_dc":350,"current_ua":220000,"voltage_uv":8299000,"mem_available_mb":6681}
+12-12 19:01:12.608 I/RM10    ( 9136): {"unix":1797098472.608,"thermal_status":0,"headroom10s":0.761,"battery_pct":80,"battery_temp_dc":350,"current_ua":220000,"voltage_uv":8299000,"mem_available_mb":6681}
+12-12 19:01:13.398 I/RM10    ( 9136): {"unix":1797098473.397,"thermal_status":0,"headroom10s":0.751,"battery_pct":80,"battery_temp_dc":350,"current_ua":227000,"voltage_uv":8301000,"mem_available_mb":6681}
+12-12 19:01:13.636 I/RM10    ( 9136): {"unix":1797098473.636,"thermal_status":0,"headroom10s":0.742,"battery_pct":80,"battery_temp_dc":350,"current_ua":227000,"voltage_uv":8301000,"mem_available_mb":6681}
+12-12 19:01:14.405 I/RM10    ( 9136): {"unix":1797098474.405,"thermal_status":0,"headroom10s":0.742,"battery_pct":80,"battery_temp_dc":350,"current_ua":238000,"voltage_uv":8303000,"mem_available_mb":6681}
+12-12 19:01:14.448 I/RM10    ( 9136): {"unix":1797098474.448,"thermal_status":0,"headroom10s":0.742,"battery_pct":80,"battery_temp_dc":350,"current_ua":238000,"voltage_uv":8303000,"mem_available_mb":6681}
+12-12 19:01:14.585 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:01:15.426 I/RM10    ( 9136): {"unix":1797098475.426,"thermal_status":0,"headroom10s":0.734,"battery_pct":80,"battery_temp_dc":350,"current_ua":239000,"voltage_uv":8298000,"mem_available_mb":6680}
+12-12 19:01:15.494 I/RM10    ( 9136): {"unix":1797098475.494,"thermal_status":0,"headroom10s":0.734,"battery_pct":80,"battery_temp_dc":350,"current_ua":239000,"voltage_uv":8298000,"mem_available_mb":6680}
+12-12 19:01:16.443 I/RM10    ( 9136): {"unix":1797098476.443,"thermal_status":0,"headroom10s":0.728,"battery_pct":80,"battery_temp_dc":360,"current_ua":241000,"voltage_uv":8295000,"mem_available_mb":6681}
+12-12 19:01:16.538 I/RM10    ( 9136): {"unix":1797098476.538,"thermal_status":0,"headroom10s":0.728,"battery_pct":80,"battery_temp_dc":360,"current_ua":241000,"voltage_uv":8295000,"mem_available_mb":6681}
+12-12 19:01:17.460 I/RM10    ( 9136): {"unix":1797098477.460,"thermal_status":0,"headroom10s":0.720,"battery_pct":80,"battery_temp_dc":360,"current_ua":241000,"voltage_uv":8298000,"mem_available_mb":6681}
+12-12 19:01:17.584 I/RM10    ( 9136): {"unix":1797098477.584,"thermal_status":0,"headroom10s":0.720,"battery_pct":80,"battery_temp_dc":360,"current_ua":241000,"voltage_uv":8298000,"mem_available_mb":6681}
+12-12 19:01:17.661 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:01:18.477 I/RM10    ( 9136): {"unix":1797098478.477,"thermal_status":0,"headroom10s":0.715,"battery_pct":80,"battery_temp_dc":360,"current_ua":235000,"voltage_uv":8293000,"mem_available_mb":6680}
+12-12 19:01:18.638 I/RM10    ( 9136): {"unix":1797098478.637,"thermal_status":0,"headroom10s":0.715,"battery_pct":80,"battery_temp_dc":360,"current_ua":236000,"voltage_uv":8293000,"mem_available_mb":6680}
+12-12 19:01:19.347 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:01:19.430 I/RM10    ( 9136): {"unix":1797098479.429,"thermal_status":0,"headroom10s":0.712,"battery_pct":80,"battery_temp_dc":360,"current_ua":236000,"voltage_uv":8299000,"mem_available_mb":6679}
+12-12 19:01:19.493 I/RM10    ( 9136): {"unix":1797098479.493,"thermal_status":0,"headroom10s":0.712,"battery_pct":80,"battery_temp_dc":360,"current_ua":236000,"voltage_uv":8299000,"mem_available_mb":6679}
+12-12 19:01:20.479 I/RM10    ( 9136): {"unix":1797098480.479,"thermal_status":0,"headroom10s":0.706,"battery_pct":80,"battery_temp_dc":360,"current_ua":237000,"voltage_uv":8307000,"mem_available_mb":6679}
+12-12 19:01:20.510 I/RM10    ( 9136): {"unix":1797098480.510,"thermal_status":0,"headroom10s":0.706,"battery_pct":80,"battery_temp_dc":360,"current_ua":237000,"voltage_uv":8307000,"mem_available_mb":6679}
+12-12 19:01:20.752 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:01:21.547 I/RM10    ( 9136): {"unix":1797098481.547,"thermal_status":0,"headroom10s":0.701,"battery_pct":80,"battery_temp_dc":360,"current_ua":231000,"voltage_uv":8304000,"mem_available_mb":6678}
+12-12 19:01:21.556 I/RM10    ( 9136): {"unix":1797098481.556,"thermal_status":0,"headroom10s":0.701,"battery_pct":80,"battery_temp_dc":360,"current_ua":231000,"voltage_uv":8304000,"mem_available_mb":6678}
+12-12 19:01:22.575 I/RM10    ( 9136): {"unix":1797098482.574,"thermal_status":0,"headroom10s":0.698,"battery_pct":80,"battery_temp_dc":360,"current_ua":229000,"voltage_uv":8301000,"mem_available_mb":6678}
+12-12 19:01:22.588 I/RM10    ( 9136): {"unix":1797098482.588,"thermal_status":0,"headroom10s":0.698,"battery_pct":80,"battery_temp_dc":360,"current_ua":231000,"voltage_uv":8301000,"mem_available_mb":6678}
+12-12 19:01:23.596 I/RM10    ( 9136): {"unix":1797098483.596,"thermal_status":0,"headroom10s":0.694,"battery_pct":80,"battery_temp_dc":360,"current_ua":245000,"voltage_uv":8306000,"mem_available_mb":6678}
+12-12 19:01:23.635 I/RM10    ( 9136): {"unix":1797098483.635,"thermal_status":0,"headroom10s":0.694,"battery_pct":80,"battery_temp_dc":360,"current_ua":245000,"voltage_uv":8306000,"mem_available_mb":6678}
+12-12 19:01:23.836 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:01:24.435 I/RM10    ( 9136): {"unix":1797098484.435,"thermal_status":0,"headroom10s":0.690,"battery_pct":80,"battery_temp_dc":360,"current_ua":245000,"voltage_uv":8309000,"mem_available_mb":6676}
+12-12 19:01:24.612 I/RM10    ( 9136): {"unix":1797098484.612,"thermal_status":0,"headroom10s":0.690,"battery_pct":80,"battery_temp_dc":360,"current_ua":244000,"voltage_uv":8309000,"mem_available_mb":6676}
+12-12 19:01:25.474 I/RM10    ( 9136): {"unix":1797098485.474,"thermal_status":0,"headroom10s":0.688,"battery_pct":80,"battery_temp_dc":360,"current_ua":244000,"voltage_uv":8306000,"mem_available_mb":6677}
+12-12 19:01:25.629 I/RM10    ( 9136): {"unix":1797098485.629,"thermal_status":0,"headroom10s":0.688,"battery_pct":80,"battery_temp_dc":360,"current_ua":249000,"voltage_uv":8306000,"mem_available_mb":6677}
+12-12 19:01:26.398 I/RM10    ( 9136): {"unix":1797098486.398,"thermal_status":0,"headroom10s":0.684,"battery_pct":80,"battery_temp_dc":360,"current_ua":249000,"voltage_uv":8306000,"mem_available_mb":6676}
+12-12 19:01:26.526 I/RM10    ( 9136): {"unix":1797098486.526,"thermal_status":0,"headroom10s":0.684,"battery_pct":80,"battery_temp_dc":360,"current_ua":249000,"voltage_uv":8306000,"mem_available_mb":6676}
+12-12 19:01:26.925 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:01:27.419 I/RM10    ( 9136): {"unix":1797098487.418,"thermal_status":0,"headroom10s":0.682,"battery_pct":80,"battery_temp_dc":360,"current_ua":250000,"voltage_uv":8304000,"mem_available_mb":6674}
+12-12 19:01:27.578 I/RM10    ( 9136): {"unix":1797098487.578,"thermal_status":0,"headroom10s":0.682,"battery_pct":80,"battery_temp_dc":360,"current_ua":248000,"voltage_uv":8304000,"mem_available_mb":6675}
+12-12 19:01:28.439 I/RM10    ( 9136): {"unix":1797098488.439,"thermal_status":0,"headroom10s":0.680,"battery_pct":80,"battery_temp_dc":360,"current_ua":248000,"voltage_uv":8304000,"mem_available_mb":6675}
+12-12 19:01:28.611 I/RM10    ( 9136): {"unix":1797098488.611,"thermal_status":0,"headroom10s":0.680,"battery_pct":80,"battery_temp_dc":360,"current_ua":252000,"voltage_uv":8304000,"mem_available_mb":6675}
+12-12 19:01:29.411 I/RM10    ( 9136): {"unix":1797098489.411,"thermal_status":0,"headroom10s":0.679,"battery_pct":80,"battery_temp_dc":360,"current_ua":252000,"voltage_uv":8312000,"mem_available_mb":6675}
+12-12 19:01:29.433 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:01:29.454 I/RM10    ( 9136): {"unix":1797098489.454,"thermal_status":0,"headroom10s":0.679,"battery_pct":80,"battery_temp_dc":360,"current_ua":252000,"voltage_uv":8312000,"mem_available_mb":6673}
+12-12 19:01:30.009 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:01:30.458 I/RM10    ( 9136): {"unix":1797098490.458,"thermal_status":0,"headroom10s":0.677,"battery_pct":80,"battery_temp_dc":360,"current_ua":247000,"voltage_uv":8307000,"mem_available_mb":6673}
+12-12 19:01:30.473 I/RM10    ( 9136): {"unix":1797098490.473,"thermal_status":0,"headroom10s":0.677,"battery_pct":80,"battery_temp_dc":360,"current_ua":247000,"voltage_uv":8307000,"mem_available_mb":6673}
+12-12 19:01:31.500 I/RM10    ( 9136): {"unix":1797098491.499,"thermal_status":0,"headroom10s":0.675,"battery_pct":80,"battery_temp_dc":360,"current_ua":247000,"voltage_uv":8310000,"mem_available_mb":6673}
+12-12 19:01:31.506 I/RM10    ( 9136): {"unix":1797098491.506,"thermal_status":0,"headroom10s":0.675,"battery_pct":80,"battery_temp_dc":360,"current_ua":247000,"voltage_uv":8310000,"mem_available_mb":6673}
+12-12 19:01:32.517 I/RM10    ( 9136): {"unix":1797098492.517,"thermal_status":0,"headroom10s":0.674,"battery_pct":80,"battery_temp_dc":360,"current_ua":231000,"voltage_uv":8304000,"mem_available_mb":6673}
+12-12 19:01:32.563 I/RM10    ( 9136): {"unix":1797098492.562,"thermal_status":0,"headroom10s":0.674,"battery_pct":80,"battery_temp_dc":360,"current_ua":231000,"voltage_uv":8304000,"mem_available_mb":6673}
+12-12 19:01:33.079 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:01:33.541 I/RM10    ( 9136): {"unix":1797098493.541,"thermal_status":0,"headroom10s":0.671,"battery_pct":80,"battery_temp_dc":360,"current_ua":235000,"voltage_uv":8309000,"mem_available_mb":6673}
+12-12 19:01:33.610 I/RM10    ( 9136): {"unix":1797098493.609,"thermal_status":0,"headroom10s":0.671,"battery_pct":80,"battery_temp_dc":360,"current_ua":235000,"voltage_uv":8309000,"mem_available_mb":6673}
+12-12 19:01:34.403 I/RM10    ( 9136): {"unix":1797098494.403,"thermal_status":0,"headroom10s":0.671,"battery_pct":80,"battery_temp_dc":360,"current_ua":235000,"voltage_uv":8310000,"mem_available_mb":6703}
+12-12 19:01:34.559 I/RM10    ( 9136): {"unix":1797098494.559,"thermal_status":0,"headroom10s":0.671,"battery_pct":80,"battery_temp_dc":360,"current_ua":-79000,"voltage_uv":8310000,"mem_available_mb":6686}
+12-12 19:01:35.455 I/RM10    ( 9136): {"unix":1797098495.455,"thermal_status":0,"headroom10s":0.669,"battery_pct":80,"battery_temp_dc":360,"current_ua":-79000,"voltage_uv":8301000,"mem_available_mb":6686}
+12-12 19:01:35.581 I/RM10    ( 9136): {"unix":1797098495.580,"thermal_status":0,"headroom10s":0.669,"battery_pct":80,"battery_temp_dc":360,"current_ua":50000,"voltage_uv":8301000,"mem_available_mb":6686}
+12-12 19:01:36.148 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:01:36.484 I/RM10    ( 9136): {"unix":1797098496.484,"thermal_status":0,"headroom10s":0.666,"battery_pct":80,"battery_temp_dc":360,"current_ua":87000,"voltage_uv":8310000,"mem_available_mb":6686}
+12-12 19:01:36.598 I/RM10    ( 9136): {"unix":1797098496.598,"thermal_status":0,"headroom10s":0.666,"battery_pct":80,"battery_temp_dc":360,"current_ua":87000,"voltage_uv":8310000,"mem_available_mb":6686}
+12-12 19:01:37.531 I/RM10    ( 9136): {"unix":1797098497.531,"thermal_status":0,"headroom10s":0.665,"battery_pct":80,"battery_temp_dc":360,"current_ua":116000,"voltage_uv":8311000,"mem_available_mb":6686}
+12-12 19:01:37.616 I/RM10    ( 9136): {"unix":1797098497.616,"thermal_status":0,"headroom10s":0.665,"battery_pct":80,"battery_temp_dc":360,"current_ua":116000,"voltage_uv":8311000,"mem_available_mb":6686}
+12-12 19:01:38.575 I/RM10    ( 9136): {"unix":1797098498.575,"thermal_status":0,"headroom10s":0.664,"battery_pct":80,"battery_temp_dc":360,"current_ua":138000,"voltage_uv":8309000,"mem_available_mb":6684}
+12-12 19:01:38.637 I/RM10    ( 9136): {"unix":1797098498.637,"thermal_status":0,"headroom10s":0.664,"battery_pct":80,"battery_temp_dc":360,"current_ua":138000,"voltage_uv":8309000,"mem_available_mb":6684}
+12-12 19:01:39.232 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:01:39.409 I/RM10    ( 9136): {"unix":1797098499.409,"thermal_status":0,"headroom10s":0.663,"battery_pct":80,"battery_temp_dc":360,"current_ua":138000,"voltage_uv":8310000,"mem_available_mb":6683}
+12-12 19:01:39.498 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:01:39.624 I/RM10    ( 9136): {"unix":1797098499.624,"thermal_status":0,"headroom10s":0.663,"battery_pct":80,"battery_temp_dc":360,"current_ua":159000,"voltage_uv":8310000,"mem_available_mb":6683}
+12-12 19:01:40.415 I/RM10    ( 9136): {"unix":1797098500.415,"thermal_status":0,"headroom10s":0.662,"battery_pct":80,"battery_temp_dc":360,"current_ua":159000,"voltage_uv":8313000,"mem_available_mb":6684}
+12-12 19:01:40.428 I/RM10    ( 9136): {"unix":1797098500.428,"thermal_status":0,"headroom10s":0.662,"battery_pct":80,"battery_temp_dc":360,"current_ua":159000,"voltage_uv":8313000,"mem_available_mb":6684}
+12-12 19:01:41.452 I/RM10    ( 9136): {"unix":1797098501.452,"thermal_status":0,"headroom10s":0.660,"battery_pct":80,"battery_temp_dc":360,"current_ua":188000,"voltage_uv":8311000,"mem_available_mb":6684}
+12-12 19:01:41.465 I/RM10    ( 9136): {"unix":1797098501.465,"thermal_status":0,"headroom10s":0.660,"battery_pct":80,"battery_temp_dc":360,"current_ua":188000,"voltage_uv":8311000,"mem_available_mb":6684}
+12-12 19:01:42.318 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:01:42.469 I/RM10    ( 9136): {"unix":1797098502.469,"thermal_status":0,"headroom10s":0.657,"battery_pct":80,"battery_temp_dc":350,"current_ua":190000,"voltage_uv":8304000,"mem_available_mb":6683}
+12-12 19:01:42.499 I/RM10    ( 9136): {"unix":1797098502.499,"thermal_status":0,"headroom10s":0.657,"battery_pct":80,"battery_temp_dc":350,"current_ua":190000,"voltage_uv":8304000,"mem_available_mb":6683}
+12-12 19:01:43.487 I/RM10    ( 9136): {"unix":1797098503.487,"thermal_status":0,"headroom10s":0.655,"battery_pct":80,"battery_temp_dc":350,"current_ua":198000,"voltage_uv":8308000,"mem_available_mb":6683}
+12-12 19:01:43.548 I/RM10    ( 9136): {"unix":1797098503.548,"thermal_status":0,"headroom10s":0.655,"battery_pct":80,"battery_temp_dc":350,"current_ua":198000,"voltage_uv":8308000,"mem_available_mb":6683}
+12-12 19:01:44.504 I/RM10    ( 9136): {"unix":1797098504.504,"thermal_status":0,"headroom10s":0.654,"battery_pct":80,"battery_temp_dc":350,"current_ua":210000,"voltage_uv":8310000,"mem_available_mb":6683}
+12-12 19:01:44.589 I/RM10    ( 9136): {"unix":1797098504.588,"thermal_status":0,"headroom10s":0.654,"battery_pct":80,"battery_temp_dc":350,"current_ua":210000,"voltage_uv":8310000,"mem_available_mb":6683}
+12-12 19:01:45.405 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:01:45.524 I/RM10    ( 9136): {"unix":1797098505.524,"thermal_status":0,"headroom10s":0.653,"battery_pct":80,"battery_temp_dc":350,"current_ua":218000,"voltage_uv":8314000,"mem_available_mb":6684}
+12-12 19:01:45.628 I/RM10    ( 9136): {"unix":1797098505.628,"thermal_status":0,"headroom10s":0.653,"battery_pct":80,"battery_temp_dc":350,"current_ua":218000,"voltage_uv":8310000,"mem_available_mb":6684}
+12-12 19:01:46.420 I/RM10    ( 9136): {"unix":1797098506.420,"thermal_status":0,"headroom10s":0.652,"battery_pct":80,"battery_temp_dc":350,"current_ua":231000,"voltage_uv":8310000,"mem_available_mb":6684}
+12-12 19:01:46.545 I/RM10    ( 9136): {"unix":1797098506.544,"thermal_status":0,"headroom10s":0.652,"battery_pct":80,"battery_temp_dc":350,"current_ua":231000,"voltage_uv":8310000,"mem_available_mb":6684}
+12-12 19:01:47.469 I/RM10    ( 9136): {"unix":1797098507.469,"thermal_status":0,"headroom10s":0.650,"battery_pct":80,"battery_temp_dc":350,"current_ua":235000,"voltage_uv":8317000,"mem_available_mb":6684}
+12-12 19:01:47.566 I/RM10    ( 9136): {"unix":1797098507.566,"thermal_status":0,"headroom10s":0.650,"battery_pct":80,"battery_temp_dc":350,"current_ua":235000,"voltage_uv":8317000,"mem_available_mb":6684}
+12-12 19:01:48.476 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:01:48.504 I/RM10    ( 9136): {"unix":1797098508.504,"thermal_status":0,"headroom10s":0.647,"battery_pct":80,"battery_temp_dc":350,"current_ua":240000,"voltage_uv":8299000,"mem_available_mb":6684}
+12-12 19:01:48.582 I/RM10    ( 9136): {"unix":1797098508.582,"thermal_status":0,"headroom10s":0.647,"battery_pct":80,"battery_temp_dc":350,"current_ua":240000,"voltage_uv":8299000,"mem_available_mb":6683}
+12-12 19:01:49.533 I/RM10    ( 9136): {"unix":1797098509.532,"thermal_status":0,"headroom10s":0.646,"battery_pct":80,"battery_temp_dc":350,"current_ua":247000,"voltage_uv":8301000,"mem_available_mb":6683}
+12-12 19:01:49.575 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:01:49.604 I/RM10    ( 9136): {"unix":1797098509.604,"thermal_status":0,"headroom10s":0.646,"battery_pct":80,"battery_temp_dc":350,"current_ua":247000,"voltage_uv":8313000,"mem_available_mb":6683}
+12-12 19:01:49.646 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:01:49.721 I/adbd    (19981): adbd service requested 'shell,v2,raw:cd /data/local/tmp/rm10/genie/qwen3_4b_instruct_2507-genie-w4a16-qualcomm_snapdragon_8_elite_for_galaxy && export  RM10_T0=$(date +%s%N); exec /data/local/tmp/rm10/session/llama_session-cpu multiturn /data/local/tmp/rm10/models/Qwen3-4B-Instruct-2507-Q4_0.gguf /data/local/tmp/rm10/session/pp2048.txt -t 8 -C ff'
+12-12 19:01:50.572 I/RM10    ( 9136): {"unix":1797098510.572,"thermal_status":0,"headroom10s":0.643,"battery_pct":80,"battery_temp_dc":350,"current_ua":-65000,"voltage_uv":8313000,"mem_available_mb":6636}
+12-12 19:01:50.626 I/RM10    ( 9136): {"unix":1797098510.626,"thermal_status":0,"headroom10s":0.643,"battery_pct":80,"battery_temp_dc":350,"current_ua":-65000,"voltage_uv":8253000,"mem_available_mb":6563}
+12-12 19:01:51.394 I/RM10    ( 9136): {"unix":1797098511.394,"thermal_status":0,"headroom10s":0.640,"battery_pct":80,"battery_temp_dc":350,"current_ua":-156000,"voltage_uv":8253000,"mem_available_mb":4967}
+12-12 19:01:51.556 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:01:51.614 I/RM10    ( 9136): {"unix":1797098511.614,"thermal_status":0,"headroom10s":0.640,"battery_pct":80,"battery_temp_dc":350,"current_ua":-156000,"voltage_uv":8221000,"mem_available_mb":4482}
+12-12 19:01:52.397 I/RM10    ( 9136): {"unix":1797098512.397,"thermal_status":0,"headroom10s":0.639,"battery_pct":80,"battery_temp_dc":350,"current_ua":-478000,"voltage_uv":8221000,"mem_available_mb":3815}
+12-12 19:01:52.416 I/RM10    ( 9136): {"unix":1797098512.416,"thermal_status":0,"headroom10s":0.639,"battery_pct":80,"battery_temp_dc":350,"current_ua":-478000,"voltage_uv":8221000,"mem_available_mb":3815}
+12-12 19:01:53.437 I/RM10    ( 9136): {"unix":1797098513.437,"thermal_status":0,"headroom10s":0.637,"battery_pct":80,"battery_temp_dc":350,"current_ua":-643000,"voltage_uv":8099000,"mem_available_mb":3813}
+12-12 19:01:53.444 I/RM10    ( 9136): {"unix":1797098513.444,"thermal_status":0,"headroom10s":0.637,"battery_pct":80,"battery_temp_dc":350,"current_ua":-643000,"voltage_uv":8099000,"mem_available_mb":3813}
+12-12 19:01:54.474 I/RM10    ( 9136): {"unix":1797098514.473,"thermal_status":0,"headroom10s":0.638,"battery_pct":80,"battery_temp_dc":350,"current_ua":-766000,"voltage_uv":8124000,"mem_available_mb":3812}
+12-12 19:01:54.478 I/RM10    ( 9136): {"unix":1797098514.478,"thermal_status":0,"headroom10s":0.638,"battery_pct":80,"battery_temp_dc":350,"current_ua":-766000,"voltage_uv":8124000,"mem_available_mb":3812}
+12-12 19:01:54.632 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:01:55.508 I/RM10    ( 9136): {"unix":1797098515.508,"thermal_status":0,"headroom10s":0.644,"battery_pct":80,"battery_temp_dc":350,"current_ua":-859000,"voltage_uv":8124000,"mem_available_mb":3806}
+12-12 19:01:55.513 I/RM10    ( 9136): {"unix":1797098515.513,"thermal_status":0,"headroom10s":0.644,"battery_pct":80,"battery_temp_dc":350,"current_ua":-859000,"voltage_uv":8124000,"mem_available_mb":3806}
+12-12 19:01:56.529 I/RM10    ( 9136): {"unix":1797098516.529,"thermal_status":0,"headroom10s":0.655,"battery_pct":80,"battery_temp_dc":350,"current_ua":-992000,"voltage_uv":8127000,"mem_available_mb":3806}
+12-12 19:01:56.543 I/RM10    ( 9136): {"unix":1797098516.543,"thermal_status":0,"headroom10s":0.655,"battery_pct":80,"battery_temp_dc":350,"current_ua":-992000,"voltage_uv":8127000,"mem_available_mb":3806}
+12-12 19:01:57.546 I/RM10    ( 9136): {"unix":1797098517.546,"thermal_status":0,"headroom10s":0.671,"battery_pct":80,"battery_temp_dc":350,"current_ua":-1095000,"voltage_uv":8096000,"mem_available_mb":3806}
+12-12 19:01:57.569 I/RM10    ( 9136): {"unix":1797098517.569,"thermal_status":0,"headroom10s":0.671,"battery_pct":80,"battery_temp_dc":350,"current_ua":-1095000,"voltage_uv":8096000,"mem_available_mb":3806}
+12-12 19:01:57.710 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:01:58.567 I/RM10    ( 9136): {"unix":1797098518.567,"thermal_status":0,"headroom10s":0.687,"battery_pct":80,"battery_temp_dc":350,"current_ua":-1165000,"voltage_uv":8096000,"mem_available_mb":3799}
+12-12 19:01:58.603 I/RM10    ( 9136): {"unix":1797098518.603,"thermal_status":0,"headroom10s":0.687,"battery_pct":80,"battery_temp_dc":350,"current_ua":-1165000,"voltage_uv":8096000,"mem_available_mb":3799}
+12-12 19:01:59.584 I/RM10    ( 9136): {"unix":1797098519.584,"thermal_status":0,"headroom10s":0.708,"battery_pct":80,"battery_temp_dc":350,"current_ua":-1213000,"voltage_uv":8096000,"mem_available_mb":3799}
+12-12 19:01:59.626 I/RM10    ( 9136): {"unix":1797098519.626,"thermal_status":0,"headroom10s":0.708,"battery_pct":80,"battery_temp_dc":350,"current_ua":-1213000,"voltage_uv":8096000,"mem_available_mb":3799}
+12-12 19:02:00.402 I/RM10    ( 9136): {"unix":1797098520.402,"thermal_status":0,"headroom10s":0.727,"battery_pct":80,"battery_temp_dc":350,"current_ua":-1248000,"voltage_uv":8096000,"mem_available_mb":3817}
+12-12 19:02:00.606 I/RM10    ( 9136): {"unix":1797098520.606,"thermal_status":0,"headroom10s":0.727,"battery_pct":80,"battery_temp_dc":350,"current_ua":-1248000,"voltage_uv":8094000,"mem_available_mb":3817}
+12-12 19:02:00.790 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:02:01.432 I/RM10    ( 9136): {"unix":1797098521.431,"thermal_status":0,"headroom10s":0.747,"battery_pct":80,"battery_temp_dc":350,"current_ua":-1289000,"voltage_uv":8094000,"mem_available_mb":3816}
+12-12 19:02:01.628 I/RM10    ( 9136): {"unix":1797098521.628,"thermal_status":0,"headroom10s":0.747,"battery_pct":80,"battery_temp_dc":350,"current_ua":-1289000,"voltage_uv":8094000,"mem_available_mb":3816}
+12-12 19:02:02.395 I/RM10    ( 9136): {"unix":1797098522.395,"thermal_status":0,"headroom10s":0.767,"battery_pct":80,"battery_temp_dc":350,"current_ua":-1319000,"voltage_uv":8094000,"mem_available_mb":3816}
+12-12 19:02:02.464 I/RM10    ( 9136): {"unix":1797098522.464,"thermal_status":0,"headroom10s":0.767,"battery_pct":80,"battery_temp_dc":350,"current_ua":-1319000,"voltage_uv":8094000,"mem_available_mb":3816}
+12-12 19:02:03.411 I/RM10    ( 9136): {"unix":1797098523.411,"thermal_status":0,"headroom10s":0.787,"battery_pct":80,"battery_temp_dc":350,"current_ua":-1270000,"voltage_uv":8092000,"mem_available_mb":3816}
+12-12 19:02:03.487 I/RM10    ( 9136): {"unix":1797098523.487,"thermal_status":0,"headroom10s":0.787,"battery_pct":80,"battery_temp_dc":350,"current_ua":-1270000,"voltage_uv":8092000,"mem_available_mb":3816}
+12-12 19:02:03.861 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:02:04.433 I/RM10    ( 9136): {"unix":1797098524.433,"thermal_status":0,"headroom10s":0.806,"battery_pct":80,"battery_temp_dc":350,"current_ua":-1289000,"voltage_uv":8137000,"mem_available_mb":3817}
+12-12 19:02:04.517 I/RM10    ( 9136): {"unix":1797098524.517,"thermal_status":0,"headroom10s":0.806,"battery_pct":80,"battery_temp_dc":350,"current_ua":-1289000,"voltage_uv":8095000,"mem_available_mb":3819}
+12-12 19:02:05.451 I/RM10    ( 9136): {"unix":1797098525.451,"thermal_status":0,"headroom10s":0.821,"battery_pct":80,"battery_temp_dc":350,"current_ua":-1297000,"voltage_uv":8095000,"mem_available_mb":3819}
+12-12 19:02:05.553 I/RM10    ( 9136): {"unix":1797098525.553,"thermal_status":0,"headroom10s":0.821,"battery_pct":80,"battery_temp_dc":350,"current_ua":-1297000,"voltage_uv":8101000,"mem_available_mb":3819}
+12-12 19:02:06.484 I/RM10    ( 9136): {"unix":1797098526.484,"thermal_status":0,"headroom10s":0.835,"battery_pct":80,"battery_temp_dc":350,"current_ua":-1311000,"voltage_uv":8097000,"mem_available_mb":3819}
+12-12 19:02:06.578 I/RM10    ( 9136): {"unix":1797098526.578,"thermal_status":0,"headroom10s":0.835,"battery_pct":80,"battery_temp_dc":350,"current_ua":-1311000,"voltage_uv":8097000,"mem_available_mb":3819}
+12-12 19:02:06.937 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:02:07.509 I/RM10    ( 9136): {"unix":1797098527.509,"thermal_status":0,"headroom10s":0.846,"battery_pct":80,"battery_temp_dc":350,"current_ua":-1328000,"voltage_uv":8099000,"mem_available_mb":3817}
+12-12 19:02:07.610 I/RM10    ( 9136): {"unix":1797098527.610,"thermal_status":0,"headroom10s":0.846,"battery_pct":80,"battery_temp_dc":350,"current_ua":-1328000,"voltage_uv":8099000,"mem_available_mb":3817}
+12-12 19:02:08.525 I/RM10    ( 9136): {"unix":1797098528.525,"thermal_status":0,"headroom10s":0.855,"battery_pct":80,"battery_temp_dc":350,"current_ua":-1334000,"voltage_uv":8094000,"mem_available_mb":3816}
+12-12 19:02:08.637 I/RM10    ( 9136): {"unix":1797098528.637,"thermal_status":0,"headroom10s":0.855,"battery_pct":80,"battery_temp_dc":350,"current_ua":-1334000,"voltage_uv":8094000,"mem_available_mb":3816}
+12-12 19:02:09.419 I/RM10    ( 9136): {"unix":1797098529.419,"thermal_status":0,"headroom10s":0.862,"battery_pct":80,"battery_temp_dc":350,"current_ua":-1334000,"voltage_uv":8094000,"mem_available_mb":3816}
+12-12 19:02:09.541 I/RM10    ( 9136): {"unix":1797098529.541,"thermal_status":0,"headroom10s":0.862,"battery_pct":80,"battery_temp_dc":350,"current_ua":-1334000,"voltage_uv":8094000,"mem_available_mb":3816}
+12-12 19:02:10.019 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:02:10.454 I/RM10    ( 9136): {"unix":1797098530.454,"thermal_status":0,"headroom10s":0.867,"battery_pct":80,"battery_temp_dc":350,"current_ua":-1321000,"voltage_uv":8098000,"mem_available_mb":3814}
+12-12 19:02:10.573 I/RM10    ( 9136): {"unix":1797098530.573,"thermal_status":0,"headroom10s":0.867,"battery_pct":80,"battery_temp_dc":350,"current_ua":-1321000,"voltage_uv":8098000,"mem_available_mb":3815}
+12-12 19:02:11.484 I/RM10    ( 9136): {"unix":1797098531.484,"thermal_status":0,"headroom10s":0.871,"battery_pct":80,"battery_temp_dc":350,"current_ua":-1316000,"voltage_uv":8099000,"mem_available_mb":3815}
+12-12 19:02:11.590 I/RM10    ( 9136): {"unix":1797098531.590,"thermal_status":0,"headroom10s":0.871,"battery_pct":80,"battery_temp_dc":350,"current_ua":-1316000,"voltage_uv":8099000,"mem_available_mb":3815}
+12-12 19:02:12.515 I/RM10    ( 9136): {"unix":1797098532.515,"thermal_status":0,"headroom10s":0.874,"battery_pct":80,"battery_temp_dc":350,"current_ua":-1255000,"voltage_uv":8128000,"mem_available_mb":3815}
+12-12 19:02:12.616 I/RM10    ( 9136): {"unix":1797098532.616,"thermal_status":0,"headroom10s":0.874,"battery_pct":80,"battery_temp_dc":350,"current_ua":-1255000,"voltage_uv":8128000,"mem_available_mb":3815}
+12-12 19:02:13.087 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:02:13.547 I/RM10    ( 9136): {"unix":1797098533.547,"thermal_status":0,"headroom10s":0.876,"battery_pct":80,"battery_temp_dc":350,"current_ua":-1263000,"voltage_uv":8091000,"mem_available_mb":3812}
+12-12 19:02:13.633 I/RM10    ( 9136): {"unix":1797098533.632,"thermal_status":0,"headroom10s":0.876,"battery_pct":80,"battery_temp_dc":350,"current_ua":-1263000,"voltage_uv":8091000,"mem_available_mb":3812}
+12-12 19:02:14.405 I/RM10    ( 9136): {"unix":1797098534.405,"thermal_status":0,"headroom10s":0.878,"battery_pct":80,"battery_temp_dc":350,"current_ua":-1275000,"voltage_uv":8091000,"mem_available_mb":3812}
+12-12 19:02:14.579 I/RM10    ( 9136): {"unix":1797098534.579,"thermal_status":0,"headroom10s":0.878,"battery_pct":80,"battery_temp_dc":350,"current_ua":-1275000,"voltage_uv":8094000,"mem_available_mb":3812}
+12-12 19:02:15.423 I/RM10    ( 9136): {"unix":1797098535.423,"thermal_status":0,"headroom10s":0.879,"battery_pct":80,"battery_temp_dc":350,"current_ua":-1280000,"voltage_uv":8092000,"mem_available_mb":3812}
+12-12 19:02:15.613 I/RM10    ( 9136): {"unix":1797098535.613,"thermal_status":0,"headroom10s":0.879,"battery_pct":80,"battery_temp_dc":350,"current_ua":-1280000,"voltage_uv":8092000,"mem_available_mb":3812}
+12-12 19:02:16.146 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:02:16.396 I/RM10    ( 9136): {"unix":1797098536.396,"thermal_status":0,"headroom10s":0.881,"battery_pct":80,"battery_temp_dc":350,"current_ua":-1280000,"voltage_uv":8096000,"mem_available_mb":3810}
+12-12 19:02:16.448 I/RM10    ( 9136): {"unix":1797098536.448,"thermal_status":0,"headroom10s":0.881,"battery_pct":80,"battery_temp_dc":350,"current_ua":-1280000,"voltage_uv":8096000,"mem_available_mb":3810}
+12-12 19:02:17.430 I/RM10    ( 9136): {"unix":1797098537.430,"thermal_status":0,"headroom10s":0.880,"battery_pct":80,"battery_temp_dc":350,"current_ua":-1275000,"voltage_uv":8095000,"mem_available_mb":3810}
+12-12 19:02:17.465 I/RM10    ( 9136): {"unix":1797098537.465,"thermal_status":0,"headroom10s":0.880,"battery_pct":80,"battery_temp_dc":350,"current_ua":-1275000,"voltage_uv":8095000,"mem_available_mb":3810}
+12-12 19:02:18.463 I/RM10    ( 9136): {"unix":1797098538.463,"thermal_status":0,"headroom10s":0.883,"battery_pct":80,"battery_temp_dc":350,"current_ua":-1276000,"voltage_uv":8091000,"mem_available_mb":3810}
+12-12 19:02:18.489 I/RM10    ( 9136): {"unix":1797098538.489,"thermal_status":0,"headroom10s":0.883,"battery_pct":80,"battery_temp_dc":350,"current_ua":-1276000,"voltage_uv":8091000,"mem_available_mb":3810}
+12-12 19:02:19.211 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:02:19.501 I/RM10    ( 9136): {"unix":1797098539.501,"thermal_status":0,"headroom10s":0.885,"battery_pct":80,"battery_temp_dc":350,"current_ua":-1274000,"voltage_uv":8095000,"mem_available_mb":3809}
+12-12 19:02:19.516 I/RM10    ( 9136): {"unix":1797098539.516,"thermal_status":0,"headroom10s":0.885,"battery_pct":80,"battery_temp_dc":350,"current_ua":-1274000,"voltage_uv":8095000,"mem_available_mb":3809}
+12-12 19:02:20.552 I/RM10    ( 9136): {"unix":1797098540.551,"thermal_status":0,"headroom10s":0.886,"battery_pct":80,"battery_temp_dc":350,"current_ua":-1274000,"voltage_uv":8092000,"mem_available_mb":3809}
+12-12 19:02:20.556 I/RM10    ( 9136): {"unix":1797098540.556,"thermal_status":0,"headroom10s":0.886,"battery_pct":80,"battery_temp_dc":350,"current_ua":-1274000,"voltage_uv":8092000,"mem_available_mb":3809}
+12-12 19:02:21.589 I/RM10    ( 9136): {"unix":1797098541.589,"thermal_status":0,"headroom10s":0.888,"battery_pct":80,"battery_temp_dc":360,"current_ua":-1235000,"voltage_uv":8133000,"mem_available_mb":3809}
+12-12 19:02:21.593 I/RM10    ( 9136): {"unix":1797098541.593,"thermal_status":0,"headroom10s":0.888,"battery_pct":80,"battery_temp_dc":360,"current_ua":-1235000,"voltage_uv":8133000,"mem_available_mb":3809}
+12-12 19:02:22.275 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:02:22.608 I/RM10    ( 9136): {"unix":1797098542.608,"thermal_status":0,"headroom10s":0.890,"battery_pct":80,"battery_temp_dc":360,"current_ua":-1189000,"voltage_uv":8127000,"mem_available_mb":3806}
+12-12 19:02:22.628 I/RM10    ( 9136): {"unix":1797098542.628,"thermal_status":0,"headroom10s":0.890,"battery_pct":80,"battery_temp_dc":360,"current_ua":-1189000,"voltage_uv":8127000,"mem_available_mb":3806}
+12-12 19:02:23.413 I/RM10    ( 9136): {"unix":1797098543.413,"thermal_status":0,"headroom10s":0.893,"battery_pct":80,"battery_temp_dc":360,"current_ua":-1202000,"voltage_uv":8092000,"mem_available_mb":3811}
+12-12 19:02:23.628 I/RM10    ( 9136): {"unix":1797098543.628,"thermal_status":0,"headroom10s":0.893,"battery_pct":80,"battery_temp_dc":360,"current_ua":-1202000,"voltage_uv":8092000,"mem_available_mb":3811}
+12-12 19:02:24.401 I/RM10    ( 9136): {"unix":1797098544.400,"thermal_status":0,"headroom10s":0.895,"battery_pct":80,"battery_temp_dc":360,"current_ua":-1217000,"voltage_uv":8092000,"mem_available_mb":3811}
+12-12 19:02:24.443 I/RM10    ( 9136): {"unix":1797098544.443,"thermal_status":0,"headroom10s":0.895,"battery_pct":80,"battery_temp_dc":360,"current_ua":-1217000,"voltage_uv":8092000,"mem_available_mb":3811}
+12-12 19:02:25.338 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:02:25.426 I/RM10    ( 9136): {"unix":1797098545.426,"thermal_status":0,"headroom10s":0.898,"battery_pct":79,"battery_temp_dc":360,"current_ua":-1221000,"voltage_uv":8100000,"mem_available_mb":3810}
+12-12 19:02:25.472 I/RM10    ( 9136): {"unix":1797098545.472,"thermal_status":0,"headroom10s":0.898,"battery_pct":79,"battery_temp_dc":360,"current_ua":-1221000,"voltage_uv":8100000,"mem_available_mb":3810}
+12-12 19:02:26.442 I/RM10    ( 9136): {"unix":1797098546.442,"thermal_status":0,"headroom10s":0.899,"battery_pct":79,"battery_temp_dc":360,"current_ua":-1223000,"voltage_uv":8092000,"mem_available_mb":3809}
+12-12 19:02:26.508 I/RM10    ( 9136): {"unix":1797098546.508,"thermal_status":0,"headroom10s":0.899,"battery_pct":79,"battery_temp_dc":360,"current_ua":-1223000,"voltage_uv":8092000,"mem_available_mb":3809}
+12-12 19:02:27.471 I/RM10    ( 9136): {"unix":1797098547.471,"thermal_status":0,"headroom10s":0.902,"battery_pct":79,"battery_temp_dc":360,"current_ua":-1229000,"voltage_uv":8090000,"mem_available_mb":3809}
+12-12 19:02:27.541 I/RM10    ( 9136): {"unix":1797098547.541,"thermal_status":0,"headroom10s":0.902,"battery_pct":79,"battery_temp_dc":360,"current_ua":-1229000,"voltage_uv":8090000,"mem_available_mb":3809}
+12-12 19:02:28.410 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:02:28.492 I/RM10    ( 9136): {"unix":1797098548.492,"thermal_status":0,"headroom10s":0.904,"battery_pct":79,"battery_temp_dc":360,"current_ua":-1230000,"voltage_uv":8094000,"mem_available_mb":3809}
+12-12 19:02:28.574 I/RM10    ( 9136): {"unix":1797098548.574,"thermal_status":0,"headroom10s":0.904,"battery_pct":79,"battery_temp_dc":360,"current_ua":-1230000,"voltage_uv":8094000,"mem_available_mb":3809}
+12-12 19:02:29.514 I/RM10    ( 9136): {"unix":1797098549.514,"thermal_status":0,"headroom10s":0.906,"battery_pct":79,"battery_temp_dc":360,"current_ua":-1231000,"voltage_uv":8092000,"mem_available_mb":3809}
+12-12 19:02:29.615 I/RM10    ( 9136): {"unix":1797098549.615,"thermal_status":0,"headroom10s":0.906,"battery_pct":79,"battery_temp_dc":360,"current_ua":-1231000,"voltage_uv":8092000,"mem_available_mb":3809}
+12-12 19:02:30.396 I/RM10    ( 9136): {"unix":1797098550.395,"thermal_status":0,"headroom10s":0.908,"battery_pct":79,"battery_temp_dc":360,"current_ua":-1237000,"voltage_uv":8092000,"mem_available_mb":3809}
+12-12 19:02:30.532 I/RM10    ( 9136): {"unix":1797098550.532,"thermal_status":0,"headroom10s":0.908,"battery_pct":79,"battery_temp_dc":360,"current_ua":-1237000,"voltage_uv":8092000,"mem_available_mb":3809}
+12-12 19:02:31.436 I/RM10    ( 9136): {"unix":1797098551.436,"thermal_status":0,"headroom10s":0.911,"battery_pct":79,"battery_temp_dc":360,"current_ua":-1239000,"voltage_uv":8092000,"mem_available_mb":3809}
+12-12 19:02:31.482 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:02:31.555 I/RM10    ( 9136): {"unix":1797098551.555,"thermal_status":0,"headroom10s":0.911,"battery_pct":79,"battery_temp_dc":360,"current_ua":-1239000,"voltage_uv":8092000,"mem_available_mb":3808}
+12-12 19:02:32.470 I/RM10    ( 9136): {"unix":1797098552.470,"thermal_status":0,"headroom10s":0.914,"battery_pct":79,"battery_temp_dc":360,"current_ua":-1241000,"voltage_uv":8118000,"mem_available_mb":3808}
+12-12 19:02:32.577 I/RM10    ( 9136): {"unix":1797098552.577,"thermal_status":0,"headroom10s":0.914,"battery_pct":79,"battery_temp_dc":360,"current_ua":-1241000,"voltage_uv":8118000,"mem_available_mb":3808}
+12-12 19:02:33.508 I/RM10    ( 9136): {"unix":1797098553.508,"thermal_status":0,"headroom10s":0.916,"battery_pct":79,"battery_temp_dc":360,"current_ua":-1182000,"voltage_uv":8122000,"mem_available_mb":3807}
+12-12 19:02:33.593 I/RM10    ( 9136): {"unix":1797098553.593,"thermal_status":0,"headroom10s":0.916,"battery_pct":79,"battery_temp_dc":360,"current_ua":-1182000,"voltage_uv":8122000,"mem_available_mb":3807}
+12-12 19:02:34.540 I/RM10    ( 9136): {"unix":1797098554.540,"thermal_status":0,"headroom10s":0.919,"battery_pct":79,"battery_temp_dc":360,"current_ua":-1155000,"voltage_uv":8088000,"mem_available_mb":3805}
+12-12 19:02:34.555 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:02:34.617 I/RM10    ( 9136): {"unix":1797098554.617,"thermal_status":0,"headroom10s":0.919,"battery_pct":79,"battery_temp_dc":360,"current_ua":-1155000,"voltage_uv":8088000,"mem_available_mb":3803}
+12-12 19:02:35.576 I/RM10    ( 9136): {"unix":1797098555.576,"thermal_status":0,"headroom10s":0.920,"battery_pct":79,"battery_temp_dc":360,"current_ua":-1172000,"voltage_uv":8088000,"mem_available_mb":3804}
+12-12 19:02:35.637 I/RM10    ( 9136): {"unix":1797098555.636,"thermal_status":0,"headroom10s":0.920,"battery_pct":79,"battery_temp_dc":360,"current_ua":-1172000,"voltage_uv":8088000,"mem_available_mb":3804}
+12-12 19:02:36.403 I/RM10    ( 9136): {"unix":1797098556.403,"thermal_status":0,"headroom10s":0.920,"battery_pct":79,"battery_temp_dc":360,"current_ua":-1181000,"voltage_uv":8093000,"mem_available_mb":3804}
+12-12 19:02:36.609 I/RM10    ( 9136): {"unix":1797098556.609,"thermal_status":0,"headroom10s":0.920,"battery_pct":79,"battery_temp_dc":360,"current_ua":-1181000,"voltage_uv":8093000,"mem_available_mb":3804}
+12-12 19:02:37.395 I/RM10    ( 9136): {"unix":1797098557.395,"thermal_status":0,"headroom10s":0.921,"battery_pct":79,"battery_temp_dc":360,"current_ua":-1183000,"voltage_uv":8098000,"mem_available_mb":3804}
+12-12 19:02:37.429 I/RM10    ( 9136): {"unix":1797098557.429,"thermal_status":0,"headroom10s":0.921,"battery_pct":79,"battery_temp_dc":360,"current_ua":-1183000,"voltage_uv":8098000,"mem_available_mb":3804}
+12-12 19:02:37.629 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:02:38.425 I/RM10    ( 9136): {"unix":1797098558.424,"thermal_status":0,"headroom10s":0.922,"battery_pct":79,"battery_temp_dc":360,"current_ua":-1189000,"voltage_uv":8097000,"mem_available_mb":3800}
+12-12 19:02:38.444 I/RM10    ( 9136): {"unix":1797098558.444,"thermal_status":0,"headroom10s":0.922,"battery_pct":79,"battery_temp_dc":360,"current_ua":-1189000,"voltage_uv":8097000,"mem_available_mb":3800}
+12-12 19:02:39.463 I/RM10    ( 9136): {"unix":1797098559.463,"thermal_status":0,"headroom10s":0.923,"battery_pct":79,"battery_temp_dc":360,"current_ua":-1184000,"voltage_uv":8091000,"mem_available_mb":3783}
+12-12 19:02:39.477 I/RM10    ( 9136): {"unix":1797098559.477,"thermal_status":0,"headroom10s":0.923,"battery_pct":79,"battery_temp_dc":360,"current_ua":-1184000,"voltage_uv":8091000,"mem_available_mb":3786}
+12-12 19:02:40.502 I/RM10    ( 9136): {"unix":1797098560.502,"thermal_status":0,"headroom10s":0.926,"battery_pct":79,"battery_temp_dc":360,"current_ua":-1184000,"voltage_uv":8089000,"mem_available_mb":3787}
+12-12 19:02:40.506 I/RM10    ( 9136): {"unix":1797098560.506,"thermal_status":0,"headroom10s":0.926,"battery_pct":79,"battery_temp_dc":360,"current_ua":-1184000,"voltage_uv":8089000,"mem_available_mb":3787}
+12-12 19:02:40.698 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:02:41.536 I/RM10    ( 9136): {"unix":1797098561.536,"thermal_status":0,"headroom10s":0.926,"battery_pct":79,"battery_temp_dc":360,"current_ua":-1188000,"voltage_uv":8090000,"mem_available_mb":3779}
+12-12 19:02:41.548 I/RM10    ( 9136): {"unix":1797098561.548,"thermal_status":0,"headroom10s":0.926,"battery_pct":79,"battery_temp_dc":360,"current_ua":-1188000,"voltage_uv":8090000,"mem_available_mb":3779}
+12-12 19:02:42.553 I/RM10    ( 9136): {"unix":1797098562.553,"thermal_status":0,"headroom10s":0.927,"battery_pct":79,"battery_temp_dc":360,"current_ua":-1201000,"voltage_uv":8086000,"mem_available_mb":3780}
+12-12 19:02:42.584 I/RM10    ( 9136): {"unix":1797098562.584,"thermal_status":0,"headroom10s":0.927,"battery_pct":79,"battery_temp_dc":360,"current_ua":-1201000,"voltage_uv":8086000,"mem_available_mb":3780}
+12-12 19:02:43.583 I/RM10    ( 9136): {"unix":1797098563.583,"thermal_status":0,"headroom10s":0.932,"battery_pct":79,"battery_temp_dc":360,"current_ua":-1202000,"voltage_uv":8089000,"mem_available_mb":3781}
+12-12 19:02:43.613 I/RM10    ( 9136): {"unix":1797098563.613,"thermal_status":0,"headroom10s":0.932,"battery_pct":79,"battery_temp_dc":360,"current_ua":-1202000,"voltage_uv":8089000,"mem_available_mb":3781}
+12-12 19:02:43.779 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:02:44.391 I/RM10    ( 9136): {"unix":1797098564.391,"thermal_status":0,"headroom10s":0.933,"battery_pct":79,"battery_temp_dc":360,"current_ua":-1193000,"voltage_uv":8086000,"mem_available_mb":3778}
+12-12 19:02:44.599 I/RM10    ( 9136): {"unix":1797098564.599,"thermal_status":0,"headroom10s":0.933,"battery_pct":79,"battery_temp_dc":360,"current_ua":-1193000,"voltage_uv":8086000,"mem_available_mb":3778}
+12-12 19:02:45.222 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:02:45.423 I/RM10    ( 9136): {"unix":1797098565.422,"thermal_status":0,"headroom10s":0.935,"battery_pct":79,"battery_temp_dc":360,"current_ua":-1186000,"voltage_uv":8169000,"mem_available_mb":6674}
+12-12 19:02:45.620 I/RM10    ( 9136): {"unix":1797098565.619,"thermal_status":0,"headroom10s":0.935,"battery_pct":79,"battery_temp_dc":360,"current_ua":-1186000,"voltage_uv":8169000,"mem_available_mb":6674}
+12-12 19:02:46.470 I/RM10    ( 9136): {"unix":1797098566.470,"thermal_status":0,"headroom10s":0.938,"battery_pct":79,"battery_temp_dc":360,"current_ua":37000,"voltage_uv":8245000,"mem_available_mb":6674}
+12-12 19:02:46.635 I/RM10    ( 9136): {"unix":1797098566.635,"thermal_status":0,"headroom10s":0.938,"battery_pct":79,"battery_temp_dc":360,"current_ua":37000,"voltage_uv":8245000,"mem_available_mb":6676}
+12-12 19:02:46.852 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:02:47.403 I/RM10    ( 9136): {"unix":1797098567.403,"thermal_status":0,"headroom10s":0.940,"battery_pct":79,"battery_temp_dc":360,"current_ua":53000,"voltage_uv":8250000,"mem_available_mb":6675}
+12-12 19:02:47.513 I/RM10    ( 9136): {"unix":1797098567.513,"thermal_status":0,"headroom10s":0.940,"battery_pct":79,"battery_temp_dc":360,"current_ua":53000,"voltage_uv":8250000,"mem_available_mb":6675}
+12-12 19:02:48.426 I/RM10    ( 9136): {"unix":1797098568.425,"thermal_status":0,"headroom10s":0.940,"battery_pct":79,"battery_temp_dc":360,"current_ua":78000,"voltage_uv":8252000,"mem_available_mb":6675}
+12-12 19:02:48.562 I/RM10    ( 9136): {"unix":1797098568.562,"thermal_status":0,"headroom10s":0.940,"battery_pct":79,"battery_temp_dc":360,"current_ua":78000,"voltage_uv":8252000,"mem_available_mb":6675}
+12-12 19:02:49.444 I/RM10    ( 9136): {"unix":1797098569.444,"thermal_status":0,"headroom10s":0.937,"battery_pct":79,"battery_temp_dc":360,"current_ua":99000,"voltage_uv":8258000,"mem_available_mb":6676}
+12-12 19:02:49.602 I/RM10    ( 9136): {"unix":1797098569.602,"thermal_status":0,"headroom10s":0.937,"battery_pct":79,"battery_temp_dc":360,"current_ua":99000,"voltage_uv":8258000,"mem_available_mb":6676}
+12-12 19:02:49.935 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:02:50.401 I/RM10    ( 9136): {"unix":1797098570.401,"thermal_status":0,"headroom10s":0.931,"battery_pct":79,"battery_temp_dc":360,"current_ua":131000,"voltage_uv":8262000,"mem_available_mb":6674}
+12-12 19:02:50.461 I/RM10    ( 9136): {"unix":1797098570.461,"thermal_status":0,"headroom10s":0.931,"battery_pct":79,"battery_temp_dc":360,"current_ua":131000,"voltage_uv":8262000,"mem_available_mb":6674}
+12-12 19:02:51.453 I/RM10    ( 9136): {"unix":1797098571.453,"thermal_status":0,"headroom10s":0.922,"battery_pct":79,"battery_temp_dc":360,"current_ua":152000,"voltage_uv":8265000,"mem_available_mb":6675}
+12-12 19:02:51.487 I/RM10    ( 9136): {"unix":1797098571.487,"thermal_status":0,"headroom10s":0.922,"battery_pct":79,"battery_temp_dc":360,"current_ua":152000,"voltage_uv":8265000,"mem_available_mb":6675}
+12-12 19:02:52.506 I/RM10    ( 9136): {"unix":1797098572.506,"thermal_status":0,"headroom10s":0.910,"battery_pct":79,"battery_temp_dc":360,"current_ua":164000,"voltage_uv":8268000,"mem_available_mb":6675}
+12-12 19:02:52.510 I/RM10    ( 9136): {"unix":1797098572.510,"thermal_status":0,"headroom10s":0.910,"battery_pct":79,"battery_temp_dc":360,"current_ua":164000,"voltage_uv":8268000,"mem_available_mb":6675}
+12-12 19:02:53.017 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:02:53.528 I/RM10    ( 9136): {"unix":1797098573.528,"thermal_status":0,"headroom10s":0.897,"battery_pct":79,"battery_temp_dc":360,"current_ua":159000,"voltage_uv":8269000,"mem_available_mb":6674}
+12-12 19:02:53.549 I/RM10    ( 9136): {"unix":1797098573.549,"thermal_status":0,"headroom10s":0.897,"battery_pct":79,"battery_temp_dc":360,"current_ua":159000,"voltage_uv":8269000,"mem_available_mb":6674}
+12-12 19:02:54.547 I/RM10    ( 9136): {"unix":1797098574.546,"thermal_status":0,"headroom10s":0.883,"battery_pct":79,"battery_temp_dc":360,"current_ua":181000,"voltage_uv":8274000,"mem_available_mb":6674}
+12-12 19:02:54.592 I/RM10    ( 9136): {"unix":1797098574.592,"thermal_status":0,"headroom10s":0.883,"battery_pct":79,"battery_temp_dc":360,"current_ua":181000,"voltage_uv":8274000,"mem_available_mb":6674}
+12-12 19:02:55.284 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:02:55.570 I/RM10    ( 9136): {"unix":1797098575.570,"thermal_status":0,"headroom10s":0.867,"battery_pct":79,"battery_temp_dc":360,"current_ua":192000,"voltage_uv":8276000,"mem_available_mb":6674}
+12-12 19:02:55.622 I/RM10    ( 9136): {"unix":1797098575.622,"thermal_status":0,"headroom10s":0.867,"battery_pct":79,"battery_temp_dc":360,"current_ua":192000,"voltage_uv":8276000,"mem_available_mb":6674}
+12-12 19:02:56.109 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:02:56.421 I/RM10    ( 9136): {"unix":1797098576.420,"thermal_status":0,"headroom10s":0.852,"battery_pct":79,"battery_temp_dc":360,"current_ua":194000,"voltage_uv":8277000,"mem_available_mb":6673}
+12-12 19:02:56.592 I/RM10    ( 9136): {"unix":1797098576.591,"thermal_status":0,"headroom10s":0.852,"battery_pct":79,"battery_temp_dc":360,"current_ua":194000,"voltage_uv":8277000,"mem_available_mb":6673}
+12-12 19:02:57.476 I/RM10    ( 9136): {"unix":1797098577.476,"thermal_status":0,"headroom10s":0.835,"battery_pct":79,"battery_temp_dc":360,"current_ua":199000,"voltage_uv":8280000,"mem_available_mb":6674}
+12-12 19:02:57.612 I/RM10    ( 9136): {"unix":1797098577.612,"thermal_status":0,"headroom10s":0.835,"battery_pct":79,"battery_temp_dc":360,"current_ua":199000,"voltage_uv":8280000,"mem_available_mb":6674}
+12-12 19:02:58.517 I/RM10    ( 9136): {"unix":1797098578.516,"thermal_status":0,"headroom10s":0.822,"battery_pct":79,"battery_temp_dc":360,"current_ua":189000,"voltage_uv":8274000,"mem_available_mb":6674}
+12-12 19:02:58.629 I/RM10    ( 9136): {"unix":1797098578.629,"thermal_status":0,"headroom10s":0.822,"battery_pct":79,"battery_temp_dc":360,"current_ua":189000,"voltage_uv":8274000,"mem_available_mb":6674}
+12-12 19:02:59.198 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:02:59.398 I/RM10    ( 9136): {"unix":1797098579.398,"thermal_status":0,"headroom10s":0.810,"battery_pct":79,"battery_temp_dc":360,"current_ua":200000,"voltage_uv":8281000,"mem_available_mb":6674}
+12-12 19:02:59.566 I/RM10    ( 9136): {"unix":1797098579.566,"thermal_status":0,"headroom10s":0.810,"battery_pct":79,"battery_temp_dc":360,"current_ua":200000,"voltage_uv":8281000,"mem_available_mb":6674}
+12-12 19:03:00.416 I/RM10    ( 9136): {"unix":1797098580.415,"thermal_status":0,"headroom10s":0.796,"battery_pct":79,"battery_temp_dc":360,"current_ua":208000,"voltage_uv":8281000,"mem_available_mb":6666}
+12-12 19:03:00.619 I/RM10    ( 9136): {"unix":1797098580.618,"thermal_status":0,"headroom10s":0.796,"battery_pct":79,"battery_temp_dc":360,"current_ua":208000,"voltage_uv":8281000,"mem_available_mb":6666}
+12-12 19:03:01.413 I/RM10    ( 9136): {"unix":1797098581.413,"thermal_status":0,"headroom10s":0.786,"battery_pct":79,"battery_temp_dc":360,"current_ua":210000,"voltage_uv":8280000,"mem_available_mb":6666}
+12-12 19:03:01.433 I/RM10    ( 9136): {"unix":1797098581.433,"thermal_status":0,"headroom10s":0.786,"battery_pct":79,"battery_temp_dc":360,"current_ua":210000,"voltage_uv":8280000,"mem_available_mb":6666}
+12-12 19:03:02.285 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:03:02.451 I/RM10    ( 9136): {"unix":1797098582.451,"thermal_status":0,"headroom10s":0.778,"battery_pct":79,"battery_temp_dc":360,"current_ua":217000,"voltage_uv":8284000,"mem_available_mb":6664}
+12-12 19:03:02.467 I/RM10    ( 9136): {"unix":1797098582.467,"thermal_status":0,"headroom10s":0.778,"battery_pct":79,"battery_temp_dc":360,"current_ua":217000,"voltage_uv":8284000,"mem_available_mb":6664}
+12-12 19:03:03.473 I/RM10    ( 9136): {"unix":1797098583.473,"thermal_status":0,"headroom10s":0.773,"battery_pct":79,"battery_temp_dc":360,"current_ua":222000,"voltage_uv":8283000,"mem_available_mb":6664}
+12-12 19:03:03.511 I/RM10    ( 9136): {"unix":1797098583.511,"thermal_status":0,"headroom10s":0.773,"battery_pct":79,"battery_temp_dc":360,"current_ua":222000,"voltage_uv":8283000,"mem_available_mb":6665}
+12-12 19:03:04.496 I/RM10    ( 9136): {"unix":1797098584.496,"thermal_status":0,"headroom10s":0.770,"battery_pct":79,"battery_temp_dc":360,"current_ua":225000,"voltage_uv":8282000,"mem_available_mb":6664}
+12-12 19:03:04.550 I/RM10    ( 9136): {"unix":1797098584.550,"thermal_status":0,"headroom10s":0.770,"battery_pct":79,"battery_temp_dc":360,"current_ua":225000,"voltage_uv":8282000,"mem_available_mb":6664}
+12-12 19:03:05.368 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:03:05.379 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:03:05.516 I/RM10    ( 9136): {"unix":1797098585.516,"thermal_status":0,"headroom10s":0.765,"battery_pct":79,"battery_temp_dc":360,"current_ua":222000,"voltage_uv":8286000,"mem_available_mb":6657}
+12-12 19:03:05.595 I/RM10    ( 9136): {"unix":1797098585.595,"thermal_status":0,"headroom10s":0.765,"battery_pct":79,"battery_temp_dc":360,"current_ua":222000,"voltage_uv":8286000,"mem_available_mb":6657}
+12-12 19:03:06.539 I/RM10    ( 9136): {"unix":1797098586.538,"thermal_status":0,"headroom10s":0.761,"battery_pct":79,"battery_temp_dc":360,"current_ua":226000,"voltage_uv":8282000,"mem_available_mb":6657}
+12-12 19:03:06.627 I/RM10    ( 9136): {"unix":1797098586.627,"thermal_status":0,"headroom10s":0.761,"battery_pct":79,"battery_temp_dc":360,"current_ua":226000,"voltage_uv":8282000,"mem_available_mb":6657}
+12-12 19:03:07.413 I/RM10    ( 9136): {"unix":1797098587.413,"thermal_status":0,"headroom10s":0.757,"battery_pct":79,"battery_temp_dc":360,"current_ua":225000,"voltage_uv":8283000,"mem_available_mb":6658}
+12-12 19:03:07.557 I/RM10    ( 9136): {"unix":1797098587.557,"thermal_status":0,"headroom10s":0.757,"battery_pct":79,"battery_temp_dc":360,"current_ua":225000,"voltage_uv":8283000,"mem_available_mb":6658}
+12-12 19:03:08.449 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:03:08.458 I/RM10    ( 9136): {"unix":1797098588.458,"thermal_status":0,"headroom10s":0.755,"battery_pct":79,"battery_temp_dc":360,"current_ua":221000,"voltage_uv":8283000,"mem_available_mb":6656}
+12-12 19:03:08.578 I/RM10    ( 9136): {"unix":1797098588.578,"thermal_status":0,"headroom10s":0.755,"battery_pct":79,"battery_temp_dc":360,"current_ua":221000,"voltage_uv":8283000,"mem_available_mb":6656}
+12-12 19:03:09.486 I/RM10    ( 9136): {"unix":1797098589.486,"thermal_status":0,"headroom10s":0.752,"battery_pct":79,"battery_temp_dc":360,"current_ua":224000,"voltage_uv":8289000,"mem_available_mb":6657}
+12-12 19:03:09.597 I/RM10    ( 9136): {"unix":1797098589.597,"thermal_status":0,"headroom10s":0.752,"battery_pct":79,"battery_temp_dc":360,"current_ua":224000,"voltage_uv":8289000,"mem_available_mb":6656}
+12-12 19:03:10.528 I/RM10    ( 9136): {"unix":1797098590.528,"thermal_status":0,"headroom10s":0.748,"battery_pct":79,"battery_temp_dc":360,"current_ua":226000,"voltage_uv":8290000,"mem_available_mb":6655}
+12-12 19:03:10.615 I/RM10    ( 9136): {"unix":1797098590.614,"thermal_status":0,"headroom10s":0.748,"battery_pct":79,"battery_temp_dc":360,"current_ua":226000,"voltage_uv":8290000,"mem_available_mb":6655}
+12-12 19:03:11.519 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:03:11.581 I/RM10    ( 9136): {"unix":1797098591.581,"thermal_status":0,"headroom10s":0.743,"battery_pct":79,"battery_temp_dc":360,"current_ua":224000,"voltage_uv":8292000,"mem_available_mb":6654}
+12-12 19:03:11.636 I/RM10    ( 9136): {"unix":1797098591.636,"thermal_status":0,"headroom10s":0.743,"battery_pct":79,"battery_temp_dc":360,"current_ua":224000,"voltage_uv":8292000,"mem_available_mb":6654}
+12-12 19:03:12.406 I/RM10    ( 9136): {"unix":1797098592.406,"thermal_status":0,"headroom10s":0.740,"battery_pct":79,"battery_temp_dc":360,"current_ua":215000,"voltage_uv":8289000,"mem_available_mb":6654}
+12-12 19:03:12.611 I/RM10    ( 9136): {"unix":1797098592.610,"thermal_status":0,"headroom10s":0.740,"battery_pct":79,"battery_temp_dc":360,"current_ua":215000,"voltage_uv":8289000,"mem_available_mb":6654}
+12-12 19:03:13.408 I/RM10    ( 9136): {"unix":1797098593.408,"thermal_status":0,"headroom10s":0.737,"battery_pct":79,"battery_temp_dc":360,"current_ua":212000,"voltage_uv":8292000,"mem_available_mb":6654}
+12-12 19:03:13.421 I/RM10    ( 9136): {"unix":1797098593.421,"thermal_status":0,"headroom10s":0.737,"battery_pct":79,"battery_temp_dc":360,"current_ua":212000,"voltage_uv":8292000,"mem_available_mb":6654}
+12-12 19:03:14.453 I/RM10    ( 9136): {"unix":1797098594.453,"thermal_status":0,"headroom10s":0.736,"battery_pct":79,"battery_temp_dc":360,"current_ua":217000,"voltage_uv":8293000,"mem_available_mb":6654}
+12-12 19:03:14.458 I/RM10    ( 9136): {"unix":1797098594.458,"thermal_status":0,"headroom10s":0.736,"battery_pct":79,"battery_temp_dc":360,"current_ua":217000,"voltage_uv":8293000,"mem_available_mb":6654}
+12-12 19:03:14.604 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:03:15.452 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:03:15.478 I/RM10    ( 9136): {"unix":1797098595.477,"thermal_status":0,"headroom10s":0.731,"battery_pct":79,"battery_temp_dc":360,"current_ua":216000,"voltage_uv":8292000,"mem_available_mb":6654}
+12-12 19:03:15.496 I/RM10    ( 9136): {"unix":1797098595.496,"thermal_status":0,"headroom10s":0.731,"battery_pct":79,"battery_temp_dc":360,"current_ua":216000,"voltage_uv":8292000,"mem_available_mb":6654}
+12-12 19:03:16.501 I/RM10    ( 9136): {"unix":1797098596.501,"thermal_status":0,"headroom10s":0.730,"battery_pct":79,"battery_temp_dc":360,"current_ua":219000,"voltage_uv":8293000,"mem_available_mb":6654}
+12-12 19:03:16.521 I/RM10    ( 9136): {"unix":1797098596.521,"thermal_status":0,"headroom10s":0.730,"battery_pct":79,"battery_temp_dc":360,"current_ua":219000,"voltage_uv":8293000,"mem_available_mb":6654}
+12-12 19:03:17.522 I/RM10    ( 9136): {"unix":1797098597.521,"thermal_status":0,"headroom10s":0.727,"battery_pct":79,"battery_temp_dc":360,"current_ua":225000,"voltage_uv":8290000,"mem_available_mb":6654}
+12-12 19:03:17.569 I/RM10    ( 9136): {"unix":1797098597.569,"thermal_status":0,"headroom10s":0.727,"battery_pct":79,"battery_temp_dc":360,"current_ua":225000,"voltage_uv":8290000,"mem_available_mb":6654}
+12-12 19:03:17.668 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:03:18.542 I/RM10    ( 9136): {"unix":1797098598.542,"thermal_status":0,"headroom10s":0.725,"battery_pct":79,"battery_temp_dc":360,"current_ua":227000,"voltage_uv":8290000,"mem_available_mb":6654}
+12-12 19:03:18.619 I/RM10    ( 9136): {"unix":1797098598.619,"thermal_status":0,"headroom10s":0.725,"battery_pct":79,"battery_temp_dc":360,"current_ua":227000,"voltage_uv":8290000,"mem_available_mb":6654}
+12-12 19:03:19.414 I/RM10    ( 9136): {"unix":1797098599.414,"thermal_status":0,"headroom10s":0.723,"battery_pct":79,"battery_temp_dc":360,"current_ua":233000,"voltage_uv":8292000,"mem_available_mb":6657}
+12-12 19:03:19.560 I/RM10    ( 9136): {"unix":1797098599.560,"thermal_status":0,"headroom10s":0.723,"battery_pct":79,"battery_temp_dc":360,"current_ua":233000,"voltage_uv":8292000,"mem_available_mb":6657}
+12-12 19:03:20.462 I/RM10    ( 9136): {"unix":1797098600.461,"thermal_status":0,"headroom10s":0.721,"battery_pct":79,"battery_temp_dc":360,"current_ua":230000,"voltage_uv":8289000,"mem_available_mb":6658}
+12-12 19:03:20.579 I/RM10    ( 9136): {"unix":1797098600.579,"thermal_status":0,"headroom10s":0.721,"battery_pct":79,"battery_temp_dc":360,"current_ua":230000,"voltage_uv":8289000,"mem_available_mb":6658}
+12-12 19:03:20.763 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:03:21.501 I/RM10    ( 9136): {"unix":1797098601.501,"thermal_status":0,"headroom10s":0.722,"battery_pct":79,"battery_temp_dc":360,"current_ua":226000,"voltage_uv":8291000,"mem_available_mb":6656}
+12-12 19:03:21.598 I/RM10    ( 9136): {"unix":1797098601.598,"thermal_status":0,"headroom10s":0.722,"battery_pct":79,"battery_temp_dc":360,"current_ua":226000,"voltage_uv":8291000,"mem_available_mb":6656}
+12-12 19:03:22.544 I/RM10    ( 9136): {"unix":1797098602.544,"thermal_status":0,"headroom10s":0.720,"battery_pct":79,"battery_temp_dc":360,"current_ua":221000,"voltage_uv":8294000,"mem_available_mb":6657}
+12-12 19:03:22.622 I/RM10    ( 9136): {"unix":1797098602.622,"thermal_status":0,"headroom10s":0.720,"battery_pct":79,"battery_temp_dc":360,"current_ua":221000,"voltage_uv":8294000,"mem_available_mb":6657}
+12-12 19:03:23.392 I/RM10    ( 9136): {"unix":1797098603.391,"thermal_status":0,"headroom10s":0.718,"battery_pct":79,"battery_temp_dc":360,"current_ua":215000,"voltage_uv":8293000,"mem_available_mb":6656}
+12-12 19:03:23.585 I/RM10    ( 9136): {"unix":1797098603.585,"thermal_status":0,"headroom10s":0.718,"battery_pct":79,"battery_temp_dc":360,"current_ua":215000,"voltage_uv":8293000,"mem_available_mb":6656}
+12-12 19:03:23.856 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:03:24.423 I/RM10    ( 9136): {"unix":1797098604.422,"thermal_status":0,"headroom10s":0.718,"battery_pct":79,"battery_temp_dc":360,"current_ua":219000,"voltage_uv":8292000,"mem_available_mb":6656}
+12-12 19:03:24.634 I/RM10    ( 9136): {"unix":1797098604.634,"thermal_status":0,"headroom10s":0.718,"battery_pct":79,"battery_temp_dc":360,"current_ua":222000,"voltage_uv":8292000,"mem_available_mb":6656}
+12-12 19:03:25.429 I/RM10    ( 9136): {"unix":1797098605.428,"thermal_status":0,"headroom10s":0.717,"battery_pct":79,"battery_temp_dc":360,"current_ua":222000,"voltage_uv":8292000,"mem_available_mb":6656}
+12-12 19:03:25.443 I/RM10    ( 9136): {"unix":1797098605.443,"thermal_status":0,"headroom10s":0.717,"battery_pct":79,"battery_temp_dc":360,"current_ua":222000,"voltage_uv":8292000,"mem_available_mb":6656}
+12-12 19:03:25.543 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:03:26.464 I/RM10    ( 9136): {"unix":1797098606.464,"thermal_status":0,"headroom10s":0.715,"battery_pct":79,"battery_temp_dc":360,"current_ua":220000,"voltage_uv":8295000,"mem_available_mb":6655}
+12-12 19:03:26.480 I/RM10    ( 9136): {"unix":1797098606.480,"thermal_status":0,"headroom10s":0.715,"battery_pct":79,"battery_temp_dc":360,"current_ua":220000,"voltage_uv":8295000,"mem_available_mb":6655}
+12-12 19:03:26.938 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:03:27.482 I/RM10    ( 9136): {"unix":1797098607.482,"thermal_status":0,"headroom10s":0.711,"battery_pct":79,"battery_temp_dc":360,"current_ua":226000,"voltage_uv":8296000,"mem_available_mb":6654}
+12-12 19:03:27.529 I/RM10    ( 9136): {"unix":1797098607.529,"thermal_status":0,"headroom10s":0.711,"battery_pct":79,"battery_temp_dc":360,"current_ua":226000,"voltage_uv":8296000,"mem_available_mb":6654}
+12-12 19:03:28.502 I/RM10    ( 9136): {"unix":1797098608.502,"thermal_status":0,"headroom10s":0.712,"battery_pct":79,"battery_temp_dc":360,"current_ua":223000,"voltage_uv":8290000,"mem_available_mb":6655}
+12-12 19:03:28.573 I/RM10    ( 9136): {"unix":1797098608.572,"thermal_status":0,"headroom10s":0.712,"battery_pct":79,"battery_temp_dc":360,"current_ua":223000,"voltage_uv":8290000,"mem_available_mb":6655}
+12-12 19:03:29.522 I/RM10    ( 9136): {"unix":1797098609.522,"thermal_status":0,"headroom10s":0.712,"battery_pct":79,"battery_temp_dc":360,"current_ua":218000,"voltage_uv":8290000,"mem_available_mb":6656}
+12-12 19:03:29.615 I/RM10    ( 9136): {"unix":1797098609.615,"thermal_status":0,"headroom10s":0.712,"battery_pct":79,"battery_temp_dc":360,"current_ua":221000,"voltage_uv":8290000,"mem_available_mb":6656}
+12-12 19:03:30.014 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:03:30.415 I/RM10    ( 9136): {"unix":1797098610.415,"thermal_status":0,"headroom10s":0.711,"battery_pct":79,"battery_temp_dc":360,"current_ua":221000,"voltage_uv":8297000,"mem_available_mb":6655}
+12-12 19:03:30.542 I/RM10    ( 9136): {"unix":1797098610.542,"thermal_status":0,"headroom10s":0.711,"battery_pct":79,"battery_temp_dc":360,"current_ua":221000,"voltage_uv":8297000,"mem_available_mb":6655}
+12-12 19:03:31.463 I/RM10    ( 9136): {"unix":1797098611.463,"thermal_status":0,"headroom10s":0.710,"battery_pct":79,"battery_temp_dc":360,"current_ua":223000,"voltage_uv":8298000,"mem_available_mb":6655}
+12-12 19:03:31.559 I/RM10    ( 9136): {"unix":1797098611.559,"thermal_status":0,"headroom10s":0.710,"battery_pct":79,"battery_temp_dc":360,"current_ua":223000,"voltage_uv":8298000,"mem_available_mb":6655}
+12-12 19:03:32.506 I/RM10    ( 9136): {"unix":1797098612.506,"thermal_status":0,"headroom10s":0.706,"battery_pct":79,"battery_temp_dc":360,"current_ua":227000,"voltage_uv":8296000,"mem_available_mb":6655}
+12-12 19:03:32.581 I/RM10    ( 9136): {"unix":1797098612.580,"thermal_status":0,"headroom10s":0.706,"battery_pct":79,"battery_temp_dc":360,"current_ua":221000,"voltage_uv":8296000,"mem_available_mb":6655}
+12-12 19:03:33.104 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:03:33.548 I/RM10    ( 9136): {"unix":1797098613.548,"thermal_status":0,"headroom10s":0.704,"battery_pct":79,"battery_temp_dc":360,"current_ua":-41000,"voltage_uv":8296000,"mem_available_mb":6593}
+12-12 19:03:33.598 I/RM10    ( 9136): {"unix":1797098613.598,"thermal_status":0,"headroom10s":0.704,"battery_pct":79,"battery_temp_dc":360,"current_ua":-41000,"voltage_uv":8296000,"mem_available_mb":6586}
+12-12 19:03:34.571 I/RM10    ( 9136): {"unix":1797098614.570,"thermal_status":0,"headroom10s":0.702,"battery_pct":79,"battery_temp_dc":360,"current_ua":27000,"voltage_uv":8184000,"mem_available_mb":6504}
+12-12 19:03:34.613 I/RM10    ( 9136): {"unix":1797098614.613,"thermal_status":0,"headroom10s":0.702,"battery_pct":79,"battery_temp_dc":360,"current_ua":27000,"voltage_uv":8184000,"mem_available_mb":6499}
+12-12 19:03:35.602 I/RM10    ( 9136): {"unix":1797098615.602,"thermal_status":0,"headroom10s":0.699,"battery_pct":79,"battery_temp_dc":360,"current_ua":31000,"voltage_uv":8287000,"mem_available_mb":6380}
+12-12 19:03:35.621 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:03:35.628 I/RM10    ( 9136): {"unix":1797098615.628,"thermal_status":0,"headroom10s":0.699,"battery_pct":79,"battery_temp_dc":360,"current_ua":31000,"voltage_uv":8287000,"mem_available_mb":6380}
+12-12 19:03:36.190 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:03:36.395 I/RM10    ( 9136): {"unix":1797098616.394,"thermal_status":0,"headroom10s":0.699,"battery_pct":79,"battery_temp_dc":360,"current_ua":31000,"voltage_uv":8277000,"mem_available_mb":6370}
+12-12 19:03:36.634 I/RM10    ( 9136): {"unix":1797098616.634,"thermal_status":0,"headroom10s":0.699,"battery_pct":79,"battery_temp_dc":360,"current_ua":44000,"voltage_uv":8277000,"mem_available_mb":6359}
+12-12 19:03:37.422 I/RM10    ( 9136): {"unix":1797098617.421,"thermal_status":0,"headroom10s":0.697,"battery_pct":79,"battery_temp_dc":360,"current_ua":44000,"voltage_uv":8274000,"mem_available_mb":6358}
+12-12 19:03:37.427 I/RM10    ( 9136): {"unix":1797098617.427,"thermal_status":0,"headroom10s":0.697,"battery_pct":79,"battery_temp_dc":360,"current_ua":44000,"voltage_uv":8274000,"mem_available_mb":6358}
+12-12 19:03:38.443 I/RM10    ( 9136): {"unix":1797098618.442,"thermal_status":0,"headroom10s":0.696,"battery_pct":79,"battery_temp_dc":360,"current_ua":75000,"voltage_uv":8294000,"mem_available_mb":6424}
+12-12 19:03:38.477 I/RM10    ( 9136): {"unix":1797098618.477,"thermal_status":0,"headroom10s":0.696,"battery_pct":79,"battery_temp_dc":360,"current_ua":75000,"voltage_uv":8294000,"mem_available_mb":6424}
+12-12 19:03:39.268 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:03:39.463 I/RM10    ( 9136): {"unix":1797098619.462,"thermal_status":0,"headroom10s":0.696,"battery_pct":79,"battery_temp_dc":360,"current_ua":82000,"voltage_uv":8293000,"mem_available_mb":6390}
+12-12 19:03:39.514 I/RM10    ( 9136): {"unix":1797098619.514,"thermal_status":0,"headroom10s":0.696,"battery_pct":79,"battery_temp_dc":360,"current_ua":81000,"voltage_uv":8293000,"mem_available_mb":6389}
+12-12 19:03:40.480 I/RM10    ( 9136): {"unix":1797098620.480,"thermal_status":0,"headroom10s":0.695,"battery_pct":79,"battery_temp_dc":360,"current_ua":81000,"voltage_uv":8281000,"mem_available_mb":6393}
+12-12 19:03:40.554 I/RM10    ( 9136): {"unix":1797098620.553,"thermal_status":0,"headroom10s":0.695,"battery_pct":79,"battery_temp_dc":360,"current_ua":-51000,"voltage_uv":8281000,"mem_available_mb":6393}
+12-12 19:03:41.500 I/RM10    ( 9136): {"unix":1797098621.500,"thermal_status":0,"headroom10s":0.694,"battery_pct":79,"battery_temp_dc":360,"current_ua":41000,"voltage_uv":8290000,"mem_available_mb":6435}
+12-12 19:03:41.595 I/RM10    ( 9136): {"unix":1797098621.595,"thermal_status":0,"headroom10s":0.694,"battery_pct":79,"battery_temp_dc":360,"current_ua":41000,"voltage_uv":8290000,"mem_available_mb":6435}
+12-12 19:03:42.346 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:03:42.524 I/RM10    ( 9136): {"unix":1797098622.524,"thermal_status":0,"headroom10s":0.692,"battery_pct":79,"battery_temp_dc":360,"current_ua":73000,"voltage_uv":8296000,"mem_available_mb":6433}
+12-12 19:03:42.638 I/RM10    ( 9136): {"unix":1797098622.638,"thermal_status":0,"headroom10s":0.692,"battery_pct":79,"battery_temp_dc":360,"current_ua":73000,"voltage_uv":8296000,"mem_available_mb":6433}
+12-12 19:03:43.435 I/RM10    ( 9136): {"unix":1797098623.435,"thermal_status":0,"headroom10s":0.690,"battery_pct":79,"battery_temp_dc":360,"current_ua":73000,"voltage_uv":8298000,"mem_available_mb":6433}
+12-12 19:03:43.544 I/RM10    ( 9136): {"unix":1797098623.544,"thermal_status":0,"headroom10s":0.690,"battery_pct":79,"battery_temp_dc":360,"current_ua":106000,"voltage_uv":8298000,"mem_available_mb":6433}
+12-12 19:03:44.473 I/RM10    ( 9136): {"unix":1797098624.473,"thermal_status":0,"headroom10s":0.689,"battery_pct":79,"battery_temp_dc":360,"current_ua":124000,"voltage_uv":8295000,"mem_available_mb":6432}
+12-12 19:03:44.564 I/RM10    ( 9136): {"unix":1797098624.563,"thermal_status":0,"headroom10s":0.689,"battery_pct":79,"battery_temp_dc":360,"current_ua":124000,"voltage_uv":8295000,"mem_available_mb":6432}
+12-12 19:03:45.436 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:03:45.513 I/RM10    ( 9136): {"unix":1797098625.512,"thermal_status":0,"headroom10s":0.688,"battery_pct":79,"battery_temp_dc":360,"current_ua":138000,"voltage_uv":8294000,"mem_available_mb":6431}
+12-12 19:03:45.580 I/RM10    ( 9136): {"unix":1797098625.580,"thermal_status":0,"headroom10s":0.688,"battery_pct":79,"battery_temp_dc":360,"current_ua":138000,"voltage_uv":8294000,"mem_available_mb":6431}
+12-12 19:03:45.697 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:03:46.549 I/RM10    ( 9136): {"unix":1797098626.549,"thermal_status":0,"headroom10s":0.687,"battery_pct":79,"battery_temp_dc":360,"current_ua":159000,"voltage_uv":8289000,"mem_available_mb":6430}
+12-12 19:03:46.598 I/RM10    ( 9136): {"unix":1797098626.598,"thermal_status":0,"headroom10s":0.687,"battery_pct":79,"battery_temp_dc":360,"current_ua":159000,"voltage_uv":8289000,"mem_available_mb":6430}
+12-12 19:03:47.597 I/RM10    ( 9136): {"unix":1797098627.597,"thermal_status":0,"headroom10s":0.686,"battery_pct":79,"battery_temp_dc":360,"current_ua":183000,"voltage_uv":8301000,"mem_available_mb":6431}
+12-12 19:03:47.613 I/RM10    ( 9136): {"unix":1797098627.613,"thermal_status":0,"headroom10s":0.686,"battery_pct":79,"battery_temp_dc":360,"current_ua":183000,"voltage_uv":8301000,"mem_available_mb":6431}
+12-12 19:03:48.525 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:03:48.644 I/RM10    ( 9136): {"unix":1797098628.644,"thermal_status":0,"headroom10s":0.683,"battery_pct":79,"battery_temp_dc":360,"current_ua":197000,"voltage_uv":8302000,"mem_available_mb":6429}
+12-12 19:03:48.650 I/RM10    ( 9136): {"unix":1797098628.650,"thermal_status":0,"headroom10s":0.683,"battery_pct":79,"battery_temp_dc":360,"current_ua":197000,"voltage_uv":8302000,"mem_available_mb":6429}
+12-12 19:03:49.419 I/RM10    ( 9136): {"unix":1797098629.419,"thermal_status":0,"headroom10s":0.682,"battery_pct":79,"battery_temp_dc":360,"current_ua":197000,"voltage_uv":8303000,"mem_available_mb":6302}
+12-12 19:03:49.439 I/RM10    ( 9136): {"unix":1797098629.439,"thermal_status":0,"headroom10s":0.682,"battery_pct":79,"battery_temp_dc":360,"current_ua":-27000,"voltage_uv":8303000,"mem_available_mb":6302}
+12-12 19:03:50.439 I/RM10    ( 9136): {"unix":1797098630.438,"thermal_status":0,"headroom10s":0.679,"battery_pct":79,"battery_temp_dc":360,"current_ua":33000,"voltage_uv":8293000,"mem_available_mb":6302}
+12-12 19:03:50.480 I/RM10    ( 9136): {"unix":1797098630.479,"thermal_status":0,"headroom10s":0.679,"battery_pct":79,"battery_temp_dc":360,"current_ua":33000,"voltage_uv":8293000,"mem_available_mb":6302}
+12-12 19:03:51.458 I/RM10    ( 9136): {"unix":1797098631.458,"thermal_status":0,"headroom10s":0.678,"battery_pct":79,"battery_temp_dc":360,"current_ua":64000,"voltage_uv":8298000,"mem_available_mb":6303}
+12-12 19:03:51.518 I/RM10    ( 9136): {"unix":1797098631.518,"thermal_status":0,"headroom10s":0.678,"battery_pct":79,"battery_temp_dc":360,"current_ua":64000,"voltage_uv":8298000,"mem_available_mb":6302}
+12-12 19:03:51.617 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:03:52.477 I/RM10    ( 9136): {"unix":1797098632.476,"thermal_status":0,"headroom10s":0.677,"battery_pct":79,"battery_temp_dc":360,"current_ua":99000,"voltage_uv":8300000,"mem_available_mb":6302}
+12-12 19:03:52.564 I/RM10    ( 9136): {"unix":1797098632.563,"thermal_status":0,"headroom10s":0.677,"battery_pct":79,"battery_temp_dc":360,"current_ua":99000,"voltage_uv":8300000,"mem_available_mb":6300}
+12-12 19:03:53.498 I/RM10    ( 9136): {"unix":1797098633.498,"thermal_status":0,"headroom10s":0.674,"battery_pct":79,"battery_temp_dc":360,"current_ua":124000,"voltage_uv":8303000,"mem_available_mb":6298}
+12-12 19:03:53.617 I/RM10    ( 9136): {"unix":1797098633.617,"thermal_status":0,"headroom10s":0.674,"battery_pct":79,"battery_temp_dc":360,"current_ua":124000,"voltage_uv":8299000,"mem_available_mb":6298}
+12-12 19:03:54.416 I/RM10    ( 9136): {"unix":1797098634.416,"thermal_status":0,"headroom10s":0.673,"battery_pct":79,"battery_temp_dc":360,"current_ua":115000,"voltage_uv":8299000,"mem_available_mb":6335}
+12-12 19:03:54.516 I/RM10    ( 9136): {"unix":1797098634.516,"thermal_status":0,"headroom10s":0.673,"battery_pct":79,"battery_temp_dc":360,"current_ua":115000,"voltage_uv":8299000,"mem_available_mb":6335}
+12-12 19:03:54.703 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:03:55.465 I/RM10    ( 9136): {"unix":1797098635.465,"thermal_status":0,"headroom10s":0.672,"battery_pct":79,"battery_temp_dc":360,"current_ua":134000,"voltage_uv":8300000,"mem_available_mb":6333}
+12-12 19:03:55.534 I/RM10    ( 9136): {"unix":1797098635.534,"thermal_status":0,"headroom10s":0.672,"battery_pct":79,"battery_temp_dc":360,"current_ua":134000,"voltage_uv":8300000,"mem_available_mb":6333}
+12-12 19:03:55.781 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:03:56.512 I/RM10    ( 9136): {"unix":1797098636.511,"thermal_status":0,"headroom10s":0.673,"battery_pct":79,"battery_temp_dc":360,"current_ua":158000,"voltage_uv":8301000,"mem_available_mb":6332}
+12-12 19:03:56.551 I/RM10    ( 9136): {"unix":1797098636.551,"thermal_status":0,"headroom10s":0.673,"battery_pct":79,"battery_temp_dc":360,"current_ua":158000,"voltage_uv":8301000,"mem_available_mb":6332}
+12-12 19:03:57.570 I/RM10    ( 9136): {"unix":1797098637.570,"thermal_status":0,"headroom10s":0.672,"battery_pct":79,"battery_temp_dc":360,"current_ua":146000,"voltage_uv":8303000,"mem_available_mb":6337}
+12-12 19:03:57.578 I/RM10    ( 9136): {"unix":1797098637.578,"thermal_status":0,"headroom10s":0.672,"battery_pct":79,"battery_temp_dc":360,"current_ua":146000,"voltage_uv":8303000,"mem_available_mb":6337}
+12-12 19:03:57.793 I/adbd    (19981): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'RM10:I''
+12-12 19:03:58.598 I/RM10    ( 9136): {"unix":1797098638.598,"thermal_status":0,"headroom10s":0.672,"battery_pct":79,"battery_temp_dc":360,"current_ua":161000,"voltage_uv":8299000,"mem_available_mb":6335}
+12-12 19:03:58.617 I/RM10    ( 9136): {"unix":1797098638.617,"thermal_status":0,"headroom10s":0.672,"battery_pct":79,"battery_temp_dc":360,"current_ua":161000,"voltage_uv":8299000,"mem_available_mb":6335}
+12-12 19:03:59.412 I/RM10    ( 9136): {"unix":1797098639.412,"thermal_status":0,"headroom10s":0.672,"battery_pct":79,"battery_temp_dc":360,"current_ua":175000,"voltage_uv":8299000,"mem_available_mb":6336}
+12-12 19:03:59.618 I/RM10    ( 9136): {"unix":1797098639.618,"thermal_status":0,"headroom10s":0.672,"battery_pct":79,"battery_temp_dc":360,"current_ua":175000,"voltage_uv":8302000,"mem_available_mb":6336}
+12-12 19:04:00.460 I/RM10    ( 9136): {"unix":1797098640.460,"thermal_status":0,"headroom10s":0.671,"battery_pct":79,"battery_temp_dc":360,"current_ua":184000,"voltage_uv":8302000,"mem_available_mb":6335}
+12-12 19:04:00.635 I/RM10    ( 9136): {"unix":1797098640.635,"thermal_status":0,"headroom10s":0.671,"battery_pct":79,"battery_temp_dc":360,"current_ua":184000,"voltage_uv":8302000,"mem_available_mb":6333}
+12-12 19:04:01.404 I/RM10    ( 9136): {"unix":1797098641.404,"thermal_status":0,"headroom10s":0.670,"battery_pct":79,"battery_temp_dc":360,"current_ua":197000,"voltage_uv":8302000,"mem_available_mb":6332}
+12-12 19:04:01.504 I/RM10    ( 9136): {"unix":1797098641.504,"thermal_status":0,"headroom10s":0.670,"battery_pct":79,"battery_temp_dc":360,"current_ua":197000,"voltage_uv":8302000,"mem_available_mb":6332}
+12-12 19:04:02.423 I/RM10    ( 9136): {"unix":1797098642.423,"thermal_status":0,"headroom10s":0.668,"battery_pct":79,"battery_temp_dc":360,"current_ua":195000,"voltage_uv":8305000,"mem_available_mb":6332}
+12-12 19:04:02.552 I/RM10    ( 9136): {"unix":1797098642.552,"thermal_status":0,"headroom10s":0.668,"battery_pct":79,"battery_temp_dc":360,"current_ua":195000,"voltage_uv":8299000,"mem_available_mb":6332}
+12-12 19:04:03.441 I/RM10    ( 9136): {"unix":1797098643.441,"thermal_status":0,"headroom10s":0.669,"battery_pct":79,"battery_temp_dc":360,"current_ua":193000,"voltage_uv":8299000,"mem_available_mb":6333}
+12-12 19:04:03.492 I/RM10    ( 9136): {"unix":1797098643.492,"thermal_status":0,"headroom10s":0.669,"battery_pct":79,"battery_temp_dc":360,"current_ua":193000,"voltage_uv":8299000,"mem_available_mb":6333}
+12-12 19:04:04.462 I/RM10    ( 9136): {"unix":1797098644.462,"thermal_status":0,"headroom10s":0.667,"battery_pct":79,"battery_temp_dc":360,"current_ua":194000,"voltage_uv":8278000,"mem_available_mb":6332}
+12-12 19:04:04.524 I/RM10    ( 9136): {"unix":1797098644.524,"thermal_status":0,"headroom10s":0.667,"battery_pct":79,"battery_temp_dc":360,"current_ua":194000,"voltage_uv":8278000,"mem_available_mb":6332}
+12-12 19:04:05.478 I/RM10    ( 9136): {"unix":1797098645.478,"thermal_status":0,"headroom10s":0.666,"battery_pct":79,"battery_temp_dc":360,"current_ua":189000,"voltage_uv":8278000,"mem_available_mb":6321}
+12-12 19:04:05.562 I/RM10    ( 9136): {"unix":1797098645.562,"thermal_status":0,"headroom10s":0.666,"battery_pct":79,"battery_temp_dc":360,"current_ua":189000,"voltage_uv":8294000,"mem_available_mb":6321}
+12-12 19:04:06.503 I/RM10    ( 9136): {"unix":1797098646.503,"thermal_status":0,"headroom10s":0.665,"battery_pct":79,"battery_temp_dc":360,"current_ua":179000,"voltage_uv":8294000,"mem_available_mb":6321}
+12-12 19:04:06.603 I/RM10    ( 9136): {"unix":1797098646.603,"thermal_status":0,"headroom10s":0.665,"battery_pct":79,"battery_temp_dc":360,"current_ua":179000,"voltage_uv":8294000,"mem_available_mb":6321}
+12-12 19:04:07.395 I/RM10    ( 9136): {"unix":1797098647.395,"thermal_status":0,"headroom10s":0.667,"battery_pct":79,"battery_temp_dc":360,"current_ua":183000,"voltage_uv":8294000,"mem_available_mb":6321}
+12-12 19:04:07.522 I/RM10    ( 9136): {"unix":1797098647.522,"thermal_status":0,"headroom10s":0.667,"battery_pct":79,"battery_temp_dc":360,"current_ua":183000,"voltage_uv":8299000,"mem_available_mb":6321}
+12-12 19:04:08.444 I/RM10    ( 9136): {"unix":1797098648.444,"thermal_status":0,"headroom10s":0.667,"battery_pct":79,"battery_temp_dc":360,"current_ua":186000,"voltage_uv":8299000,"mem_available_mb":6320}
+12-12 19:04:08.539 I/RM10    ( 9136): {"unix":1797098648.539,"thermal_status":0,"headroom10s":0.667,"battery_pct":79,"battery_temp_dc":360,"current_ua":186000,"voltage_uv":8298000,"mem_available_mb":6320}
+12-12 19:04:09.484 I/RM10    ( 9136): {"unix":1797098649.484,"thermal_status":0,"headroom10s":0.668,"battery_pct":79,"battery_temp_dc":360,"current_ua":186000,"voltage_uv":8298000,"mem_available_mb":6317}
+12-12 19:04:09.556 I/RM10    ( 9136): {"unix":1797098649.556,"thermal_status":0,"headroom10s":0.668,"battery_pct":79,"battery_temp_dc":360,"current_ua":186000,"voltage_uv":8299000,"mem_available_mb":6317}
+12-12 19:04:10.525 I/RM10    ( 9136): {"unix":1797098650.525,"thermal_status":0,"headroom10s":0.667,"battery_pct":79,"battery_temp_dc":360,"current_ua":189000,"voltage_uv":8298000,"mem_available_mb":6317}
+12-12 19:04:10.573 I/RM10    ( 9136): {"unix":1797098650.573,"thermal_status":0,"headroom10s":0.667,"battery_pct":79,"battery_temp_dc":360,"current_ua":189000,"voltage_uv":8298000,"mem_available_mb":6317}
+12-12 19:04:11.565 I/RM10    ( 9136): {"unix":1797098651.565,"thermal_status":0,"headroom10s":0.669,"battery_pct":79,"battery_temp_dc":360,"current_ua":191000,"voltage_uv":8300000,"mem_available_mb":6317}
+12-12 19:04:11.589 I/RM10    ( 9136): {"unix":1797098651.589,"thermal_status":0,"headroom10s":0.669,"battery_pct":79,"battery_temp_dc":360,"current_ua":191000,"voltage_uv":8300000,"mem_available_mb":6317}
+12-12 19:04:12.614 I/RM10    ( 9136): {"unix":1797098652.614,"thermal_status":0,"headroom10s":0.668,"battery_pct":79,"battery_temp_dc":350,"current_ua":193000,"voltage_uv":8300000,"mem_available_mb":6317}
+12-12 19:04:12.618 I/RM10    ( 9136): {"unix":1797098652.618,"thermal_status":0,"headroom10s":0.668,"battery_pct":79,"battery_temp_dc":350,"current_ua":193000,"voltage_uv":8300000,"mem_available_mb":6317}
+12-12 19:04:13.407 I/RM10    ( 9136): {"unix":1797098653.406,"thermal_status":0,"headroom10s":0.669,"battery_pct":79,"battery_temp_dc":350,"current_ua":192000,"voltage_uv":8300000,"mem_available_mb":6317}
+12-12 19:04:13.632 I/RM10    ( 9136): {"unix":1797098653.632,"thermal_status":0,"headroom10s":0.669,"battery_pct":79,"battery_temp_dc":350,"current_ua":192000,"voltage_uv":8300000,"mem_available_mb":6317}
+12-12 19:04:14.400 I/RM10    ( 9136): {"unix":1797098654.399,"thermal_status":0,"headroom10s":0.668,"battery_pct":79,"battery_temp_dc":350,"current_ua":184000,"voltage_uv":8300000,"mem_available_mb":6315}
+12-12 19:04:14.447 I/RM10    ( 9136): {"unix":1797098654.446,"thermal_status":0,"headroom10s":0.668,"battery_pct":79,"battery_temp_dc":350,"current_ua":184000,"voltage_uv":8300000,"mem_available_mb":6315}
+12-12 19:04:15.419 I/RM10    ( 9136): {"unix":1797098655.418,"thermal_status":0,"headroom10s":0.667,"battery_pct":79,"battery_temp_dc":350,"current_ua":179000,"voltage_uv":8297000,"mem_available_mb":6315}
+12-12 19:04:15.495 I/RM10    ( 9136): {"unix":1797098655.495,"thermal_status":0,"headroom10s":0.667,"battery_pct":79,"battery_temp_dc":350,"current_ua":179000,"voltage_uv":8301000,"mem_available_mb":6316}
+12-12 19:04:16.436 I/RM10    ( 9136): {"unix":1797098656.435,"thermal_status":0,"headroom10s":0.667,"battery_pct":79,"battery_temp_dc":350,"current_ua":172000,"voltage_uv":8301000,"mem_available_mb":6316}
+12-12 19:04:16.530 I/RM10    ( 9136): {"unix":1797098656.530,"thermal_status":0,"headroom10s":0.667,"battery_pct":79,"battery_temp_dc":350,"current_ua":172000,"voltage_uv":8297000,"mem_available_mb":6316}

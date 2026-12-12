@@ -1,0 +1,41 @@
+{
+  "dir": "cold-cpu-20261212-182820",
+  "launch_to_first_token_s": {
+    "median": 2.517,
+    "min": 2.359,
+    "max": 4.462,
+    "reps": 5
+  },
+  "load_s": {
+    "median": 2.305,
+    "min": 2.152,
+    "max": 4.112,
+    "reps": 5
+  },
+  "ttft_s": {
+    "median": 0.218,
+    "min": 0.2,
+    "max": 0.346,
+    "reps": 5
+  },
+  "pss_mb": {
+    "median": 5077.0,
+    "min": 5034.0,
+    "max": 5077.0,
+    "reps": 5
+  },
+  "mem_available_mb_at_end": {
+    "median": 3063.0,
+    "min": 3050.0,
+    "max": 3077.0,
+    "reps": 5
+  },
+  "conditions": {
+    "max_thermal_status": 0,
+    "battery_temp_c_max": 23.0,
+    "battery_pct": [
+      89,
+      89
+    ]
+  }
+}

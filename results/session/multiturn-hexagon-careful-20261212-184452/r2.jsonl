@@ -1,0 +1,3 @@
+{"turn":1,"ctx_before":0,"n_new":512,"ttft_ms":187.00,"n_gen":128,"decode_tps":19.091}
+{"turn":2,"ctx_before":640,"n_new":128,"ttft_ms":107.45,"n_gen":128,"decode_tps":18.366}
+{"turn":3,"ctx_before":896,"n_new":128,"ttft_ms":115.52,"n_gen":128,"decode_tps":17.723}
