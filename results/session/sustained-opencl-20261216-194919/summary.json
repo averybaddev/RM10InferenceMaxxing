@@ -1,0 +1,99 @@
+{
+  "dir": "sustained-opencl-20261216-194919",
+  "sustained": {
+    "seconds": 193.03,
+    "tps_mean": 19.14,
+    "tps_min_window": 18.043,
+    "per_minute": [
+      {
+        "minute": 1,
+        "tps_mean": 19.49
+      },
+      {
+        "minute": 2,
+        "tps_mean": 19.39
+      },
+      {
+        "minute": 3,
+        "tps_mean": 18.75
+      },
+      {
+        "minute": 4,
+        "tps_mean": 18.41
+      }
+    ]
+  },
+  "conditions": {
+    "max_thermal_status": 3,
+    "battery_temp_c_max": 42.0,
+    "battery_pct": [
+      90,
+      89
+    ]
+  },
+  "telemetry": [
+    {
+      "rep": "r1",
+      "mhz_cores0_5": 666,
+      "mhz_cores6_7": 1186,
+      "cap_cores0_5_min_mhz": 2227.0,
+      "cap_cores6_7_min_mhz": 2649.0,
+      "cpu_c_max": 103.8,
+      "gpu_c_max": 109.3,
+      "npu_c_max": 84.9,
+      "ddr_c_max": 94.6,
+      "skin_c_max": 55.0,
+      "per_minute": [
+        {
+          "minute": 1,
+          "mhz_cores0_5": 799,
+          "mhz_cores6_7": 1432,
+          "cap_cores0_5_min_mhz": 3532.0,
+          "cap_cores6_7_min_mhz": 4320.0,
+          "cpu_c_max": 103.5,
+          "gpu_c_max": 100.0,
+          "npu_c_max": 75.7,
+          "ddr_c_max": 85.3,
+          "skin_c_max": 46.6
+        },
+        {
+          "minute": 2,
+          "mhz_cores0_5": 690,
+          "mhz_cores6_7": 1017,
+          "cap_cores0_5_min_mhz": 3532.0,
+          "cap_cores6_7_min_mhz": 4320.0,
+          "cpu_c_max": 93.8,
+          "gpu_c_max": 107.3,
+          "npu_c_max": 80.7,
+          "ddr_c_max": 91.5,
+          "skin_c_max": 50.7
+        },
+        {
+          "minute": 3,
+          "mhz_cores0_5": 521,
+          "mhz_cores6_7": 1134,
+          "cap_cores0_5_min_mhz": 2400.0,
+          "cap_cores6_7_min_mhz": 2841.0,
+          "cpu_c_max": 103.8,
+          "gpu_c_max": 109.3,
+          "npu_c_max": 83.4,
+          "ddr_c_max": 93.4,
+          "skin_c_max": 53.9
+        },
+        {
+          "minute": 4,
+          "mhz_cores0_5": 635,
+          "mhz_cores6_7": 1143,
+          "cap_cores0_5_min_mhz": 2227.0,
+          "cap_cores6_7_min_mhz": 2649.0,
+          "cpu_c_max": 95.3,
+          "gpu_c_max": 108.9,
+          "npu_c_max": 84.9,
+          "ddr_c_max": 94.6,
+          "skin_c_max": 55.0
+        }
+      ]
+    }
+  ],
+  "aborted": "battery 42.0C >= 42C: killed llama_session-o at 2026-12-16T19:59:03+01:00"
+}
