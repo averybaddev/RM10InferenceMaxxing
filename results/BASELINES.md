@@ -76,8 +76,17 @@ Genie uses almost all free memory while loading: from 6.3–7.1 GB available it 
 
 ## Sustained generation — 10-minute target, rounds of 1024 tokens
 
-llama.cpp NPU only, stopped by the 42 C battery limit after 251 s: 19.8 -> 18.9 tok/s, thermal status 3. The phone was in a hot
-train, so the time to overheat is not representative; repeat at room temperature.
+llama.cpp NPU, 2026-12-16 at room temperature (start: battery 29 C, status 0): stopped by the 42 C battery limit after 295 s.
+Per minute 19.18 / 18.90 / 18.97 / 18.87 / 18.83 tok/s (mean 18.95, slowest 64-token window 17.15), thermal status reached 3,
+skin up to 53.5 C. A 10-minute run does not fit under the 42 C battery limit while plugged in: the battery took ~5 min to go
+from 29 to 42 C, and drew up to 1.5 A from the battery despite USB power.
+Logged clocks and temperatures (telemetry.csv): the prime cores (6-7) ran at 4320 MHz for the first 3 minutes even though the
+NPU does the matrix work; from minute 4 the phone capped them at 2841 MHz and the performance cluster at 2400 MHz, and decode
+speed barely moved (18.87 -> 18.83). So the busy prime cores are mostly wasted heat; check in Step 2 what runs there (likely the
+Q6_K output layer and the threads' busy-polling). Hotspot sensors: CPU 104.6 C, NPU 105.3 C, GPU 84.5 C, DDR 89.2 C (hotspots
+up to ~108 C are normal for this phone). The logger costs 0.4 s of CPU per 30 s (~1.3% of one core).
+
+Earlier attempt (2026-12-12, hot train): stopped after 251 s, 19.8 -> 18.9 tok/s.
 
 ## Step 1 status (2026-12-12, 19:45)
 
@@ -87,7 +96,7 @@ Genie needs 6.5 GB available). session.sh now also logs clocks, throttling and t
 in a real run, so check the first one.
 
     tools/bench/session.sh cold-cached hexagon opencl genie
-    BATT_RESUME_C=35 tools/bench/session.sh sustained hexagon genie opencl cpu
+    BATT_RESUME_C=35 tools/bench/session.sh sustained genie opencl cpu   # NPU done: 295 s before the battery limit
     tools/bench/session.sh multiturn cpu
 
 After that: energy per token (phone unplugged). llama_session reads within ~3% of llama-bench at the same context depth.

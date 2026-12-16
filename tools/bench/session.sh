@@ -58,7 +58,7 @@ PY
     echo "{\"start_status\":$st,\"start_headroom\":$hr,\"start_battery_c\":$bt,\"unix\":$(date +%s)}" > "$out/r$r.start.json"
     [ $mode != cold ] || adb shell "$S/evict $files" > "$out/r$r.evict.txt"
     adb shell "cd $MD && export $pre RM10_T0=\$(date +%s%N); exec $S/$proc $tool $args" > "$out/r$r.jsonl" 2> "$out/r$r.err" \
-      || { echo "  stopped early (exit $?, no error text usually means the USB link dropped), see $out/r$r.err"; }
+      || { rc=$?; [ -f "$out/ABORTED" ] || echo "  stopped early (exit $rc, no error text usually means the USB link dropped), see $out/r$r.err"; }
     [ ! -f "$out/ABORTED" ] || { echo "  battery watchdog: $(head -1 "$out/ABORTED")"; break; }
   done
   kill $WD $TM 2>/dev/null || true

@@ -1,0 +1,24 @@
+Current Battery Service state:
+  AC powered: false
+  USB powered: true
+  Wireless powered: false
+  Dock powered: false
+  Max charging current: 900000
+ Time when the latest updated value of the Max charging current was sent via battery changed broadcast: +15d12h29m55s294ms
+  Max charging voltage: 5000000
+  Charge counter: 5074000
+  status: 2
+  health: 2
+  present: true
+  level: 94
+  scale: 100
+  voltage: 8597
+ Time when the latest updated value of the voltage was sent via battery changed broadcast: +15d12h39m55s284ms
+ The last voltage value sent via the battery changed broadcast: 8590
+  temperature: 290
+  technology: Li-ion
+  Charging state: 0
+  Charging policy: 0
+  Capacity level: -1
+MemAvailable:    4052356 kB
+SwapFree:        9853504 kB
