@@ -85,6 +85,8 @@ inline int run(const std::string& mode, double seconds, const std::vector<int32_
   e.reset();
 
   if (mode == "multiturn") {
+    printf("{\"event\":\"multiturn_start\",\"unix\":%.3f}\n", now_s(CLOCK_REALTIME));
+    fflush(stdout);
     size_t pos = 0;
     int ctx = 0;
     for (int turn = 1; turn <= 5; ++turn) {
@@ -108,6 +110,8 @@ inline int run(const std::string& mode, double seconds, const std::vector<int32_
   if (mode == "sustained") {
     const int W = 64;
     const double start = now_s();
+    printf("{\"event\":\"sustained_start\",\"unix\":%.3f}\n", now_s(CLOCK_REALTIME));
+    fflush(stdout);
     long total = 0;
     for (int round = 1; now_s() - start < seconds; ++round) {
       e.reset();

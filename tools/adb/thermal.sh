@@ -2,15 +2,19 @@
 # Reads the bench host's once-a-second RM10 logcat line, so the bench host must be running.
 #
 # Battery limits protect the phone's silicon-carbon battery (the owner has seen
-# 52-53 C under heavy load; we stop well before that):
-#   BATT_ABORT_C=42   watchdog kills the running benchmark at or above this
+# 52-53 C under heavy load; we stop well before that, never above 44 C):
+#   BATT_ABORT_C=44   watchdog kills the running benchmark at or above this (hard-capped at 44)
 #   BATT_RESUME_C=37  wait_cool will not start a run above this
 #   COOL_HEADROOM=0.65  ... nor while 10 s thermal headroom is above this
 #   COOL_TIMEOUT_S=1800 give up waiting after this long
 #   BATT_MIN_PCT=15   watchdog stops the run below this charge: Qualcomm's
 #                     low-battery throttle (socd) goes severe near 10%, which
 #                     would skew results (bypass charging does not charge)
-BATT_ABORT_C=${BATT_ABORT_C:-42}
+BATT_ABORT_C=${BATT_ABORT_C:-44}
+if python3 -c "import sys; sys.exit(not (float(sys.argv[1]) > 44.0))" "$BATT_ABORT_C"; then
+  echo "BATT_ABORT_C=${BATT_ABORT_C} exceeds hard safety cap (44 C); clamping to 44" >&2
+  BATT_ABORT_C=44
+fi
 BATT_RESUME_C=${BATT_RESUME_C:-37}
 COOL_HEADROOM=${COOL_HEADROOM:-0.65}
 COOL_TIMEOUT_S=${COOL_TIMEOUT_S:-1800}
