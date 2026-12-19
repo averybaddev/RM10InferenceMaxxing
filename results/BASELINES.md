@@ -70,8 +70,9 @@ Genie tuning sweep (n-threads/cpu-mask/poll, results/genie/*sweep*): defaults ar
 § Turns 4-5 have 4 reps: a USB reconnect ended one run (NOTE.txt).
 
 With the model files still in the page cache (second launch, 5 reps): llama.cpp CPU 1.58 s (1.53–3.28; rep 1 was likely not fully
-cached), llama.cpp NPU 3.77 s (3.59–6.21; load 3.61 s, TTFT 0.15 s; rep 1 6.21 s), llama.cpp GPU 10.44 s (10.03–11.91; load 8.45 s,
-TTFT 1.97 s). Neither NPU nor GPU benefits much from page-cache warming because both repack/upload weights on every launch. Genie not run yet.
+cached), llama.cpp NPU 3.77 s (3.59–6.21; load 3.61 s, TTFT 0.15 s), Genie NPU 4.29 s (4.16–5.67; load 4.20 s, TTFT 0.07 s),
+llama.cpp GPU 10.44 s (10.03–11.91; load 8.45 s, TTFT 1.97 s). Only CPU benefits from page-cache warming (direct mmap); NPU and GPU
+engines spend most of load time repacking/uploading weights or deserializing QNN contexts.
 
 Genie uses almost all free memory while loading: from 6.3–7.1 GB available it fell to 454–870 MB, and once froze the phone for ~80 s.
 
@@ -96,12 +97,11 @@ Earlier attempt (2026-12-12, hot train): stopped after 251 s, 19.8 -> 18.9 tok/s
 
 ## Step 1 status (2026-12-19)
 
-Done: speed, quality, cold start (evicted), cold-cached (CPU, NPU, GPU), multi-turn (all 4 engines, 5 reps each), plugged-in sustained
-(NPU and GPU, both hit the 42 C battery limit at 295 s and 193 s). MLC skipped (user decision).
+Done (all plugged-in baselines complete): speed, quality, cold start (evicted & cached, all 4 engines, 5 reps), multi-turn (all 4
+engines, 5 reps), plugged-in sustained (NPU and GPU, both hit the 42 C battery limit at 295 s and 193 s). MLC skipped (user decision).
 Unplugged detached runner + 44 C on-device watchdog + energy-per-token (`tools/bench/session_unplugged.sh`) is ready.
 
 Remaining:
-- Optional plugged-in: `tools/bench/session.sh cold-cached genie` (needs >= 6.5 GB free RAM).
 - Unplugged sustained + energy per token (`tools/bench/session_unplugged.sh start sustained <engine...>`): NPU, GPU, CPU, Genie.
 
 llama_session reads within ~3% of llama-bench at the same context depth.
