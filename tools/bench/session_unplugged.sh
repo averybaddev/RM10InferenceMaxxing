@@ -46,7 +46,13 @@ is_batch_running() {
 cmd_start() {
   local mode=${1:?mode (cold|cold-cached|multiturn|sustained)}; shift
   [ $# -ge 1 ] || { echo "specify at least one engine (cpu|opencl|hexagon|hexagon-careful|genie)" >&2; exit 1; }
-  local REPS_EFF tool SUS WAIT_UNPLUG WAIT_UNPLUG_S SETTLE_S IDLE_SAMPLE_S TELEMETRY_S NOTIFY LABEL_EFF
+  local REPS_EFF tool SUS LABEL_EFF
+  local _wait_unplug=${WAIT_UNPLUG:-1}
+  local _wait_unplug_s=${WAIT_UNPLUG_S:-180}
+  local _settle_s=${SETTLE_S:-3}
+  local _idle_sample_s=${IDLE_SAMPLE_S:-10}
+  local _telemetry_s=${TELEMETRY_S:-2}
+  local _notify=${NOTIFY:-1}
   case $mode in
     cold|cold-cached|multiturn) REPS_EFF=${REPS:-5} ;;
     sustained) REPS_EFF=${REPS:-1} ;;
@@ -54,15 +60,9 @@ cmd_start() {
   esac
   tool=${mode%-cached}
   SUS=${SECONDS_SUSTAINED:-600}
-  WAIT_UNPLUG=${WAIT_UNPLUG:-1}
-  WAIT_UNPLUG_S=${WAIT_UNPLUG_S:-180}
-  SETTLE_S=${SETTLE_S:-3}
-  IDLE_SAMPLE_S=${IDLE_SAMPLE_S:-10}
-  TELEMETRY_S=${TELEMETRY_S:-2}
-  NOTIFY=${NOTIFY:-1}
   if [ "${LABEL+x}" = "x" ]; then
     LABEL_EFF=$LABEL
-  elif [ "$WAIT_UNPLUG" = "1" ]; then
+  elif [ "$_wait_unplug" = "1" ]; then
     LABEL_EFF="unplugged"
   else
     LABEL_EFF="detached"
@@ -86,15 +86,14 @@ cmd_start() {
   rm10_ensure_benchhost; sleep 2
   read -r st hr bt _age pct < <(rm10_state)
   echo "Phone ready: status=$st headroom=$hr battery=${bt}C (${pct}%), watchdog limit=${BATT_ABORT_C}C (min ${BATT_MIN_PCT}%)"
-  if [ "$WAIT_UNPLUG" = "1" ] && [ "$pct" -ge 0 ] && [ "$pct" -lt 50 ]; then
+  if [ "$_wait_unplug" = "1" ] && [ "$pct" -ge 0 ] && [ "$pct" -lt 50 ]; then
     echo "  note: battery is ${pct}% (< 50% recommended in PLAN.md for unplugged runs)" >&2
   fi
 
   local ts run_dirs=()
   ts=$(date +%Y%m%d-%H%M%S)
-  local stage_tmp
-  stage_tmp=$(mktemp -d)
-  trap 'rm -rf "$stage_tmp"' EXIT
+  STAGE_TMP=$(mktemp -d)
+  trap 'rm -rf "${STAGE_TMP:-}"' EXIT
 
   for eng in "$@"; do
     local run_id="$mode-$eng${LABEL_EFF:+-$LABEL_EFF}-$ts"
@@ -117,14 +116,14 @@ cmd_start() {
       genie)
         proc=genie_session; pre="LD_LIBRARY_PATH=$GL ADSP_LIBRARY_PATH=$GL"
         files=$(adb shell "ls $MD/part*.bin" | tr -d '\r' | tr '\n' ' ')
-        python3 - "$BASECFG" "$stage_tmp/config-$eng.json" "$tool" <<'PY'
+        python3 - "$BASECFG" "$STAGE_TMP/config-$eng.json" "$tool" <<'PY'
 import json, sys
 c = json.load(open(sys.argv[1]))
 c["dialog"]["max-num-tokens"] = {"cold": 8, "multiturn": 128, "sustained": 1024}[sys.argv[3]]
 c["dialog"]["context"]["eos-token"] = 151935
 json.dump(c, open(sys.argv[2], "w"), indent=2)
 PY
-        adb push "$stage_tmp/config-$eng.json" "$MD/config-session.json" >/dev/null
+        adb push "$STAGE_TMP/config-$eng.json" "$MD/config-session.json" >/dev/null
         args="config-session.json $S/pp2048.txt"
         min_mem=${MIN_MEM_MB:-6500} ;;
       *) echo "unknown engine $eng" >&2; exit 1 ;;
@@ -135,10 +134,10 @@ PY
     rm10_check_mem "$min_mem" || exit 1
 
     adb shell "mkdir -p $rdir"
-    [ "$eng" != genie ] || adb push "$stage_tmp/config-$eng.json" "$rdir/config.json" >/dev/null
+    [ "$eng" != genie ] || adb push "$STAGE_TMP/config-$eng.json" "$rdir/config.json" >/dev/null
 
-    echo "$pre $proc $tool $args" > "$stage_tmp/command-$eng.txt"
-    adb push "$stage_tmp/command-$eng.txt" "$rdir/command.txt" >/dev/null
+    echo "$pre $proc $tool $args" > "$STAGE_TMP/command-$eng.txt"
+    adb push "$STAGE_TMP/command-$eng.txt" "$rdir/command.txt" >/dev/null
 
     # Write job.env with proper shell quoting
     RUN_ID="$run_id" MODE="$mode" TOOL="$tool" ENG="$eng" PROC="$proc" \
@@ -146,10 +145,10 @@ PY
     EVICT_FILES="$files" MIN_MEM_MB="$min_mem" BATT_ABORT_C="$BATT_ABORT_C" \
     BATT_RESUME_C="$BATT_RESUME_C" COOL_HEADROOM="$COOL_HEADROOM" \
     COOL_TIMEOUT_S="$COOL_TIMEOUT_S" BATT_MIN_PCT="$BATT_MIN_PCT" \
-    WAIT_UNPLUG="$WAIT_UNPLUG" WAIT_UNPLUG_S="$WAIT_UNPLUG_S" \
-    SETTLE_S="$SETTLE_S" IDLE_SAMPLE_S="$IDLE_SAMPLE_S" \
-    TELEMETRY_S="$TELEMETRY_S" NOTIFY="$NOTIFY" \
-    python3 - "$stage_tmp/job-$eng.env" <<'PY'
+    WAIT_UNPLUG="$_wait_unplug" WAIT_UNPLUG_S="$_wait_unplug_s" \
+    SETTLE_S="$_settle_s" IDLE_SAMPLE_S="$_idle_sample_s" \
+    TELEMETRY_S="$_telemetry_s" NOTIFY="$_notify" \
+    python3 - "$STAGE_TMP/job-$eng.env" <<'PY'
 import os, shlex, sys
 keys = [
     ("RUN_ID", "RUN_ID"), ("MODE", "MODE"), ("TOOL", "TOOL"), ("ENG", "ENG"),
@@ -166,12 +165,12 @@ with open(sys.argv[1], "w") as f:
     for dst, src in keys:
         f.write(f"{dst}={shlex.quote(os.environ.get(src, ''))}\n")
 PY
-    adb push "$stage_tmp/job-$eng.env" "$rdir/job.env" >/dev/null
+    adb push "$STAGE_TMP/job-$eng.env" "$rdir/job.env" >/dev/null
     run_dirs+=("$rdir")
   done
 
-  printf '%s\n' "${run_dirs[@]}" > "$stage_tmp/ACTIVE_BATCH"
-  adb push "$stage_tmp/ACTIVE_BATCH" "$BATCH_FILE" >/dev/null
+  printf '%s\n' "${run_dirs[@]}" > "$STAGE_TMP/ACTIVE_BATCH"
+  adb push "$STAGE_TMP/ACTIVE_BATCH" "$BATCH_FILE" >/dev/null
   adb shell "rm -f $UNPLUG_DIR/batch.log"
 
   # Launch detached on-device runner
@@ -189,10 +188,10 @@ PY
   for rdir in "${run_dirs[@]}"; do
     echo "  - $(basename "$rdir")"
   done
-  if [ "$WAIT_UNPLUG" = "1" ]; then
+  if [ "$_wait_unplug" = "1" ]; then
     echo ""
-    echo ">>> UNPLUG USB NOW (within ${WAIT_UNPLUG_S}s). Keep the BenchHost screen in front."
-    echo ">>> Run will start automatically ${SETTLE_S}s after unplugging (+ ${IDLE_SAMPLE_S}s idle power sample)."
+    echo ">>> UNPLUG USB NOW (within ${_wait_unplug_s}s). Keep the BenchHost screen in front."
+    echo ">>> Run will start automatically ${_settle_s}s after unplugging (+ ${_idle_sample_s}s idle power sample)."
     echo ">>> When done (phone will notify), plug USB back in and run:"
     echo ">>>   tools/bench/session_unplugged.sh pull"
   else
