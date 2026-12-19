@@ -65,12 +65,13 @@ Genie tuning sweep (n-threads/cpu-mask/poll, results/genie/*sweep*): defaults ar
 | llama.cpp NPU, careful 8-bit  | 187 / 107 / 115 / 123 / 129 §     | 19.1 / 18.4 / 17.8 / 17.3 / 16.8 §  |
 | Genie NPU                     | 245 / 126 / 146 / 147 / 148       | 24.7 / 24.5 / 23.3 / 23.2 / 23.2    |
 | llama.cpp GPU                 | 1894 / 706 / 770 / 843 / 910      | 20.5 / 20.0 / 19.8 / 19.5 / 18.9    |
-| llama.cpp CPU (1 rep only)    | 3622 / 1383 / 1552 / 1738 / 1909  | 18.8 / 17.2 / 15.7 / 13.6 / 11.6    |
+| llama.cpp CPU                 | 3632 / 1381 / 1557 / 1710 / 1901  | 19.1 / 17.5 / 15.4 / 13.6 / 12.0    |
 
 § Turns 4-5 have 4 reps: a USB reconnect ended one run (NOTE.txt).
 
-With the model files still in the page cache (second launch): llama.cpp CPU 1.58 s (1.53–3.28, 5 reps; the first rep was probably
-not fully cached). llama.cpp NPU 3.75 s (1 rep). GPU and Genie not run yet.
+With the model files still in the page cache (second launch, 5 reps): llama.cpp CPU 1.58 s (1.53–3.28; rep 1 was likely not fully
+cached), llama.cpp NPU 3.77 s (3.59–6.21; load 3.61 s, TTFT 0.15 s; rep 1 6.21 s), llama.cpp GPU 10.44 s (10.03–11.91; load 8.45 s,
+TTFT 1.97 s). Neither NPU nor GPU benefits much from page-cache warming because both repack/upload weights on every launch. Genie not run yet.
 
 Genie uses almost all free memory while loading: from 6.3–7.1 GB available it fell to 454–870 MB, and once froze the phone for ~80 s.
 
@@ -93,15 +94,14 @@ Unlike the NPU run, speed falls as it heats (-5.5% by minute 4).
 
 Earlier attempt (2026-12-12, hot train): stopped after 251 s, 19.8 -> 18.9 tok/s.
 
-## Step 1 status (2026-12-12, 19:45)
+## Step 1 status (2026-12-19)
 
-Done: speed, quality, cold start, multi-turn (CPU has 1 of 5 reps). MLC skipped (user decision).
-Next, at normal room temperature (`tools/build_session.sh` done, phone on the bench screen, background apps closed, good USB cable;
-Genie needs 6.5 GB available). session.sh now also logs clocks, throttling and temperatures to telemetry.csv: not yet used
-in a real run, so check the first one.
+Done: speed, quality, cold start (evicted), cold-cached (CPU, NPU, GPU), multi-turn (all 4 engines, 5 reps each), plugged-in sustained
+(NPU and GPU, both hit the 42 C battery limit at 295 s and 193 s). MLC skipped (user decision).
+Unplugged detached runner + 44 C on-device watchdog + energy-per-token (`tools/bench/session_unplugged.sh`) is ready.
 
-    tools/bench/session.sh cold-cached hexagon opencl genie
-    BATT_RESUME_C=35 tools/bench/session.sh sustained genie cpu   # NPU and GPU done: both hit the 42 C battery limit (295 s, 193 s)
-    tools/bench/session.sh multiturn cpu
+Remaining:
+- Optional plugged-in: `tools/bench/session.sh cold-cached genie` (needs >= 6.5 GB free RAM).
+- Unplugged sustained + energy per token (`tools/bench/session_unplugged.sh start sustained <engine...>`): NPU, GPU, CPU, Genie.
 
-After that: energy per token (phone unplugged). llama_session reads within ~3% of llama-bench at the same context depth.
+llama_session reads within ~3% of llama-bench at the same context depth.
