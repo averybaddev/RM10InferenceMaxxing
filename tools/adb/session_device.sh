@@ -163,18 +163,22 @@ watchdog_loop() {
       if [ -f "$run_dir/bench.pid" ]; then
         read -r bpid < "$run_dir/bench.pid" 2>/dev/null || bpid=""
         if [ -n "$bpid" ] && kill -0 "$bpid" 2>/dev/null; then
+          # Write ABORTED before killing so a fast SIGTERM exit never races ahead of wait().
+          echo "${reason}: killed ${proc_short} at $(date '+%Y-%m-%dT%H:%M:%S' 2>/dev/null)" >> "$run_dir/ABORTED"
+          echo "[watchdog] ${reason}: killed ${proc_short}" >> "$run_dir/runner.log"
           kill -TERM "$bpid" 2>/dev/null || true
           sleep 1
           kill -KILL "$bpid" 2>/dev/null || true
           killed=1
         fi
       fi
-      if pkill -x "$proc_short" >/dev/null 2>&1; then
+      if [ "$killed" = "0" ] && pkill -0 -x "$proc_short" >/dev/null 2>&1; then
+        echo "${reason}: killed ${proc_short} at $(date '+%Y-%m-%dT%H:%M:%S' 2>/dev/null)" >> "$run_dir/ABORTED"
+        echo "[watchdog] ${reason}: killed ${proc_short}" >> "$run_dir/runner.log"
+        pkill -x "$proc_short" >/dev/null 2>&1 || true
         killed=1
       fi
       if [ "$killed" = "1" ]; then
-        echo "${reason}: killed ${proc_short} at $(date '+%Y-%m-%dT%H:%M:%S' 2>/dev/null)" >> "$run_dir/ABORTED"
-        echo "[watchdog] ${reason}: killed ${proc_short}" >> "$run_dir/runner.log"
         exit 0
       fi
     fi

@@ -1,0 +1,2 @@
+Stopped by the on-device 44.0 C battery watchdog at 337.41 s (r1.end.json shows exit_code=143 [SIGTERM] and end_battery_c=44.0; telemetry.csv ends at 44.0 C).
+ABORTED was not written because genie_session exited immediately on SIGTERM while the watchdog was in its 1 s grace sleep before writing ABORTED; fixed in session_device.sh immediately after this run.

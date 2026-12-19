@@ -76,7 +76,20 @@ engines spend most of load time repacking/uploading weights or deserializing QNN
 
 Genie uses almost all free memory while loading: from 6.3–7.1 GB available it fell to 454–870 MB, and once froze the phone for ~80 s.
 
-## Sustained generation — 10-minute target, rounds of 1024 tokens
+## Sustained generation & energy per token — 10-minute target, rounds of 1024 tokens
+
+### Unplugged (on battery, 44 C watchdog limit, 10 s idle baseline before start)
+
+| engine | time to 44 C limit | tok/s (mean, min 1 → last) | mean / peak power (idle) | energy / token (net above idle) | max skin / hotspots (CPU / GPU / NPU / DDR) |
+|---|---|---|---|---|---|
+| Genie NPU | 337 s (5m 37s, 30 → 44 C, 57 → 50%) | 19.29 (19.19 → 19.02, min 17.98) | 12.92 / 15.23 W (1.05 W) | **0.717 J/tok** (0.659 net) | 53.1 °C / 105.8 / 87.6 / 94.6 / 88.0 °C |
+
+Genie unplugged notes (2026-12-19, `sustained-genie-unplugged-20261219-200848`):
+- Stopped by the 44 C battery watchdog (`rc=143`, SIGTERM) after 337.4 s (6080 generated + 896 prefill tokens, 4359.9 J total; fuel-gauge delta 336 mAh 1S-equivalent × ~3.82 V ≈ 4620 J across load+active, matching `V × I` within ~3%).
+- Like llama.cpp NPU, Genie burned ~3 W of wasted CPU heat for minutes 1–4 (`poll: true` keeping prime cores at 4.1–4.3 GHz and perf cores at 2.4–3.4 GHz): when skin reached 52.1 °C in minute 4 and the OS capped clocks to 2400/2841 MHz, whole-phone power dropped from 14.3 W → 11.0 W and CPU hotspot fell from 105.8 → 95.0 °C while decode speed barely moved (19.34 → 18.98 tok/s).
+- Decode speed on battery was ~19.3 tok/s even in minute 1 (vs ~23.9 tok/s plugged in during `tg512`/`multiturn`); check whether llama.cpp NPU/GPU show a similar battery-vs-USB shift.
+
+### Earlier plugged-in runs (42 C watchdog limit)
 
 llama.cpp NPU, 2026-12-16 at room temperature (start: battery 29 C, status 0): stopped by the 42 C battery limit after 295 s.
 Per minute 19.18 / 18.90 / 18.97 / 18.87 / 18.83 tok/s (mean 18.95, slowest 64-token window 17.15), thermal status reached 3,
@@ -102,6 +115,6 @@ engines, 5 reps), plugged-in sustained (NPU and GPU, both hit the 42 C battery l
 Unplugged detached runner + 44 C on-device watchdog + energy-per-token (`tools/bench/session_unplugged.sh`) is ready.
 
 Remaining:
-- Unplugged sustained + energy per token (`tools/bench/session_unplugged.sh start sustained <engine...>`): NPU, GPU, CPU, Genie.
+- Unplugged sustained + energy per token (`tools/bench/session_unplugged.sh start sustained <engine...>`): Genie done; NPU (Hexagon), GPU (OpenCL), CPU remaining.
 
 llama_session reads within ~3% of llama-bench at the same context depth.
