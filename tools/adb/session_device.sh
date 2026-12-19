@@ -97,6 +97,10 @@ check_mem_mb() {
     if [ "$have" -ge "$need" ]; then
       return 0
     fi
+    if [ "$i" = "1" ] || [ "$i" = "6" ]; then
+      log "only ${have} MB available (need ${need} MB); running am kill-all to reclaim cached apps"
+      am kill-all >/dev/null 2>&1 || true
+    fi
     sleep 5
   done
   log "ERROR: only ${have} MB available, need ${need} MB"
