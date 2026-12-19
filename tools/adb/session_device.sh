@@ -72,21 +72,35 @@ mode_json() {
 read_benchhost_state() {
   local line now_s
   now_s=${EPOCHREALTIME%.*}
+  BH_STATUS=-1; BH_HEADROOM=-1; BH_AGE=9999
   line=$(tail -n 30 "$CUR_DIR/benchhost_log.txt" 2>/dev/null | grep 'thermal_status' | tail -n 1)
-  [ -n "$line" ] || line=$(logcat -d -s RM10:I -t 30 2>/dev/null | grep 'thermal_status' | tail -n 1)
-  if [ -z "$line" ]; then
-    BH_STATUS=-1; BH_HEADROOM=-1; BH_AGE=9999; return
+  if [ -n "$line" ]; then
+    eval "$(echo "$line" | awk -v now="$now_s" '
+      {
+        st = -1; hr = -1; ux = 0
+        if (match($0, /"thermal_status":[0-9-]+/)) { st = substr($0, RSTART+17, RLENGTH-17) }
+        if (match($0, /"headroom10s":[0-9.-]+/))   { hr = substr($0, RSTART+14, RLENGTH-14) }
+        if (match($0, /"unix":[0-9.]+/))           { ux = int(substr($0, RSTART+7, RLENGTH-7)) }
+        age = (ux > 0) ? (now - ux) : 9999
+        printf "BH_STATUS=%s BH_HEADROOM=%s BH_AGE=%d\n", st, hr, age
+      }
+    ')"
   fi
-  eval "$(echo "$line" | awk -v now="$now_s" '
-    {
-      st = -1; hr = -1; ux = 0
-      if (match($0, /"thermal_status":[0-9-]+/)) { st = substr($0, RSTART+17, RLENGTH-17) }
-      if (match($0, /"headroom10s":[0-9.-]+/))   { hr = substr($0, RSTART+14, RLENGTH-14) }
-      if (match($0, /"unix":[0-9.]+/))           { ux = int(substr($0, RSTART+7, RLENGTH-7)) }
-      age = (ux > 0) ? (now - ux) : 9999
-      printf "BH_STATUS=%s BH_HEADROOM=%s BH_AGE=%d\n", st, hr, age
-    }
-  ')"
+  if [ "$BH_AGE" -gt 10 ]; then
+    line=$(logcat -d -s RM10:I -t 30 2>/dev/null | grep 'thermal_status' | tail -n 1)
+    if [ -n "$line" ]; then
+      eval "$(echo "$line" | awk -v now="$now_s" '
+        {
+          st = -1; hr = -1; ux = 0
+          if (match($0, /"thermal_status":[0-9-]+/)) { st = substr($0, RSTART+17, RLENGTH-17) }
+          if (match($0, /"headroom10s":[0-9.-]+/))   { hr = substr($0, RSTART+14, RLENGTH-14) }
+          if (match($0, /"unix":[0-9.]+/))           { ux = int(substr($0, RSTART+7, RLENGTH-7)) }
+          age = (ux > 0) ? (now - ux) : 9999
+          printf "BH_STATUS=%s BH_HEADROOM=%s BH_AGE=%d\n", st, hr, age
+        }
+      ')"
+    fi
+  fi
 }
 
 check_mem_mb() {
@@ -147,6 +161,7 @@ wait_cool() {
 }
 
 watchdog_loop() {
+  trap - EXIT INT TERM HUP
   local run_dir=$1 proc_short=$2 abort_dc=$3 min_pct=$4
   local bt_dc pct bpid killed reason
   while [ ! -f "$run_dir/STOP_BG" ]; do
@@ -189,11 +204,17 @@ watchdog_loop() {
 stop_bg() {
   local run_dir=$1 pid f
   touch "$run_dir/STOP_BG" 2>/dev/null || true
+  # Use SIGKILL for our own background helpers: in Android mksh, sending SIGTERM to a
+  # background subshell/shell causes mksh to forward SIGTERM to the whole process group.
   for f in bench.pid watchdog.pid telemetry.pid logcat.pid; do
     if [ -f "$run_dir/$f" ]; then
       read -r pid < "$run_dir/$f" 2>/dev/null || pid=""
       if [ -n "$pid" ]; then
-        kill "$pid" 2>/dev/null || true
+        if [ "$f" = "bench.pid" ]; then
+          kill -TERM "$pid" 2>/dev/null || true
+          sleep 1
+        fi
+        kill -KILL "$pid" 2>/dev/null || true
       fi
       rm -f "$run_dir/$f"
     fi
@@ -222,7 +243,8 @@ cleanup_all() {
   fi
   rm -f "$BATCH_FILE"
 }
-trap cleanup_all EXIT INT TERM HUP
+trap cleanup_all EXIT
+trap 'cleanup_all; exit 143' INT TERM HUP
 
 # Load first job's wait-unplug settings
 FIRST_DIR=$1
@@ -295,11 +317,11 @@ for RUN_DIR in "$@"; do
   mode_json > "$RUN_DIR/mode_start.json"
   { dumpsys battery; grep -E 'MemAvailable|SwapFree' /proc/meminfo; } > "$RUN_DIR/device_state_start.txt" 2>/dev/null
 
-  # Start streaming BenchHost logcat and device telemetry
+  # Start streaming BenchHost logcat and device telemetry (each in its own session/pgrp)
   rm -f "$RUN_DIR/STOP_BG"
-  logcat -s RM10:I -v epoch -T 1 > "$RUN_DIR/benchhost_log.txt" 2>/dev/null &
+  setsid logcat -s RM10:I -v epoch -T 1 </dev/null > "$RUN_DIR/benchhost_log.txt" 2>/dev/null &
   echo "$!" > "$RUN_DIR/logcat.pid"
-  sh "$DEV_DIR/telemetry_device.sh" "$TELEMETRY_S" > "$RUN_DIR/telemetry.csv" 2>/dev/null &
+  setsid sh "$DEV_DIR/telemetry_device.sh" "$TELEMETRY_S" </dev/null > "$RUN_DIR/telemetry.csv" 2>/dev/null &
   echo "$!" > "$RUN_DIR/telemetry.pid"
   sleep 2
 

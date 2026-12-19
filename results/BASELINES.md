@@ -83,11 +83,11 @@ Genie uses almost all free memory while loading: from 6.3–7.1 GB available it 
 | engine | time to 44 C limit | tok/s (mean, min 1 → last) | mean / peak power (idle) | energy / token (net above idle) | max skin / hotspots (CPU / GPU / NPU / DDR) |
 |---|---|---|---|---|---|
 | Genie NPU | 337 s (5m 37s, 30 → 44 C, 57 → 50%) | 19.29 (19.19 → 19.02, min 17.98) | 12.92 / 15.23 W (1.05 W) | **0.717 J/tok** (0.659 net) | 53.1 °C / 105.8 / 87.6 / 94.6 / 88.0 °C |
+| llama.cpp NPU (Hexagon) | 260 s (4m 20s, 33 → 44 C, 50 → 44%) | 19.26 (19.66 → 18.52, min 17.77) | 13.35 / 14.30 W (1.01 W) | **0.734 J/tok** (0.679 net) | 54.1 °C / 104.6 / 83.8 / 105.3 / 88.0 °C |
 
-Genie unplugged notes (2026-12-19, `sustained-genie-unplugged-20261219-200848`):
-- Stopped by the 44 C battery watchdog (`rc=143`, SIGTERM) after 337.4 s (6080 generated + 896 prefill tokens, 4359.9 J total; fuel-gauge delta 336 mAh 1S-equivalent × ~3.82 V ≈ 4620 J across load+active, matching `V × I` within ~3%).
-- Like llama.cpp NPU, Genie burned ~3 W of wasted CPU heat for minutes 1–4 (`poll: true` keeping prime cores at 4.1–4.3 GHz and perf cores at 2.4–3.4 GHz): when skin reached 52.1 °C in minute 4 and the OS capped clocks to 2400/2841 MHz, whole-phone power dropped from 14.3 W → 11.0 W and CPU hotspot fell from 105.8 → 95.0 °C while decode speed barely moved (19.34 → 18.98 tok/s).
-- Decode speed on battery was ~19.3 tok/s even in minute 1 (vs ~23.9 tok/s plugged in during `tg512`/`multiturn`); check whether llama.cpp NPU/GPU show a similar battery-vs-USB shift.
+Unplugged notes (2026-12-19):
+- **Genie** (`sustained-genie-unplugged-20261219-200848`): stopped by the 44 C battery watchdog (`rc=143`) after 337.4 s (6080 gen + 896 prefill tokens, 4359.9 J; fuel-gauge delta 336 mAh 1S-equiv ≈ 4620 J across load+active). Like llama.cpp NPU, Genie burned ~3 W of wasted CPU spin-wait heat (`poll: true` keeping prime cores at 4.1–4.3 GHz) in minutes 1–4; once skin hit 52.1 °C and clocks dropped to 2400/2841 MHz, power fell 14.3 → 11.0 W while decode speed barely moved (19.34 → 18.98 tok/s). Decode speed on battery was ~19.3 tok/s from minute 1 (vs ~23.9 plugged in on `tg512`/`multiturn`).
+- **llama.cpp NPU** (`sustained-hexagon-unplugged-20261219-201826`): stopped by the 44 C battery watchdog after 260.5 s (4736 gen + 640 prefill tokens, 3476.5 J; fuel-gauge delta 272 mAh 1S-equiv ≈ 3720 J). Unlike Genie, speed did not drop on battery vs plugged (~19.3 tok/s both ways), so on battery Hexagon and Genie practically tie on both speed (19.26 vs 19.29 tok/s) and energy per token (0.734 vs 0.717 J/tok). Prime cores again sat at ~4.2 GHz for minutes 1–3 before throttling to 2.8 GHz in minute 4.
 
 ### Earlier plugged-in runs (42 C watchdog limit)
 
@@ -115,6 +115,6 @@ engines, 5 reps), plugged-in sustained (NPU and GPU, both hit the 42 C battery l
 Unplugged detached runner + 44 C on-device watchdog + energy-per-token (`tools/bench/session_unplugged.sh`) is ready.
 
 Remaining:
-- Unplugged sustained + energy per token (`tools/bench/session_unplugged.sh start sustained <engine...>`): Genie done; NPU (Hexagon), GPU (OpenCL), CPU remaining.
+- Unplugged sustained + energy per token (`tools/bench/session_unplugged.sh start sustained <engine...>`): Genie and NPU (Hexagon) done; GPU (OpenCL) and CPU remaining.
 
 llama_session reads within ~3% of llama-bench at the same context depth.

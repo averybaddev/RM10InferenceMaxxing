@@ -1,0 +1,10 @@
+[20:18:25] armed (pid 19507): waiting up to 900s for USB to be unplugged
+[20:18:37] USB unplugged! Settling for 3s...
+[20:18:40] === starting sustained-hexagon-unplugged-20261219-201826 (sustained hexagon, reps=1, batt_abort=44.0C, min_pct=15%) ===
+[20:18:42] sampling idle baseline for 10s...
+[20:29:27] cool ready: batt=33.0C (49%) status=0 headroom=0.469
+[20:29:27] sustained hexagon rep 1/1 (start: batt=33.0C 49% status=0 hr=0.469 usb=false)
+[watchdog] battery 44.0C >= 44.0C: killed llama_session-h
+[20:33:55] rep 1/1 finished (rc=143, end: batt=44.0C 44%)
+[20:33:55] watchdog triggered: battery 44.0C >= 44.0C: killed llama_session-h at 2026-12-19T20:33:55
+[20:33:55] === finished sustained-hexagon-unplugged-20261219-201826: aborted (batt=44.0C 44%) ===
