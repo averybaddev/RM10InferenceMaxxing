@@ -1,0 +1,44 @@
+n_ctx=512 n_vocab=151936 chunks 0..9 of 40, scored/chunk=255, prefill_threads=8
+[1/10] ppl=7.2458 kld=0.05483 same_top=92.55%
+[2/10] ppl=10.3789 kld=0.04674 same_top=92.16%
+[3/10] ppl=10.0658 kld=0.04933 same_top=92.16%
+[4/10] ppl=9.9085 kld=0.04884 same_top=91.67%
+[5/10] ppl=10.1345 kld=0.04932 same_top=91.06%
+[6/10] ppl=10.4907 kld=0.04923 same_top=90.72%
+[7/10] ppl=10.8329 kld=0.05024 same_top=90.59%
+[8/10] ppl=11.3737 kld=0.05264 same_top=90.10%
+[9/10] ppl=12.0201 kld=0.05143 same_top=89.93%
+[10/10] ppl=12.5270 kld=0.05061 same_top=89.88%
+n_ctx=512 n_vocab=151936 chunks 10..19 of 40, scored/chunk=255, prefill_threads=8
+[11/20] ppl=13.0186 kld=0.05769 same_top=89.02%
+[12/20] ppl=13.8704 kld=0.05170 same_top=88.82%
+[13/20] ppl=16.2470 kld=0.04965 same_top=89.67%
+[14/20] ppl=12.6595 kld=0.04708 same_top=91.47%
+[15/20] ppl=12.1580 kld=0.04781 same_top=91.37%
+[16/20] ppl=12.6689 kld=0.04871 same_top=90.46%
+[17/20] ppl=10.7408 kld=0.04915 same_top=90.76%
+[18/20] ppl=10.9374 kld=0.05001 same_top=90.78%
+[19/20] ppl=10.8209 kld=0.05011 same_top=90.50%
+[20/20] ppl=10.9457 kld=0.05135 same_top=90.35%
+n_ctx=512 n_vocab=151936 chunks 20..29 of 40, scored/chunk=255, prefill_threads=8
+[21/30] ppl=6.1546 kld=0.06825 same_top=87.45%
+[22/30] ppl=7.8775 kld=0.06230 same_top=88.24%
+[23/30] ppl=6.2691 kld=0.05728 same_top=90.72%
+[24/30] ppl=5.2306 kld=0.05564 same_top=91.08%
+[25/30] ppl=5.1363 kld=0.05869 same_top=90.82%
+[26/30] ppl=5.0605 kld=0.05736 same_top=90.72%
+[27/30] ppl=4.9670 kld=0.05524 same_top=90.87%
+[28/30] ppl=4.9521 kld=0.05532 same_top=91.27%
+[29/30] ppl=5.3679 kld=0.05423 same_top=91.20%
+[30/30] ppl=5.5432 kld=0.05614 same_top=90.86%
+n_ctx=512 n_vocab=151936 chunks 30..39 of 40, scored/chunk=255, prefill_threads=8
+[31/40] ppl=7.2585 kld=0.04090 same_top=94.12%
+[32/40] ppl=8.0050 kld=0.04962 same_top=91.18%
+[33/40] ppl=6.8434 kld=0.04823 same_top=91.37%
+[34/40] ppl=7.7313 kld=0.05350 same_top=90.78%
+[35/40] ppl=8.4509 kld=0.05590 same_top=90.27%
+[36/40] ppl=9.5038 kld=0.05674 same_top=89.93%
+[37/40] ppl=10.4382 kld=0.05682 same_top=89.52%
+[38/40] ppl=10.5793 kld=0.05643 same_top=89.71%
+[39/40] ppl=10.1880 kld=0.05470 same_top=89.76%
+[40/40] ppl=10.5118 kld=0.05339 same_top=89.88%

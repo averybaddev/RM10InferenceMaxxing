@@ -1,0 +1,2 @@
+load=0.011s  td=6 tp=8 madv=0  pss=2343MB rss=2344MB
+tg512: median=23.26 tok/s (min=23.26 max=23.26) [eff=55.1 GB/s]

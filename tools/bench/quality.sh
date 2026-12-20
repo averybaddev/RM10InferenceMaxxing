@@ -103,5 +103,40 @@ r = {"chunks": sum(s["chunks"] for s in segs), "count": n, "ppl": math.exp(mn),
 json.dump(r, open(sys.argv[1] + "/quality.json", "w"), indent=2); print(r)
 PY
     ;;
+  ours)
+    model=${1:-Qwen3-4B-Instruct-2507-Q4_0.rm10}
+    tag=ours-$(basename "$model" .rm10)
+    out="$ROOT/results/quality/$tag-$(date +%Y%m%d-%H%M%S)"; mkdir -p "$out"
+    S=$DEV_DIR/session
+    adb shell mkdir -p "$S"
+    adb push "$ROOTQ/build/android/ours_kld" "$S/" >/dev/null
+    adb shell chmod 755 "$S/ours_kld"
+    SEG=${SEG:-10}
+    rm10_watchdog ours_kld "$out/ABORTED" & WD=$!
+    trap 'kill $WD 2>/dev/null || true' EXIT
+    : > "$out/segments.jsonl"
+    for ((c0 = 0; c0 < CHUNKS; c0 += SEG)); do
+      rm10_wait_cool || { echo "could not cool down" >&2; exit 1; }
+      nseg=$(( CHUNKS - c0 < SEG ? CHUNKS - c0 : SEG ))
+      echo "chunks $c0..$((c0 + nseg - 1))"
+      adb shell "$S/ours_kld $DEV_DIR/models/$(basename "$model") $DB $c0 $nseg -tp ${THREADS:-8}" \
+        >> "$out/segments.jsonl" 2>> "$out/log.txt"
+      if [ -f "$out/ABORTED" ]; then echo "aborted by battery watchdog" >&2; exit 2; fi
+    done
+    python3 - "$out" <<'PY'
+import json, math, sys
+segs = [json.loads(l) for l in open(sys.argv[1] + "/segments.jsonl") if l.strip()]
+t = {k: sum(s["sums"][k] for s in segs) for k in segs[0]["sums"] if k != "max_p_diff"}
+n = t["count"]; mn, mb = t["nll"] / n, t["nll_base"] / n
+kl = t["kld"] / n
+r = {"chunks": sum(s["chunks"] for s in segs), "count": n, "ppl": math.exp(mn),
+     "ppl_err": math.exp(mn) * math.sqrt(max(0, t["nll2"] / n - mn * mn) / (n - 1)),
+     "ppl_base": math.exp(mb), "ln_ppl_ratio": mn - mb, "kld_mean": kl,
+     "kld_err": math.sqrt(max(0, t["kld2"] / n - kl * kl) / (n - 1)),
+     "same_top_pct": 100 * t["n_same_top"] / n, "rms_p_diff_pct": 100 * math.sqrt(t["p_diff2"] / n),
+     "max_p_diff_pct": 100 * max(s["sums"]["max_p_diff"] for s in segs)}
+json.dump(r, open(sys.argv[1] + "/quality.json", "w"), indent=2); print(r)
+PY
+    ;;
   *) echo "unknown command $cmd" >&2; exit 1 ;;
 esac

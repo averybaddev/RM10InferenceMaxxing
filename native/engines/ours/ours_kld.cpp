@@ -133,9 +133,13 @@ int main(int argc, char **argv) {
   const double p_diff_rms = sqrt(k.sum_p_diff2 / n);
   printf("{\"start_chunk\":%d,\"chunks\":%d,\"n_ctx\":%d,\"count\":%zu,\"ppl\":%.6f,\"ppl_err\":%.6f,\"ppl_base\":%.6f,"
          "\"ln_ppl_ratio\":%.6f,\"kld_mean\":%.6f,\"kld_err\":%.6f,\"same_top_pct\":%.4f,"
-         "\"rms_p_diff_pct\":%.4f,\"max_p_diff_pct\":%.4f}\n",
+         "\"rms_p_diff_pct\":%.4f,\"max_p_diff_pct\":%.4f,"
+         "\"sums\":{\"count\":%zu,\"nll\":%.12g,\"nll2\":%.12g,\"nll_base\":%.12g,\"nll_base2\":%.12g,"
+         "\"kld\":%.12g,\"kld2\":%.12g,\"p_diff\":%.12g,\"p_diff2\":%.12g,\"max_p_diff\":%.9g,\"n_same_top\":%zu}}\n",
          start_chunk, use_chunks, n_ctx, k.count, ppl, ppl * sqrt(var_nll), ppl_base, mean_nll - mean_nll_base,
-         kld_mean, kld_err, 100.0 * same_top, 100.0 * p_diff_rms, 100.0 * k.max_p_diff);
+         kld_mean, kld_err, 100.0 * same_top, 100.0 * p_diff_rms, 100.0 * k.max_p_diff,
+         k.count, k.sum_nll, k.sum_nll2, k.sum_nll_base, k.sum_nll_base2,
+         k.sum_kld, k.sum_kld2, k.sum_p_diff, k.sum_p_diff2, k.max_p_diff, k.n_same_top);
   rm10_engine_destroy(eng);
   return 0;
 }
