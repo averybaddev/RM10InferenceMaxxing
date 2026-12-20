@@ -9,6 +9,7 @@
 #include "rm10_format.h"
 #include "rm10_kernels.h"
 
+#include <algorithm>
 #include <atomic>
 #include <cmath>
 #include <condition_variable>
@@ -225,10 +226,16 @@ struct rm10_engine {
   // RoPE tables: [max_ctx * (head_dim / 2)]
   std::vector<float> cos_tab, sin_tab;
 
-  // KV cache: [n_layers][n_kv_heads][max_ctx][head_dim] in FP16
-  __fp16 *k_cache = nullptr;
-  __fp16 *v_cache = nullptr;
-  size_t kv_layer_elems = 0;
+  // KV cache: [n_layers][n_kv_heads][max_ctx] in Q8_0 (136 B / 128-dim head = 1.88x smaller than FP16!)
+  kv_q8_128_t *k_cache = nullptr;
+  kv_q8_128_t *v_cache = nullptr;
+  size_t kv_layer_heads_ctx = 0;
+
+  // Scratch for Split-K FlashDecoding (8 KV heads x 3 splits = 24 balanced tasks)
+  static constexpr int FLASH_SPLITS = 3;
+  std::vector<q_group4_q8_t> flash_q;
+  std::vector<flash_part_t>  flash_parts;
+  std::vector<float>         flash_scores; // [NKV * max_ctx * 4] for Global-Max FlashDecoding
 
   // Scratch buffers for up to PREFILL_CHUNK tokens
   std::vector<float> x_buf;      // [CHUNK * dim]
@@ -238,6 +245,7 @@ struct rm10_engine {
   std::vector<q80_blk_t> xb_dim; // [CHUNK * (dim / 32)]
   std::vector<q80_blk_t> xb_q;   // [CHUNK * (q_dim / 32)]
   std::vector<q80_blk_t> xb_ff;  // [CHUNK * (hidden_dim / 32)]
+  std::vector<q80_pair_t> xb_pair; // [(CHUNK/2) * max_n_blk] packed pairs for i8mm prefill
   std::vector<q8k_256_t> xb_lm;  // [dim / 256]
   std::vector<float> logits;     // [vocab_size]
 
@@ -336,15 +344,20 @@ struct rm10_engine {
     for (int l = 0; l < L; l++) {
       const LayerPtrs &lp = layers[l];
 
-      // 2a. Fused attn RMSNorm + Q8_0 quantization (per token)
+      // 2a. Fused attn RMSNorm + Q8_0 quantization (+ contiguous group-4 i8mm packing for n_tok > 1)
       if (prof) tp0 = rm10_now();
+      const int n_groups = (n_tok + 7) >> 3;
       if (n_tok == 1) {
         rmsnorm_quantize_q80(x_buf.data(), lp.attn_norm, hdr.rms_eps, xb_dim.data(), D);
       } else {
         pool.run([&](int tid, int nt) {
-          for (int t = tid; t < n_tok; t += nt) {
-            rmsnorm_quantize_q80(x_buf.data() + (size_t)t * D, lp.attn_norm, hdr.rms_eps,
-                                 xb_dim.data() + (size_t)t * nb_d, D);
+          for (int g = tid; g < n_groups; g += nt) {
+            int tb = g * 8, te = std::min(tb + 8, n_tok);
+            for (int t = tb; t < te; t++) {
+              rmsnorm_quantize_q80(x_buf.data() + (size_t)t * D, lp.attn_norm, hdr.rms_eps,
+                                   xb_dim.data() + (size_t)t * nb_d, D);
+            }
+            pack_q80_group4(xb_dim.data(), nb_d, tb, n_tok, xb_pair.data() + (size_t)g * nb_d * 4, nb_d);
           }
         });
       }
@@ -353,26 +366,85 @@ struct rm10_engine {
       // 2b. Fused QKV projection [6144 x 2560]
       const int qkv_r4 = QKV_DIM >> 2;
       pool.run_dynamic(qkv_r4, 32, [&](int r0, int r1) {
-        gemm_q40_slice(lp.w_qkv, xb_dim.data(), nb_d, qkv_buf.data(), QKV_DIM, n_tok, r0, r1, nb_d, false);
+        if (n_tok == 1) {
+          gemv_q40_slice(lp.w_qkv, xb_dim.data(), qkv_buf.data(), r0, r1, nb_d, false);
+        } else {
+          gemm_q40_i8mm_slice(lp.w_qkv, xb_pair.data(), qkv_buf.data(), QKV_DIM, n_tok, r0, r1, nb_d, false);
+        }
       });
       if (prof) { double tp1 = rm10_now(); t_qkv += tp1 - tp0; tp0 = tp1; }
 
-      // 2c. Fused QK-RMSNorm + RoPE + KV-cache store + 4-Q-per-KV GQA Attention
-      __fp16 *kc_l = k_cache + (size_t)l * kv_layer_elems;
-      __fp16 *vc_l = v_cache + (size_t)l * kv_layer_elems;
-      pool.run_dynamic(NKV, 1, [&](int kh0, int kh1) {
-        for (int t = 0; t < n_tok; t++) {
-          int pos = start_pos + t;
-          float *qkv_t = qkv_buf.data() + (size_t)t * QKV_DIM;
-          gqa_attention_slice(
-              qkv_t, qkv_t + Q_DIM, qkv_t + Q_DIM + KV_DIM,
-              attn_buf.data() + (size_t)t * Q_DIM,
-              lp.q_norm, lp.k_norm, hdr.rms_eps,
-              cos_tab.data() + (size_t)pos * half_hd,
-              sin_tab.data() + (size_t)pos * half_hd,
-              kc_l, vc_l, max_ctx, pos, HD, GQA, kh0, kh1);
+      // 2c. Fused QK-RMSNorm + RoPE + Q8_0 KV-cache store + SDOT GQA Attention (+ Global-Max FlashDecoding!)
+      kv_q8_128_t *kc_l = k_cache + (size_t)l * kv_layer_heads_ctx;
+      kv_q8_128_t *vc_l = v_cache + (size_t)l * kv_layer_heads_ctx;
+      if (n_tok == 1 && start_pos >= 384) {
+        const int pos = start_pos;
+        const int n_total = pos + 1;
+        float *qkv_t = qkv_buf.data();
+        const float *cr = cos_tab.data() + (size_t)pos * half_hd;
+        const float *sr = sin_tab.data() + (size_t)pos * half_hd;
+        // Phase A: K/Q norm+RoPE + Q8_0 store across 8 KV heads
+        pool.run_dynamic(NKV, 1, [&](int kh0, int kh1) {
+          for (int kh = kh0; kh < kh1; kh++) {
+            gqa_prepare_qkv_q8(qkv_t, qkv_t + Q_DIM, qkv_t + Q_DIM + KV_DIM,
+                               lp.q_norm, lp.k_norm, hdr.rms_eps, cr, sr,
+                               kc_l, vc_l, max_ctx, pos, kh, flash_q[kh]);
+          }
+        });
+        // Phase B1: 24 balanced SDOT Q*K tasks -> flash_scores + local vmax
+        pool.run_dynamic(NKV * FLASH_SPLITS, 1, [&](int t0, int t1) {
+          for (int task = t0; task < t1; task++) {
+            int kh = task / FLASH_SPLITS;
+            int s  = task % FLASH_SPLITS;
+            int p0 = (n_total * s) / FLASH_SPLITS;
+            int p1 = (n_total * (s + 1)) / FLASH_SPLITS;
+            gqa_q8_pass1_qk(flash_q[kh], kc_l + (size_t)kh * max_ctx, p0, p1,
+                            flash_scores.data() + (size_t)kh * max_ctx * 4,
+                            flash_parts[task].vmax);
+          }
+        });
+        // Reduce global vmax per KV head (8 heads x 3 splits = 24 floats, < 0.1 us)
+        float gmax_all[8][4];
+        for (int kh = 0; kh < NKV; kh++) {
+          float32x4_t gm = vld1q_f32(flash_parts[kh * FLASH_SPLITS].vmax);
+          for (int s = 1; s < FLASH_SPLITS; s++) {
+            gm = vmaxq_f32(gm, vld1q_f32(flash_parts[kh * FLASH_SPLITS + s].vmax));
+          }
+          vst1q_f32(gmax_all[kh], gm);
         }
-      });
+        // Phase B2: 24 balanced sparse-skip Q8_0 V tasks using GLOBAL vmax (skips 90%+ V tokens!)
+        pool.run_dynamic(NKV * FLASH_SPLITS, 1, [&](int t0, int t1) {
+          for (int task = t0; task < t1; task++) {
+            int kh = task / FLASH_SPLITS;
+            int s  = task % FLASH_SPLITS;
+            int p0 = (n_total * s) / FLASH_SPLITS;
+            int p1 = (n_total * (s + 1)) / FLASH_SPLITS;
+            flash_part_t &fp = flash_parts[task];
+            gqa_q8_pass2_v_global(vc_l + (size_t)kh * max_ctx,
+                                  flash_scores.data() + (size_t)kh * max_ctx * 4,
+                                  gmax_all[kh], p0, p1,
+                                  fp.out[0], fp.out[1], fp.out[2], fp.out[3], fp.vsum);
+          }
+        });
+        // Phase C: Inline sum+normalize merge across the 3 splits (zero exp rescaling!)
+        for (int kh = 0; kh < NKV; kh++) {
+          gqa_flash_merge_global_kh(&flash_parts[kh * FLASH_SPLITS], FLASH_SPLITS, kh, attn_buf.data());
+        }
+      } else {
+        pool.run_dynamic(NKV, 1, [&](int kh0, int kh1) {
+          for (int t = 0; t < n_tok; t++) {
+            int pos = start_pos + t;
+            float *qkv_t = qkv_buf.data() + (size_t)t * QKV_DIM;
+            gqa_attention_q8_slice(
+                qkv_t, qkv_t + Q_DIM, qkv_t + Q_DIM + KV_DIM,
+                attn_buf.data() + (size_t)t * Q_DIM,
+                lp.q_norm, lp.k_norm, hdr.rms_eps,
+                cos_tab.data() + (size_t)pos * half_hd,
+                sin_tab.data() + (size_t)pos * half_hd,
+                kc_l, vc_l, max_ctx, pos, kh0, kh1);
+          }
+        });
+      }
       if (prof) { double tp1 = rm10_now(); t_attn += tp1 - tp0; tp0 = tp1; }
 
       // 2d. Quantize attn_out -> Q8_0, then O_proj [2560 x 4096] + Residual Add into x_buf
@@ -380,15 +452,23 @@ struct rm10_engine {
         quantize_vec_q80(attn_buf.data(), xb_q.data(), Q_DIM);
       } else {
         pool.run([&](int tid, int nt) {
-          for (int t = tid; t < n_tok; t += nt) {
-            quantize_vec_q80(attn_buf.data() + (size_t)t * Q_DIM, xb_q.data() + (size_t)t * nb_q, Q_DIM);
+          for (int g = tid; g < n_groups; g += nt) {
+            int tb = g * 8, te = std::min(tb + 8, n_tok);
+            for (int t = tb; t < te; t++) {
+              quantize_vec_q80(attn_buf.data() + (size_t)t * Q_DIM, xb_q.data() + (size_t)t * nb_q, Q_DIM);
+            }
+            pack_q80_group4(xb_q.data(), nb_q, tb, n_tok, xb_pair.data() + (size_t)g * nb_q * 4, nb_q);
           }
         });
       }
       if (prof) { double tp1 = rm10_now(); t_normq += tp1 - tp0; tp0 = tp1; }
       const int d_r4 = D >> 2;
       pool.run_dynamic(d_r4, 16, [&](int r0, int r1) {
-        gemm_q40_slice(lp.w_o, xb_q.data(), nb_q, x_buf.data(), D, n_tok, r0, r1, nb_q, true);
+        if (n_tok == 1) {
+          gemv_q40_slice(lp.w_o, xb_q.data(), x_buf.data(), r0, r1, nb_q, true);
+        } else {
+          gemm_q40_i8mm_slice(lp.w_o, xb_pair.data(), x_buf.data(), D, n_tok, r0, r1, nb_q, true);
+        }
       });
       if (prof) { double tp1 = rm10_now(); t_o += tp1 - tp0; tp0 = tp1; }
 
@@ -397,9 +477,13 @@ struct rm10_engine {
         rmsnorm_quantize_q80(x_buf.data(), lp.ffn_norm, hdr.rms_eps, xb_dim.data(), D);
       } else {
         pool.run([&](int tid, int nt) {
-          for (int t = tid; t < n_tok; t += nt) {
-            rmsnorm_quantize_q80(x_buf.data() + (size_t)t * D, lp.ffn_norm, hdr.rms_eps,
-                                 xb_dim.data() + (size_t)t * nb_d, D);
+          for (int g = tid; g < n_groups; g += nt) {
+            int tb = g * 8, te = std::min(tb + 8, n_tok);
+            for (int t = tb; t < te; t++) {
+              rmsnorm_quantize_q80(x_buf.data() + (size_t)t * D, lp.ffn_norm, hdr.rms_eps,
+                                   xb_dim.data() + (size_t)t * nb_d, D);
+            }
+            pack_q80_group4(xb_dim.data(), nb_d, tb, n_tok, xb_pair.data() + (size_t)g * nb_d * 4, nb_d);
           }
         });
       }
@@ -414,13 +498,17 @@ struct rm10_engine {
         if (prof) { double tp1 = rm10_now(); t_gu += tp1 - tp0; tp0 = tp1; }
       } else {
         pool.run_dynamic(ff_r4, 32, [&](int r0, int r1) {
-          gemm_q40_gate_up_swiglu_slice(lp.w_gate_up, xb_dim.data(), nb_d,
-                                        ffn_mid.data(), FF, n_tok, r0, r1, nb_d);
+          gemm_q40_gate_up_swiglu_i8mm_slice(lp.w_gate_up, xb_pair.data(),
+                                             ffn_mid.data(), FF, n_tok, r0, r1, nb_d);
         });
         if (prof) { double tp1 = rm10_now(); t_gu += tp1 - tp0; tp0 = tp1; }
         pool.run([&](int tid, int nt) {
-          for (int t = tid; t < n_tok; t += nt) {
-            quantize_vec_q80(ffn_mid.data() + (size_t)t * FF, xb_ff.data() + (size_t)t * nb_ff, FF);
+          for (int g = tid; g < n_groups; g += nt) {
+            int tb = g * 8, te = std::min(tb + 8, n_tok);
+            for (int t = tb; t < te; t++) {
+              quantize_vec_q80(ffn_mid.data() + (size_t)t * FF, xb_ff.data() + (size_t)t * nb_ff, FF);
+            }
+            pack_q80_group4(xb_ff.data(), nb_ff, tb, n_tok, xb_pair.data() + (size_t)g * nb_ff * 4, nb_ff);
           }
         });
         if (prof) { double tp1 = rm10_now(); t_normq += tp1 - tp0; tp0 = tp1; }
@@ -428,12 +516,22 @@ struct rm10_engine {
 
       // 2g. Down [2560 x 9728] + Residual Add into x_buf
       pool.run_dynamic(d_r4, 16, [&](int r0, int r1) {
-        if (lp.down_type == RM10_TYPE_Q4_1_4ROW) {
-          gemm_q41_slice((const rm10_q41_4row_t *)lp.w_down, xb_ff.data(), nb_ff,
-                         x_buf.data(), D, n_tok, r0, r1, nb_ff, true);
+        if (n_tok == 1) {
+          if (lp.down_type == RM10_TYPE_Q4_1_4ROW) {
+            gemm_q41_slice((const rm10_q41_4row_t *)lp.w_down, xb_ff.data(), nb_ff,
+                           x_buf.data(), D, 1, r0, r1, nb_ff, true);
+          } else {
+            gemv_q40_slice((const rm10_q40_4row_t *)lp.w_down, xb_ff.data(),
+                           x_buf.data(), r0, r1, nb_ff, true);
+          }
         } else {
-          gemm_q40_slice((const rm10_q40_4row_t *)lp.w_down, xb_ff.data(), nb_ff,
-                         x_buf.data(), D, n_tok, r0, r1, nb_ff, true);
+          if (lp.down_type == RM10_TYPE_Q4_1_4ROW) {
+            gemm_q41_i8mm_slice((const rm10_q41_4row_t *)lp.w_down, xb_pair.data(),
+                                x_buf.data(), D, n_tok, r0, r1, nb_ff, true);
+          } else {
+            gemm_q40_i8mm_slice((const rm10_q40_4row_t *)lp.w_down, xb_pair.data(),
+                                x_buf.data(), D, n_tok, r0, r1, nb_ff, true);
+          }
         }
       });
       if (prof) {
@@ -555,14 +653,17 @@ int rm10_engine_load(rm10_engine_t *e, const char *model_path) {
     }
   }
 
-  // Allocate FP16 KV cache
-  e->kv_layer_elems = (size_t)NKV * e->max_ctx * HD;
-  size_t kv_bytes = (size_t)L * e->kv_layer_elems * sizeof(__fp16);
+  // Allocate Q8_0 KV cache (136 B / head / token -> 153 MB total at ctx=4096 vs 288 MB FP16!)
+  e->kv_layer_heads_ctx = (size_t)NKV * e->max_ctx;
+  size_t kv_bytes = (size_t)L * e->kv_layer_heads_ctx * sizeof(kv_q8_128_t);
   if (posix_memalign((void **)&e->k_cache, 64, kv_bytes) != 0 ||
       posix_memalign((void **)&e->v_cache, 64, kv_bytes) != 0) {
     fprintf(stderr, "rm10_engine_load: KV cache alloc failed (%.1f MB x2)\n", kv_bytes / 1e6);
     return -3;
   }
+  e->flash_q.resize(NKV);
+  e->flash_parts.resize(NKV * rm10_engine::FLASH_SPLITS);
+  e->flash_scores.resize((size_t)NKV * e->max_ctx * 4);
 
   // Scratch buffers
   e->x_buf.resize((size_t)PREFILL_CHUNK * D);
@@ -572,6 +673,8 @@ int rm10_engine_load(rm10_engine_t *e, const char *model_path) {
   e->xb_dim.resize((size_t)PREFILL_CHUNK * (D >> 5));
   e->xb_q.resize((size_t)PREFILL_CHUNK * (Q_DIM >> 5));
   e->xb_ff.resize((size_t)PREFILL_CHUNK * (FF >> 5));
+  int max_nb = std::max({D >> 5, Q_DIM >> 5, FF >> 5});
+  e->xb_pair.resize((size_t)((PREFILL_CHUNK + 7) >> 3) * max_nb * 4);
   e->xb_lm.resize((size_t)(D >> 8));
   e->logits.resize(e->hdr.vocab_size);
   e->ctx_used = 0;
