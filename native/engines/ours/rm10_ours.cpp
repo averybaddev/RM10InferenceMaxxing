@@ -36,15 +36,19 @@ using namespace rm10_ours;
 static constexpr int PREFILL_CHUNK = 64;
 
 struct LayerPtrs {
-  const float          *attn_norm;
-  const float          *q_norm;
-  const float          *k_norm;
-  const rm10_q40_4row_t *w_qkv;
-  const rm10_q40_4row_t *w_o;
-  const float          *ffn_norm;
-  const rm10_q40_4row_t *w_gate_up;
-  const void           *w_down;
-  uint32_t              down_type; // RM10_TYPE_Q4_0_4ROW or RM10_TYPE_Q4_1_4ROW
+  const float               *attn_norm;
+  const float               *q_norm;
+  const float               *k_norm;
+  const rm10_htp_q40_tile_t *w_q;
+  const rm10_htp_q40_tile_t *w_k;
+  const rm10_htp_q40_tile_t *w_v;
+  const rm10_htp_q40_tile_t *w_qkv; // == w_q (w_q, w_k, w_v are contiguous 128B-aligned!)
+  const rm10_htp_q40_tile_t *w_o;
+  const float               *ffn_norm;
+  const rm10_htp_q40_tile_t *w_gate;
+  const rm10_htp_q40_tile_t *w_up;
+  const void                *w_down;
+  uint32_t                   down_type; // RM10_TYPE_Q4_0_HTP or RM10_TYPE_Q4_1_HTP
 };
 
 // Adaptive persistent thread pool:
@@ -245,7 +249,6 @@ struct rm10_engine {
   std::vector<q80_blk_t> xb_dim; // [CHUNK * (dim / 32)]
   std::vector<q80_blk_t> xb_q;   // [CHUNK * (q_dim / 32)]
   std::vector<q80_blk_t> xb_ff;  // [CHUNK * (hidden_dim / 32)]
-  std::vector<q80_pair_t> xb_pair; // [(CHUNK/2) * max_n_blk] packed pairs for i8mm prefill
   std::vector<q8k_256_t> xb_lm;  // [dim / 256]
   std::vector<float> logits;     // [vocab_size]
 
@@ -344,33 +347,24 @@ struct rm10_engine {
     for (int l = 0; l < L; l++) {
       const LayerPtrs &lp = layers[l];
 
-      // 2a. Fused attn RMSNorm + Q8_0 quantization (+ contiguous group-4 i8mm packing for n_tok > 1)
+      // 2a. Fused attn RMSNorm + Q8_0 quantization
       if (prof) tp0 = rm10_now();
-      const int n_groups = (n_tok + 7) >> 3;
       if (n_tok == 1) {
         rmsnorm_quantize_q80(x_buf.data(), lp.attn_norm, hdr.rms_eps, xb_dim.data(), D);
       } else {
         pool.run([&](int tid, int nt) {
-          for (int g = tid; g < n_groups; g += nt) {
-            int tb = g * 8, te = std::min(tb + 8, n_tok);
-            for (int t = tb; t < te; t++) {
-              rmsnorm_quantize_q80(x_buf.data() + (size_t)t * D, lp.attn_norm, hdr.rms_eps,
-                                   xb_dim.data() + (size_t)t * nb_d, D);
-            }
-            pack_q80_group4(xb_dim.data(), nb_d, tb, n_tok, xb_pair.data() + (size_t)g * nb_d * 4, nb_d);
+          for (int t = tid; t < n_tok; t += nt) {
+            rmsnorm_quantize_q80(x_buf.data() + (size_t)t * D, lp.attn_norm, hdr.rms_eps,
+                                 xb_dim.data() + (size_t)t * nb_d, D);
           }
         });
       }
       if (prof) { double tp1 = rm10_now(); t_normq += tp1 - tp0; tp0 = tp1; }
 
-      // 2b. Fused QKV projection [6144 x 2560]
-      const int qkv_r4 = QKV_DIM >> 2;
-      pool.run_dynamic(qkv_r4, 32, [&](int r0, int r1) {
-        if (n_tok == 1) {
-          gemv_q40_slice(lp.w_qkv, xb_dim.data(), qkv_buf.data(), r0, r1, nb_d, false);
-        } else {
-          gemm_q40_i8mm_slice(lp.w_qkv, xb_pair.data(), qkv_buf.data(), QKV_DIM, n_tok, r0, r1, nb_d, false);
-        }
+      // 2b. Fused QKV projection [6144 x 2560] (192 HTP 32-row tiles)
+      const int qkv_ct = QKV_DIM >> 5;
+      pool.run_dynamic(qkv_ct, 4, [&](int c0, int c1) {
+        gemm_htp_q40_slice(lp.w_qkv, xb_dim.data(), nb_d, qkv_buf.data(), QKV_DIM, n_tok, c0, c1, nb_d, false);
       });
       if (prof) { double tp1 = rm10_now(); t_qkv += tp1 - tp0; tp0 = tp1; }
 
@@ -452,23 +446,15 @@ struct rm10_engine {
         quantize_vec_q80(attn_buf.data(), xb_q.data(), Q_DIM);
       } else {
         pool.run([&](int tid, int nt) {
-          for (int g = tid; g < n_groups; g += nt) {
-            int tb = g * 8, te = std::min(tb + 8, n_tok);
-            for (int t = tb; t < te; t++) {
-              quantize_vec_q80(attn_buf.data() + (size_t)t * Q_DIM, xb_q.data() + (size_t)t * nb_q, Q_DIM);
-            }
-            pack_q80_group4(xb_q.data(), nb_q, tb, n_tok, xb_pair.data() + (size_t)g * nb_q * 4, nb_q);
+          for (int t = tid; t < n_tok; t += nt) {
+            quantize_vec_q80(attn_buf.data() + (size_t)t * Q_DIM, xb_q.data() + (size_t)t * nb_q, Q_DIM);
           }
         });
       }
       if (prof) { double tp1 = rm10_now(); t_normq += tp1 - tp0; tp0 = tp1; }
-      const int d_r4 = D >> 2;
-      pool.run_dynamic(d_r4, 16, [&](int r0, int r1) {
-        if (n_tok == 1) {
-          gemv_q40_slice(lp.w_o, xb_q.data(), x_buf.data(), r0, r1, nb_q, true);
-        } else {
-          gemm_q40_i8mm_slice(lp.w_o, xb_pair.data(), x_buf.data(), D, n_tok, r0, r1, nb_q, true);
-        }
+      const int d_ct = D >> 5;
+      pool.run_dynamic(d_ct, 2, [&](int c0, int c1) {
+        gemm_htp_q40_slice(lp.w_o, xb_q.data(), nb_q, x_buf.data(), D, n_tok, c0, c1, nb_q, true);
       });
       if (prof) { double tp1 = rm10_now(); t_o += tp1 - tp0; tp0 = tp1; }
 
@@ -477,66 +463,48 @@ struct rm10_engine {
         rmsnorm_quantize_q80(x_buf.data(), lp.ffn_norm, hdr.rms_eps, xb_dim.data(), D);
       } else {
         pool.run([&](int tid, int nt) {
-          for (int g = tid; g < n_groups; g += nt) {
-            int tb = g * 8, te = std::min(tb + 8, n_tok);
-            for (int t = tb; t < te; t++) {
-              rmsnorm_quantize_q80(x_buf.data() + (size_t)t * D, lp.ffn_norm, hdr.rms_eps,
-                                   xb_dim.data() + (size_t)t * nb_d, D);
-            }
-            pack_q80_group4(xb_dim.data(), nb_d, tb, n_tok, xb_pair.data() + (size_t)g * nb_d * 4, nb_d);
+          for (int t = tid; t < n_tok; t += nt) {
+            rmsnorm_quantize_q80(x_buf.data() + (size_t)t * D, lp.ffn_norm, hdr.rms_eps,
+                                 xb_dim.data() + (size_t)t * nb_d, D);
           }
         });
       }
       if (prof) { double tp1 = rm10_now(); t_normq += tp1 - tp0; tp0 = tp1; }
 
-      // 2f. Fused interleaved Gate + Up + SwiGLU (+ direct Q8_0 quantization for B=1!)
-      const int ff_r4 = FF >> 2;
+      // 2f. Fused Gate + Up + SwiGLU (+ direct Q8_0 quantization for B=1: 1 ct = 1 q80_blk_t!)
+      const int ff_ct = FF >> 5;
       if (n_tok == 1) {
-        pool.run_dynamic(ff_r4, 32, [&](int r0, int r1) {
-          gemv_q40_gate_up_swiglu_q80_slice(lp.w_gate_up, xb_dim.data(), xb_ff.data(), r0, r1, nb_d);
+        pool.run_dynamic(ff_ct, 4, [&](int c0, int c1) {
+          gemv_htp_q40_gate_up_swiglu_q80_slice(lp.w_gate, lp.w_up, xb_dim.data(), xb_ff.data(), c0, c1, nb_d);
         });
         if (prof) { double tp1 = rm10_now(); t_gu += tp1 - tp0; tp0 = tp1; }
       } else {
-        pool.run_dynamic(ff_r4, 32, [&](int r0, int r1) {
-          gemm_q40_gate_up_swiglu_i8mm_slice(lp.w_gate_up, xb_pair.data(),
-                                             ffn_mid.data(), FF, n_tok, r0, r1, nb_d);
+        pool.run_dynamic(ff_ct, 4, [&](int c0, int c1) {
+          gemm_htp_q40_gate_up_swiglu_slice(lp.w_gate, lp.w_up, xb_dim.data(), nb_d,
+                                            ffn_mid.data(), FF, n_tok, c0, c1, nb_d);
         });
         if (prof) { double tp1 = rm10_now(); t_gu += tp1 - tp0; tp0 = tp1; }
         pool.run([&](int tid, int nt) {
-          for (int g = tid; g < n_groups; g += nt) {
-            int tb = g * 8, te = std::min(tb + 8, n_tok);
-            for (int t = tb; t < te; t++) {
-              quantize_vec_q80(ffn_mid.data() + (size_t)t * FF, xb_ff.data() + (size_t)t * nb_ff, FF);
-            }
-            pack_q80_group4(xb_ff.data(), nb_ff, tb, n_tok, xb_pair.data() + (size_t)g * nb_ff * 4, nb_ff);
+          for (int t = tid; t < n_tok; t += nt) {
+            quantize_vec_q80(ffn_mid.data() + (size_t)t * FF, xb_ff.data() + (size_t)t * nb_ff, FF);
           }
         });
         if (prof) { double tp1 = rm10_now(); t_normq += tp1 - tp0; tp0 = tp1; }
       }
 
       // 2g. Down [2560 x 9728] + Residual Add into x_buf
-      pool.run_dynamic(d_r4, 16, [&](int r0, int r1) {
-        if (n_tok == 1) {
-          if (lp.down_type == RM10_TYPE_Q4_1_4ROW) {
-            gemm_q41_slice((const rm10_q41_4row_t *)lp.w_down, xb_ff.data(), nb_ff,
-                           x_buf.data(), D, 1, r0, r1, nb_ff, true);
-          } else {
-            gemv_q40_slice((const rm10_q40_4row_t *)lp.w_down, xb_ff.data(),
-                           x_buf.data(), r0, r1, nb_ff, true);
-          }
+      pool.run_dynamic(d_ct, 2, [&](int c0, int c1) {
+        if (lp.down_type == RM10_TYPE_Q4_1_HTP) {
+          gemm_htp_q41_slice((const rm10_htp_q41_tile_t *)lp.w_down, xb_ff.data(), nb_ff,
+                             x_buf.data(), D, n_tok, c0, c1, nb_ff, true);
         } else {
-          if (lp.down_type == RM10_TYPE_Q4_1_4ROW) {
-            gemm_q41_i8mm_slice((const rm10_q41_4row_t *)lp.w_down, xb_pair.data(),
-                                x_buf.data(), D, n_tok, r0, r1, nb_ff, true);
-          } else {
-            gemm_q40_i8mm_slice((const rm10_q40_4row_t *)lp.w_down, xb_pair.data(),
-                                x_buf.data(), D, n_tok, r0, r1, nb_ff, true);
-          }
+          gemm_htp_q40_slice((const rm10_htp_q40_tile_t *)lp.w_down, xb_ff.data(), nb_ff,
+                             x_buf.data(), D, n_tok, c0, c1, nb_ff, true);
         }
       });
       if (prof) {
         double tp1 = rm10_now();
-        if (lp.down_type == RM10_TYPE_Q4_1_4ROW) t_down41 += tp1 - tp0;
+        if (lp.down_type == RM10_TYPE_Q4_1_HTP) t_down41 += tp1 - tp0;
         else t_down40 += tp1 - tp0;
       }
     }
@@ -617,22 +585,26 @@ int rm10_engine_load(rm10_engine_t *e, const char *model_path) {
   for (int l = 0; l < L; l++) {
     uint64_t p = e->hdr.off_layers[l];
     auto take = [&](uint64_t bytes) -> const uint8_t * {
-      p = rm10_align64(p);
+      p = rm10_align128(p);
       const uint8_t *ptr = e->mmap_base + p;
-      p = rm10_align64(p + bytes);
+      p = rm10_align128(p + bytes);
       return ptr;
     };
     LayerPtrs &lp = e->layers[l];
     lp.attn_norm = (const float *)take((uint64_t)D * 4);
     lp.q_norm    = (const float *)take((uint64_t)HD * 4);
     lp.k_norm    = (const float *)take((uint64_t)HD * 4);
-    lp.w_qkv     = (const rm10_q40_4row_t *)take((uint64_t)(QKV_DIM / 4) * (D / 32) * sizeof(rm10_q40_4row_t));
-    lp.w_o       = (const rm10_q40_4row_t *)take((uint64_t)(D / 4) * (Q_DIM / 32) * sizeof(rm10_q40_4row_t));
+    lp.w_q       = (const rm10_htp_q40_tile_t *)take((uint64_t)(Q_DIM / 32) * (D / 32) * sizeof(rm10_htp_q40_tile_t));
+    lp.w_k       = (const rm10_htp_q40_tile_t *)take((uint64_t)(KV_DIM / 32) * (D / 32) * sizeof(rm10_htp_q40_tile_t));
+    lp.w_v       = (const rm10_htp_q40_tile_t *)take((uint64_t)(KV_DIM / 32) * (D / 32) * sizeof(rm10_htp_q40_tile_t));
+    lp.w_qkv     = lp.w_q;
+    lp.w_o       = (const rm10_htp_q40_tile_t *)take((uint64_t)(D / 32) * (Q_DIM / 32) * sizeof(rm10_htp_q40_tile_t));
     lp.ffn_norm  = (const float *)take((uint64_t)D * 4);
-    lp.w_gate_up = (const rm10_q40_4row_t *)take((uint64_t)(FF / 4) * 2 * (D / 32) * sizeof(rm10_q40_4row_t));
+    lp.w_gate    = (const rm10_htp_q40_tile_t *)take((uint64_t)(FF / 32) * (D / 32) * sizeof(rm10_htp_q40_tile_t));
+    lp.w_up      = (const rm10_htp_q40_tile_t *)take((uint64_t)(FF / 32) * (D / 32) * sizeof(rm10_htp_q40_tile_t));
     lp.down_type = e->hdr.layer_down_type[l];
-    uint64_t down_blk = lp.down_type == RM10_TYPE_Q4_1_4ROW ? sizeof(rm10_q41_4row_t) : sizeof(rm10_q40_4row_t);
-    lp.w_down    = take((uint64_t)(D / 4) * (FF / 32) * down_blk);
+    uint64_t down_tile = lp.down_type == RM10_TYPE_Q4_1_HTP ? sizeof(rm10_htp_q41_tile_t) : sizeof(rm10_htp_q40_tile_t);
+    lp.w_down    = take((uint64_t)(D / 32) * (FF / 32) * down_tile);
   }
   e->out_norm = (const float *)(e->mmap_base + e->hdr.off_out_norm);
   e->tok_embd = (const rm10_q6p_4row_t *)(e->mmap_base + e->hdr.off_tok_embd);
@@ -673,8 +645,6 @@ int rm10_engine_load(rm10_engine_t *e, const char *model_path) {
   e->xb_dim.resize((size_t)PREFILL_CHUNK * (D >> 5));
   e->xb_q.resize((size_t)PREFILL_CHUNK * (Q_DIM >> 5));
   e->xb_ff.resize((size_t)PREFILL_CHUNK * (FF >> 5));
-  int max_nb = std::max({D >> 5, Q_DIM >> 5, FF >> 5});
-  e->xb_pair.resize((size_t)((PREFILL_CHUNK + 7) >> 3) * max_nb * 4);
   e->xb_lm.resize((size_t)(D >> 8));
   e->logits.resize(e->hdr.vocab_size);
   e->ctx_used = 0;

@@ -108,15 +108,41 @@ def pack_q41_4row(raw_bytes, M, K):
     return out.tobytes()
 
 
-def pack_gate_up_interleaved(gate_raw, up_raw, hidden_dim, dim):
-    """Interleave gate and up per 4-row tile: for each r4 in [0..hidden_dim/4), [gate_tile(nb*72B), up_tile(nb*72B)]."""
-    assert hidden_dim % 4 == 0 and dim % 32 == 0
-    nb = dim // 32
-    g = np.frombuffer(pack_q40_4row(gate_raw, hidden_dim, dim), dtype=np.uint8).reshape(hidden_dim // 4, nb * 72)
-    u = np.frombuffer(pack_q40_4row(up_raw, hidden_dim, dim), dtype=np.uint8).reshape(hidden_dim // 4, nb * 72)
-    out = np.empty((hidden_dim // 4, 2, nb * 72), dtype=np.uint8)
-    out[:, 0, :] = g
-    out[:, 1, :] = u
+def pack_htp_q40_tiled(raw_bytes, M, K):
+    """Repack [M, K/32] GGUF Q4_0 (18B) -> [M/32, K/32] HTP 32x32 tiled Q4_0 (576B).
+    Bit-exact match to ggml-hexagon repack_q4_0_tiled (HTP_TENSOR_TILE_SIZE_Q4_0 = 576).
+    """
+    assert M % 32 == 0 and K % 32 == 0
+    n_ct, n_kt = M // 32, K // 32
+    arr = np.frombuffer(raw_bytes, dtype=np.uint8).reshape(n_ct, 32, n_kt, 18)
+    t = np.transpose(arr, (0, 2, 1, 3))  # [n_ct, n_kt, 32, 18]
+    d = t[:, :, :, 0:2]                  # [n_ct, n_kt, 32, 2]
+    qs = t[:, :, :, 2:18]                # [n_ct, n_kt, 32, 16]
+    out = np.empty((n_ct, n_kt, 576), dtype=np.uint8)
+    out[:, :,   0:128] = (((qs[:, :, :,  4:8]  & 0x0F) << 4) | (qs[:, :, :,  0:4] & 0x0F)).reshape(n_ct, n_kt, 128)
+    out[:, :, 128:256] = (((qs[:, :, :, 12:16] & 0x0F) << 4) | (qs[:, :, :,  8:12] & 0x0F)).reshape(n_ct, n_kt, 128)
+    out[:, :, 256:384] = (( qs[:, :, :,  4:8]  & 0xF0)       | (qs[:, :, :,  0:4] >> 4)).reshape(n_ct, n_kt, 128)
+    out[:, :, 384:512] = (( qs[:, :, :, 12:16] & 0xF0)       | (qs[:, :, :,  8:12] >> 4)).reshape(n_ct, n_kt, 128)
+    out[:, :, 512:576] = d.reshape(n_ct, n_kt, 64)
+    return out.tobytes()
+
+
+def pack_htp_q41_tiled(raw_bytes, M, K):
+    """Repack [M, K/32] GGUF Q4_1 (20B) -> [M/32, K/32] HTP 32x32 tiled Q4_1 (640B).
+    Bit-exact match to ggml-hexagon repack_q4_1_tiled (HTP_TENSOR_TILE_SIZE_Q4_1 = 640).
+    """
+    assert M % 32 == 0 and K % 32 == 0
+    n_ct, n_kt = M // 32, K // 32
+    arr = np.frombuffer(raw_bytes, dtype=np.uint8).reshape(n_ct, 32, n_kt, 20)
+    t = np.transpose(arr, (0, 2, 1, 3))  # [n_ct, n_kt, 32, 20]
+    dm = t[:, :, :, 0:4]                 # [n_ct, n_kt, 32, 4] (interleaved d, m fp16)
+    qs = t[:, :, :, 4:20]                # [n_ct, n_kt, 32, 16]
+    out = np.empty((n_ct, n_kt, 640), dtype=np.uint8)
+    out[:, :,   0:128] = (((qs[:, :, :,  4:8]  & 0x0F) << 4) | (qs[:, :, :,  0:4] & 0x0F)).reshape(n_ct, n_kt, 128)
+    out[:, :, 128:256] = (((qs[:, :, :, 12:16] & 0x0F) << 4) | (qs[:, :, :,  8:12] & 0x0F)).reshape(n_ct, n_kt, 128)
+    out[:, :, 256:384] = (( qs[:, :, :,  4:8]  & 0xF0)       | (qs[:, :, :,  0:4] >> 4)).reshape(n_ct, n_kt, 128)
+    out[:, :, 384:512] = (( qs[:, :, :, 12:16] & 0xF0)       | (qs[:, :, :,  8:12] >> 4)).reshape(n_ct, n_kt, 128)
+    out[:, :, 512:640] = dm.reshape(n_ct, n_kt, 128)
     return out.tobytes()
 
 
@@ -219,13 +245,13 @@ def main():
 
         def write_aligned(blob):
             pos = fout.tell()
-            pad = align(pos, 64) - pos
+            pad = align(pos, 128) - pos
             if pad:
                 fout.write(b"\x00" * pad)
             start = fout.tell()
             fout.write(blob)
             end = fout.tell()
-            pad2 = align(end, 64) - end
+            pad2 = align(end, 128) - end
             if pad2:
                 fout.write(b"\x00" * pad2)
             return start
@@ -234,7 +260,7 @@ def main():
         fout.write(b"\x00" * HEADER_BYTES)
 
         for l in range(n_layers):
-            off_layers[l] = align(fout.tell(), 64)
+            off_layers[l] = align(fout.tell(), 128)
             fout.seek(off_layers[l])
 
             _, t_an, b_an = read_t(f"blk.{l}.attn_norm.weight")
@@ -245,42 +271,40 @@ def main():
             write_aligned(b_qn)
             write_aligned(b_kn)
 
-            # Fused QKV: [Q(4096); K(1024); V(1024)] -> 6144 x 2560 Q4_0_4row
+            # Contiguous Q, K, V in HTP 32x32 tiled Q4_0 (= fused w_qkv [6144 x 2560] AND separate w_q/w_k/w_v!)
             _, t_q, b_q = read_t(f"blk.{l}.attn_q.weight")
             _, t_k, b_k = read_t(f"blk.{l}.attn_k.weight")
             _, t_v, b_v = read_t(f"blk.{l}.attn_v.weight")
             assert t_q == "Q4_0" and t_k == "Q4_0" and t_v == "Q4_0"
-            qkv_packed = (
-                pack_q40_4row(b_q, n_heads * head_dim, dim) +
-                pack_q40_4row(b_k, n_kv_heads * head_dim, dim) +
-                pack_q40_4row(b_v, n_kv_heads * head_dim, dim)
-            )
-            write_aligned(qkv_packed)
+            write_aligned(pack_htp_q40_tiled(b_q, n_heads * head_dim, dim))
+            write_aligned(pack_htp_q40_tiled(b_k, n_kv_heads * head_dim, dim))
+            write_aligned(pack_htp_q40_tiled(b_v, n_kv_heads * head_dim, dim))
 
-            # O_proj: [dim x (n_heads*head_dim)] Q4_0_4row
+            # O_proj: [dim x (n_heads*head_dim)] HTP tiled Q4_0
             _, t_o, b_o = read_t(f"blk.{l}.attn_output.weight")
             assert t_o == "Q4_0"
-            write_aligned(pack_q40_4row(b_o, dim, n_heads * head_dim))
+            write_aligned(pack_htp_q40_tiled(b_o, dim, n_heads * head_dim))
 
             # FFN norm
             _, t_fn, b_fn = read_t(f"blk.{l}.ffn_norm.weight")
             assert t_fn == "F32"
             write_aligned(b_fn)
 
-            # Fused interleaved Gate+Up: [hidden_dim/4] pairs of (gate_4row, up_4row)
+            # Separate contiguous Gate and Up in HTP 32x32 tiled Q4_0 (enables HTP MUL_MAT_NX_GLU fusion!)
             _, t_g, b_g = read_t(f"blk.{l}.ffn_gate.weight")
             _, t_u, b_u = read_t(f"blk.{l}.ffn_up.weight")
             assert t_g == "Q4_0" and t_u == "Q4_0"
-            write_aligned(pack_gate_up_interleaved(b_g, b_u, hidden_dim, dim))
+            write_aligned(pack_htp_q40_tiled(b_g, hidden_dim, dim))
+            write_aligned(pack_htp_q40_tiled(b_u, hidden_dim, dim))
 
-            # FFN down: Q4_1 or Q4_0
+            # FFN down: HTP tiled Q4_1 or Q4_0
             _, t_d, b_d = read_t(f"blk.{l}.ffn_down.weight")
             if t_d == "Q4_0":
                 layer_down_type[l] = 0
-                write_aligned(pack_q40_4row(b_d, dim, hidden_dim))
+                write_aligned(pack_htp_q40_tiled(b_d, dim, hidden_dim))
             elif t_d == "Q4_1":
                 layer_down_type[l] = 1
-                write_aligned(pack_q41_4row(b_d, dim, hidden_dim))
+                write_aligned(pack_htp_q41_tiled(b_d, dim, hidden_dim))
             else:
                 raise ValueError(f"unsupported ffn_down type {t_d} on layer {l}")
 
@@ -299,7 +323,7 @@ def main():
         # Write header at offset 0 (matches rm10_header_t exact C layout)
         hdr = struct.pack(
             "<8s9Iff4I64I64QQQQ",
-            b"RM10v002", 2, n_layers, dim, hidden_dim, n_heads, n_kv_heads, head_dim,
+            b"RM10v003", 3, n_layers, dim, hidden_dim, n_heads, n_kv_heads, head_dim,
             vocab_size, eos_token, rms_eps, rope_theta,
             0, 0, 0, 0,
             *layer_down_type,

@@ -3,26 +3,33 @@
 #pragma once
 #include <stdint.h>
 
-#define RM10_MAGIC "RM10v002"
+#define RM10_MAGIC "RM10v003"
 #define RM10_MAX_LAYERS 64
 #define RM10_HEADER_BYTES 4096
 
-#define RM10_TYPE_Q4_0_4ROW 0
-#define RM10_TYPE_Q4_1_4ROW 1
+#define RM10_TYPE_Q4_0_HTP 0
+#define RM10_TYPE_Q4_1_HTP 1
 
-// 4-row interleaved Q4_0 block (32 cols x 4 rows = 128 weights, 72 bytes = 18 B / 32 w).
-// qs[r*16 + i]: low nibble = w[i] + 8, high nibble = w[i + 16] + 8 (exact GGUF Q4_0 nibble order).
+// Hexagon HTP-native 32x32 tiled Q4_0 block (32 rows x 32 cols = 1024 weights, exact 576 bytes).
+// Bit-exact match to ggml-hexagon HTP_TENSOR_TILE_SIZE_Q4_0 (repack_q4_0_tiled):
+//   pl[0][r*4+j]: low=w[0..3],   high=w[4..7]
+//   pl[1][r*4+j]: low=w[8..11],  high=w[12..15]
+//   pl[2][r*4+j]: low=w[16..19], high=w[20..23]
+//   pl[3][r*4+j]: low=w[24..27], high=w[28..31]
+//   d[r]:         IEEE 754 binary16 scale for row r (0..31)
+// Read natively by BOTH Hexagon HTP v79 HMX (zero repack) AND Oryon v2 CPU vdotq_laneq_s32!
 typedef struct __attribute__((packed)) {
-  uint8_t  qs[64];
-  uint16_t d[4];   // IEEE 754 binary16 scales for rows 0..3
-} rm10_q40_4row_t;
+  uint8_t  pl[4][128];
+  uint16_t d[32];
+} rm10_htp_q40_tile_t;
 
-// 4-row interleaved Q4_1 block (32 cols x 4 rows = 128 weights, 80 bytes = 20 B / 32 w).
+// Hexagon HTP-native 32x32 tiled Q4_1 block (32 rows x 32 cols = 1024 weights, exact 640 bytes).
+// Bit-exact match to ggml-hexagon HTP_TENSOR_TILE_SIZE_Q4_1 (repack_q4_1_tiled):
+//   dm[2*r+0] = binary16 delta d, dm[2*r+1] = binary16 min m for row r (0..31).
 typedef struct __attribute__((packed)) {
-  uint8_t  qs[64];
-  uint16_t d[4];   // binary16 deltas for rows 0..3
-  uint16_t m[4];   // binary16 mins for rows 0..3
-} rm10_q41_4row_t;
+  uint8_t  pl[4][128];
+  uint16_t dm[64];
+} rm10_htp_q41_tile_t;
 
 // 4-row interleaved packed Q6_K block (256 cols x 4 rows = 1024 weights, 840 B = 210 B/row).
 // 4 groups of 64 cols (4 subblocks of 16 cols each):
@@ -60,3 +67,4 @@ typedef struct __attribute__((packed)) {
 } rm10_header_t;
 
 static inline uint64_t rm10_align64(uint64_t x) { return (x + 63ULL) & ~63ULL; }
+static inline uint64_t rm10_align128(uint64_t x) { return (x + 127ULL) & ~127ULL; }
