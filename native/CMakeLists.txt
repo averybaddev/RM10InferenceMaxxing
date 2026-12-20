@@ -33,3 +33,9 @@ target_link_libraries(ours_bench rm10_ours)
 
 add_executable(ours_kld engines/ours/ours_kld.cpp)
 target_link_libraries(ours_kld rm10_ours)
+
+if(ANDROID)
+  add_library(rm10_jni SHARED jni/rm10_jni.cpp)
+  target_link_libraries(rm10_jni PRIVATE rm10_ours log)
+  target_link_options(rm10_jni PRIVATE -Wl,-z,max-page-size=16384)
+endif()

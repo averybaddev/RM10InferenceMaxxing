@@ -9,4 +9,12 @@ __pycache__/
 local.properties
 .gradle/
 /app/build/
+app/inference/.gradle/
+app/inference/build/
+app/inference/app/build/
+app/inference/app/src/main/jniLibs/
+*.apk
+*.rm10
+*.rm10e3
+*.rm10tok
 .env

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Outer hexagon frame (Hexagon Cyan) -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,22 L81,38 L81,70 L54,86 L27,70 L27,38 Z"
+        android:strokeWidth="3.5"
+        android:strokeColor="#00E5FF" />
+    <!-- Inner lightning bolt (RedMagic Crimson) -->
+    <path
+        android:fillColor="#FF2E54"
+        android:pathData="M58,31 L39,57 L52,57 L48,77 L69,50 L56,50 Z" />
+</vector>

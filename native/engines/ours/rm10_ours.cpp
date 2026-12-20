@@ -262,6 +262,7 @@ struct rm10_engine {
 
   // Speculative decoding state (Prompt-Lookup N-gram and/or EAGLE-3 neural drafter)
   Eagle3Drafter *eagle3 = nullptr;
+  bool spec_eagle3_enabled = true;
   bool spec_ngram = false;
   bool spec_stats_on = false;
   int  spec_k = 5;            // max draft tokens per verify step (1..7, verify batch = K+1 <= 8)
@@ -962,7 +963,8 @@ int rm10_engine_prefill(rm10_engine_t *e, const int32_t *tokens, int n, rm10_ste
   e->spec_q_head = e->spec_q_tail = 0;
   if ((int)e->token_history.size() > e->ctx_used) e->token_history.resize(e->ctx_used);
   const int D = (int)e->hdr.dim;
-  const bool want_aux = (e->eagle3 != nullptr);
+  const bool use_e3 = (e->eagle3 != nullptr && e->spec_eagle3_enabled);
+  const bool want_aux = use_e3;
   if (want_aux) {
     // Trim pending_aux_h to actual ctx_used (handles early turn termination cleanly)
     int valid_pending = e->ctx_used - e->pending_aux_pos;
@@ -1050,9 +1052,10 @@ int rm10_engine_decode_step(rm10_engine_t *e, int32_t token, int32_t *out_token,
   double t0 = rm10_now();
 
   // Fast path: return pre-verified speculative token if caller passed the expected token!
+  const bool use_e3 = (e->eagle3 != nullptr && e->spec_eagle3_enabled);
   if (e->spec_q_head < e->spec_q_tail) {
     int32_t next_tok = e->spec_queue[e->spec_q_head++];
-    if (e->eagle3 || e->spec_ngram) e->token_history.push_back(token);
+    if (use_e3 || e->spec_ngram) e->token_history.push_back(token);
     e->ctx_used += 1;
     if (out_token) *out_token = next_tok;
     if (st) { st->n_tokens = 1; st->elapsed_s = rm10_now() - t0; }
@@ -1060,13 +1063,13 @@ int rm10_engine_decode_step(rm10_engine_t *e, int32_t token, int32_t *out_token,
   }
 
   // Speculative decoding path (Prompt-Lookup N-gram and/or EAGLE-3 adaptive tree/chain drafter)
-  const bool spec_enabled = (e->eagle3 != nullptr) || e->spec_ngram;
+  const bool spec_enabled = use_e3 || e->spec_ngram;
   if (spec_enabled && e->ctx_used + 2 <= e->max_ctx) {
     const int D = (int)e->hdr.dim;
     const int max_k = std::min(e->spec_k, e->max_ctx - e->ctx_used - 1);
 
     // 1. Sync EAGLE-3 KV cache with any committed target aux hidden states + `token`!
-    if (e->eagle3 && e->pending_aux_n > 0) {
+    if (use_e3 && e->pending_aux_n > 0) {
       double ts = rm10_now();
       std::vector<int32_t> shifted(e->pending_aux_n);
       for (int i = 0; i < e->pending_aux_n - 1; i++) {
@@ -1106,7 +1109,7 @@ int rm10_engine_decode_step(rm10_engine_t *e, int32_t token, int32_t *out_token,
         }
       }
     }
-    if (tr.M == 1 && e->eagle3 && e->eagle3->has_last_hidden && max_k >= 1) {
+    if (tr.M == 1 && use_e3 && e->eagle3->has_last_hidden && max_k >= 1) {
       double td = rm10_now();
       e->pool.begin_step(e->spec_draft_nt);
       e->eagle3->draft_plan(e->pool, e->tok_embd, token, max_k, e->spec_mode,
@@ -1121,7 +1124,7 @@ int rm10_engine_decode_step(rm10_engine_t *e, int32_t token, int32_t *out_token,
       std::vector<float> verify_aux;
       float *aux_ptr = nullptr;
       const int *taps = nullptr;
-      if (e->eagle3) {
+      if (use_e3) {
         verify_aux.resize((size_t)M * 3 * D);
         aux_ptr = verify_aux.data();
         taps = e->eagle3->tap_layers;
@@ -1173,7 +1176,7 @@ int rm10_engine_decode_step(rm10_engine_t *e, int32_t token, int32_t *out_token,
       for (int i = 1; i < n_emit; i++) e->spec_queue[e->spec_q_tail++] = emitted[i];
 
       // Save aux hidden states for the `n_keep` accepted KV slots in exact compacted order!
-      if (e->eagle3) {
+      if (use_e3) {
         e->pending_aux_pos = e->ctx_used;
         e->pending_aux_n   = n_keep;
         e->pending_aux_h.resize((size_t)n_keep * 3 * D);
@@ -1199,7 +1202,7 @@ int rm10_engine_decode_step(rm10_engine_t *e, int32_t token, int32_t *out_token,
 
   // Standard B=1 decode step (also used for the very first token when ctx_used==0 with EAGLE-3)
   const int D = (int)e->hdr.dim;
-  const bool want_aux = (e->eagle3 != nullptr);
+  const bool want_aux = use_e3;
   float *aux_ptr = nullptr;
   const int *taps = nullptr;
   if (want_aux) {
@@ -1335,6 +1338,67 @@ void rm10_engine_get_stats(const rm10_engine_t *e, rm10_engine_stats_t *st) {
   st->decode_threads = e->cfg.decode_threads;
   st->prefill_threads = e->cfg.prefill_threads;
   st->backend = e->htp ? "rm10-ours-htp+cpu" : "rm10-ours-cpu-sdot";
+}
+
+int rm10_engine_load_eagle3(rm10_engine_t *e, const char *eagle3_path) {
+  if (!e) return -1;
+  if (e->eagle3) {
+    delete e->eagle3;
+    e->eagle3 = nullptr;
+  }
+  e->pending_aux_pos = 0;
+  e->pending_aux_n = 0;
+  e->pending_aux_h.clear();
+  if (!eagle3_path || eagle3_path[0] == '\0') {
+    e->spec_eagle3_enabled = false;
+    return 0;
+  }
+  auto *dr = new Eagle3Drafter();
+  if (dr->load(eagle3_path, e->max_ctx) != 0) {
+    delete dr;
+    e->spec_eagle3_enabled = false;
+    return -2;
+  }
+  e->eagle3 = dr;
+  e->spec_eagle3_enabled = true;
+  e->pending_aux_h.reserve((size_t)e->max_ctx * 3 * (size_t)e->hdr.dim);
+  return 0;
+}
+
+void rm10_engine_set_spec(rm10_engine_t *e, int enable_eagle3, int enable_ngram,
+                          int spec_mode, int spec_k) {
+  if (!e) return;
+  if (enable_eagle3 >= 0) e->spec_eagle3_enabled = (enable_eagle3 != 0);
+  if (enable_ngram >= 0)  e->spec_ngram = (enable_ngram != 0);
+  if (spec_mode >= 0 && spec_mode <= 2) e->spec_mode = spec_mode;
+  if (spec_k >= 1 && spec_k <= 7)       e->spec_k = spec_k;
+}
+
+void rm10_engine_get_spec_stats(const rm10_engine_t *e, rm10_spec_stats_t *st) {
+  if (!e || !st) return;
+  st->cycles         = e->spec_cycles;
+  st->drafted        = e->spec_total_drafted;
+  st->accepted       = e->spec_total_accepted;
+  st->emitted        = e->spec_total_emitted;
+  st->ngram_hits     = e->spec_ngram_hits;
+  st->eagle3_loaded  = e->eagle3 ? 1 : 0;
+  st->eagle3_enabled = (e->eagle3 && e->spec_eagle3_enabled) ? 1 : 0;
+  st->ngram_enabled  = e->spec_ngram ? 1 : 0;
+  st->spec_mode      = e->spec_mode;
+  st->spec_k         = e->spec_k;
+}
+
+void rm10_engine_reset_spec_stats(rm10_engine_t *e) {
+  if (!e) return;
+  e->spec_cycles = 0;
+  e->spec_ngram_hits = 0;
+  e->spec_total_drafted = 0;
+  e->spec_total_accepted = 0;
+  e->spec_total_emitted = 0;
+  e->t_spec_e3_sync = 0;
+  e->t_spec_draft = 0;
+  e->t_spec_verify = 0;
+  e->t_spec_lm = 0;
 }
 
 void rm10_engine_destroy(rm10_engine_t *e) {

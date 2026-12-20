@@ -32,8 +32,26 @@ typedef struct {
   const char *backend;
 } rm10_engine_stats_t;
 
+typedef struct {
+  int cycles;
+  int drafted;
+  int accepted;
+  int emitted;
+  int ngram_hits;
+  int eagle3_loaded;
+  int eagle3_enabled;
+  int ngram_enabled;
+  int spec_mode;
+  int spec_k;
+} rm10_spec_stats_t;
+
 rm10_engine_t *rm10_engine_create(const rm10_engine_config_t *cfg);
 int            rm10_engine_load(rm10_engine_t *e, const char *model_path);
+int            rm10_engine_load_eagle3(rm10_engine_t *e, const char *eagle3_path);
+void           rm10_engine_set_spec(rm10_engine_t *e, int enable_eagle3, int enable_ngram,
+                                    int spec_mode, int spec_k);
+void           rm10_engine_get_spec_stats(const rm10_engine_t *e, rm10_spec_stats_t *st);
+void           rm10_engine_reset_spec_stats(rm10_engine_t *e);
 // Process n tokens starting at current KV position; updates logits for the last token.
 int            rm10_engine_prefill(rm10_engine_t *e, const int32_t *tokens, int n, rm10_step_stats_t *st);
 // Process 1 token at current KV position, compute logits, and return greedy argmax token in *out_token.
