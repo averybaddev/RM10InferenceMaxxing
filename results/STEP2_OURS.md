@@ -82,7 +82,29 @@ Result dir: `results/session/multiturn-ours-20261220-131707/`.
 
 ---
 
-## 4. Step 2 Conclusion & Next Opportunities (Step 2.5 / Step 3)
+## 4. Step 2.5 Polish (`i8mm` Prefill + `Q8_0` KV Cache + Global-Max Split-K FlashDecoding)
+
+Upgrades landed on `step2-engine` (`0ec2437`) before moving to Step 3:
+- **Armv8.6 `i8mm` (`vmmlaq_s32`) prefill GEMM** (`4 rows × 8 tokens`, L1-resident `r4`-outer loop, contiguous `[group][block][0..3]` pair buffer, zero register spills).
+- **`Q8_0` KV cache (`136 B / 128-dim head`, `1.88×` smaller than FP16)** with hardware **`SDOT` Q·K** and sparse-skip V (`w < 1e-6`).
+- **Global-Max 2-Pass Split-K FlashDecoding** (`8 KV heads × 3 splits = 24` balanced tasks across 6 perf cores, shared global `vmax` so sparse V skips across all 3 splits with zero exp rescaling in merge).
+
+| Metric | Step 2 v1 (FP16 KV, SDOT prefill) | **Step 2.5 (Q8_0 KV, i8mm + FlashDecoding)** | Delta |
+|---|---:|---:|---:|
+| 40-chunk F16 KLD / PPL / Top-1 | `0.0529` / `9.454` / `90.25%` | **`0.0542` / `9.469` / `90.03%`** | Parity (matches llama.cpp CPU `0.0530` / `90.0%`) |
+| `tg512` (5 reps, tok/s) | 23.25 (`23.11–23.27`) | **23.50** (`23.41–23.61`) | **+1.1%** |
+| `pp512` (5 reps, tok/s) | 76.09 (`75.09–76.54`) | **113.59** (`103.34–116.60`) | **+49.3%** |
+| `pp2048` (5 reps, tok/s) | 55.29 (`54.96–55.46`) | **82.47** (`80.66–83.02`) | **+49.2%** |
+| `multiturn` decode T1 → T5 (tok/s) | `21.7 / 20.7 / 19.5 / 18.8 / 17.9` | **`22.8 / 21.9 / 21.3 / 20.5 / 20.2`** *(3–4 reps)* | **+5% to +12.9%** (beats OpenCL GPU on every turn!) |
+| `multiturn` TTFT T1 → T5 (ms) | `6814 / 2130 / 2345 / 2548 / 2690` | **`4503 / 1448 / 1570 / 1719 / 1827`** | **-32% to -34%** |
+| PSS (`pp2048` / `multiturn`) | `2559 MB` / `2506 MB` | **`2426 MB` / `2399 MB`** | **-107 to -133 MB** |
+
+*(Note: `multiturn` stopped during rep 4/5 when the 15% battery watchdog triggered at 14% charge; T1–T4 had 4 reps and T5 had 3 reps with `20.14–20.17 tok/s` spread.)*  
+Result dirs: `results/quality/ours-Qwen3-4B-Instruct-2507-Q4_0-20261220-142045/`, `results/ours/ours-Qwen3-4B-Instruct-2507-Q4_0-v2-20261220-143627/`, `results/session/multiturn-ours-20261220-145927/`.
+
+---
+
+## 5. Step 2 Conclusion & Step 3 Plan
 
 Our pure-CPU v1 engine already beats **every** Step 1 baseline (CPU, OpenCL GPU, Hexagon NPU, and Genie NPU) on:
 - **Quality (F16 KLD):** `0.0529` / `90.25%` top-1 (ties/beats best baseline, 2.15× lower KLD than Genie).
