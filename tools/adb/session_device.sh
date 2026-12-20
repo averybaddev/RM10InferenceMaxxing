@@ -329,20 +329,8 @@ for RUN_DIR in "$@"; do
   watchdog_loop "$RUN_DIR" "$PROC_SHORT" "$ABORT_DC" "$BATT_MIN_PCT" &
   echo "$!" > "$RUN_DIR/watchdog.pid"
 
-  # Brief idle baseline power window (only meaningful if IDLE_SAMPLE_S > 0)
-  if [ "$IDLE_SAMPLE_S" -gt 0 ]; then
-    set_state "idle_baseline (${IDLE_SAMPLE_S}s)"
-    idle_t0=${EPOCHREALTIME%????}
-    idle_cc0=$(read_sys "$P/charge_counter")
-    log "sampling idle baseline for ${IDLE_SAMPLE_S}s..."
-    sleep "$IDLE_SAMPLE_S"
-    idle_t1=${EPOCHREALTIME%????}
-    idle_cc1=$(read_sys "$P/charge_counter")
-    printf '{"t0":%s,"t1":%s,"charge_counter_start_uah":%s,"charge_counter_end_uah":%s,"usb_powered":%s}\n' \
-      "$idle_t0" "$idle_t1" "$idle_cc0" "$idle_cc1" "$(usb_powered_str)" > "$RUN_DIR/idle.json"
-  fi
-
   run_status="done"
+  idle_done=0
   r=1
   while [ "$r" -le "$REPS" ]; do
     wait_cool
@@ -354,6 +342,20 @@ for RUN_DIR in "$@"; do
     elif [ "$wc_rc" != "0" ]; then
       run_status="failed_cooldown"
       break
+    fi
+
+    # Brief idle baseline power window once cool (before rep 1)
+    if [ "$idle_done" = "0" ] && [ "$IDLE_SAMPLE_S" -gt 0 ]; then
+      idle_done=1
+      set_state "idle_baseline (${IDLE_SAMPLE_S}s)"
+      idle_t0=${EPOCHREALTIME%????}
+      idle_cc0=$(read_sys "$P/charge_counter")
+      log "sampling cool idle baseline for ${IDLE_SAMPLE_S}s..."
+      sleep "$IDLE_SAMPLE_S"
+      idle_t1=${EPOCHREALTIME%????}
+      idle_cc1=$(read_sys "$P/charge_counter")
+      printf '{"t0":%s,"t1":%s,"charge_counter_start_uah":%s,"charge_counter_end_uah":%s,"usb_powered":%s}\n' \
+        "$idle_t0" "$idle_t1" "$idle_cc0" "$idle_cc1" "$(usb_powered_str)" > "$RUN_DIR/idle.json"
     fi
 
     if ! check_mem_mb "$MIN_MEM_MB"; then

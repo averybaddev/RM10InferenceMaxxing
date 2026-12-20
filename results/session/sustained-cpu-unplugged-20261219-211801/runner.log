@@ -1,0 +1,8 @@
+[21:30:42] === starting sustained-cpu-unplugged-20261219-211801 (sustained cpu, reps=1, batt_abort=44.0C, min_pct=15%) ===
+[21:30:44] sampling idle baseline for 10s...
+[21:45:20] cool ready: batt=33.0C (26%) status=0 headroom=0.483
+[21:45:20] sustained cpu rep 1/1 (start: batt=33.0C 26% status=0 hr=0.483 usb=false)
+[watchdog] battery 44.0C >= 44.0C: killed llama_session-c
+[21:49:27] rep 1/1 finished (rc=143, end: batt=44.0C 21%)
+[21:49:27] watchdog triggered: battery 44.0C >= 44.0C: killed llama_session-c at 2026-12-19T21:49:26
+[21:49:27] === finished sustained-cpu-unplugged-20261219-211801: aborted (batt=44.0C 21%) ===

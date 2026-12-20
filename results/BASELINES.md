@@ -80,14 +80,19 @@ Genie uses almost all free memory while loading: from 6.3–7.1 GB available it 
 
 ### Unplugged (on battery, 44 C watchdog limit, 10 s idle baseline before start)
 
-| engine | time to 44 C limit | tok/s (mean, min 1 → last) | mean / peak power (idle) | energy / token (net above idle) | max skin / hotspots (CPU / GPU / NPU / DDR) |
+| engine | time to 44 C limit | tok/s (mean, min 1 → last) | mean / peak power (idle) | energy / token (net above ~1.05 W cool idle) | max skin / hotspots (CPU / GPU / NPU / DDR) |
 |---|---|---|---|---|---|
-| Genie NPU | 337 s (5m 37s, 30 → 44 C, 57 → 50%) | 19.29 (19.19 → 19.02, min 17.98) | 12.92 / 15.23 W (1.05 W) | **0.717 J/tok** (0.659 net) | 53.1 °C / 105.8 / 87.6 / 94.6 / 88.0 °C |
-| llama.cpp NPU (Hexagon) | 260 s (4m 20s, 33 → 44 C, 50 → 44%) | 19.26 (19.66 → 18.52, min 17.77) | 13.35 / 14.30 W (1.01 W) | **0.734 J/tok** (0.679 net) | 54.1 °C / 104.6 / 83.8 / 105.3 / 88.0 °C |
+| llama.cpp GPU (OpenCL) | 234 s (3m 54s, 33 → 44 C, 33 → 28%) | **19.67** (19.97 → 19.09, min 18.52) | 13.42 / 14.42 W (1.46 W) | **0.733 J/tok** (0.653 net) | 55.2 °C / 98.1 / 109.3 / 83.4 / 93.4 °C |
+| Genie NPU | 337 s (5m 37s, 30 → 44 C, 57 → 50%) | **19.29** (19.19 → 19.02, min 17.98) | 12.92 / 15.23 W (1.05 W) | **0.717 J/tok** (0.659 net) | 53.1 °C / 105.8 / 87.6 / 94.6 / 88.0 °C |
+| llama.cpp NPU (Hexagon) | 260 s (4m 20s, 33 → 44 C, 50 → 44%) | **19.26** (19.66 → 18.52, min 17.77) | 13.35 / 14.30 W (1.01 W) | **0.734 J/tok** (0.679 net) | 54.1 °C / 104.6 / 83.8 / 105.3 / 88.0 °C |
+| llama.cpp CPU | 240 s (4m 00s, 33 → 44 C, 26 → 21%) | **17.20** (18.60 → 14.49, min 11.11) | 13.26 / 15.35 W (*) | **0.830 J/tok** (~0.764 net) | 54.9 °C / 107.3 / 86.5 / 78.4 / 81.1 °C |
 
 Unplugged notes (2026-12-19):
+- **All four engines draw ~12.9–13.4 W** during sustained decode and hit the 44 °C battery limit in 4–5.5 minutes even unplugged with the built-in fan at 100%.
 - **Genie** (`sustained-genie-unplugged-20261219-200848`): stopped by the 44 C battery watchdog (`rc=143`) after 337.4 s (6080 gen + 896 prefill tokens, 4359.9 J; fuel-gauge delta 336 mAh 1S-equiv ≈ 4620 J across load+active). Like llama.cpp NPU, Genie burned ~3 W of wasted CPU spin-wait heat (`poll: true` keeping prime cores at 4.1–4.3 GHz) in minutes 1–4; once skin hit 52.1 °C and clocks dropped to 2400/2841 MHz, power fell 14.3 → 11.0 W while decode speed barely moved (19.34 → 18.98 tok/s). Decode speed on battery was ~19.3 tok/s from minute 1 (vs ~23.9 plugged in on `tg512`/`multiturn`).
-- **llama.cpp NPU** (`sustained-hexagon-unplugged-20261219-201826`): stopped by the 44 C battery watchdog after 260.5 s (4736 gen + 640 prefill tokens, 3476.5 J; fuel-gauge delta 272 mAh 1S-equiv ≈ 3720 J). Unlike Genie, speed did not drop on battery vs plugged (~19.3 tok/s both ways), so on battery Hexagon and Genie practically tie on both speed (19.26 vs 19.29 tok/s) and energy per token (0.734 vs 0.717 J/tok). Prime cores again sat at ~4.2 GHz for minutes 1–3 before throttling to 2.8 GHz in minute 4.
+- **llama.cpp NPU** (`sustained-hexagon-unplugged-20261219-201826`): stopped at 44 C after 260.5 s (4736 gen + 640 prefill tokens, 3476.5 J; fuel-gauge delta 272 mAh 1S-equiv ≈ 3720 J). Unlike Genie, speed did not drop on battery vs plugged (~19.3 tok/s both ways), so on battery Hexagon and Genie practically tie on both speed (19.26 vs 19.29 tok/s) and energy per token (0.734 vs 0.717 J/tok). Prime cores again sat at ~4.2 GHz for minutes 1–3 before throttling to 2.8 GHz in minute 4.
+- **llama.cpp GPU** (`sustained-opencl-unplugged-20261219-211801`): stopped at 44 C after 234.1 s (4288 gen + 640 prefill tokens, 3142.4 J; fuel-gauge delta 254 mAh 1S-equiv). Fastest sustained unplugged decoder (**19.67 tok/s**) with CPU nearly idle (cores 0–5 734 MHz, 6–7 1088 MHz), matching NPU efficiency (**0.733 J/tok**), though it heated GPU/DDR/skin fastest (109.3 °C GPU, 93.4 °C DDR, 55.2 °C skin).
+- **llama.cpp CPU** (`sustained-cpu-unplugged-20261219-211801`): stopped at 44 C after 240.3 s (3840 gen + 512 prefill tokens, 3186.4 J; fuel-gauge delta 260 mAh 1S-equiv). All 8 cores ran hard and throttled heavily (cores 0–5: 3459 → 2227 MHz, 6–7: 3664 → 2649 MHz), pulling 13.26 W for 17.20 tok/s (falling to 14.49 tok/s, slowest window 11.11) → **0.830 J/tok** (worst efficiency). (*) Its `idle.json` sampled at 4.03 W because the 10 s idle window ran immediately after OpenCL ended while the SoC was still hot (before cooldown); moved idle sampling after cooldown in `session_device.sh` for future runs. Whole-phone `0.830 J/tok` is unaffected; net above ~1.05 W cool idle is ~0.764 J/tok.
 
 ### Earlier plugged-in runs (42 C watchdog limit)
 
@@ -108,13 +113,14 @@ Unlike the NPU run, speed falls as it heats (-5.5% by minute 4).
 
 Earlier attempt (2026-12-12, hot train): stopped after 251 s, 19.8 -> 18.9 tok/s.
 
-## Step 1 status (2026-12-19)
+## Step 1 status (2026-12-20) — COMPLETE
 
-Done (all plugged-in baselines complete): speed, quality, cold start (evicted & cached, all 4 engines, 5 reps), multi-turn (all 4
-engines, 5 reps), plugged-in sustained (NPU and GPU, both hit the 42 C battery limit at 295 s and 193 s). MLC skipped (user decision).
-Unplugged detached runner + 44 C on-device watchdog + energy-per-token (`tools/bench/session_unplugged.sh`) is ready.
+All Step 1 baselines for Qwen3-4B-Instruct-2507 (Q4_0 / w4a16) are complete across all 4 engines (llama.cpp CPU, llama.cpp OpenCL GPU,
+llama.cpp Hexagon NPU, Qualcomm Genie NPU; MLC skipped by user decision):
+- Speed (`pp512`/`pp2048`/`pp8192`/`tg128`/`tg512`, 5 reps)
+- Quality gate (wikitext-2 PPL + KLD vs F16 reference)
+- Cold start (evicted & page-cache-warmed, 5 reps)
+- Multi-turn chat (5 turns, 5 reps)
+- Sustained generation + unplugged energy per token (44 C battery watchdog, full clock/thermal/power telemetry)
 
-Remaining:
-- Unplugged sustained + energy per token (`tools/bench/session_unplugged.sh start sustained <engine...>`): Genie and NPU (Hexagon) done; GPU (OpenCL) and CPU remaining.
-
-llama_session reads within ~3% of llama-bench at the same context depth.
+llama_session reads within ~3% of llama-bench at the same context depth. Ready for Step 2 (our custom engine v1).

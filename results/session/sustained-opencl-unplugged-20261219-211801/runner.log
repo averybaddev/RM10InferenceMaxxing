@@ -1,0 +1,10 @@
+[21:18:00] armed (pid 19985): waiting up to 900s for USB to be unplugged
+[21:18:23] USB unplugged! Settling for 3s...
+[21:18:26] === starting sustained-opencl-unplugged-20261219-211801 (sustained opencl, reps=1, batt_abort=44.0C, min_pct=15%) ===
+[21:18:29] sampling idle baseline for 10s...
+[21:26:32] cool ready: batt=33.0C (33%) status=0 headroom=0.479
+[21:26:32] sustained opencl rep 1/1 (start: batt=33.0C 33% status=0 hr=0.479 usb=false)
+[watchdog] battery 44.0C >= 44.0C: killed llama_session-o
+[21:30:42] rep 1/1 finished (rc=143, end: batt=44.0C 28%)
+[21:30:42] watchdog triggered: battery 44.0C >= 44.0C: killed llama_session-o at 2026-12-19T21:30:41
+[21:30:42] === finished sustained-opencl-unplugged-20261219-211801: aborted (batt=44.0C 28%) ===
