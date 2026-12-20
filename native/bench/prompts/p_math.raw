@@ -1,0 +1,5 @@
+<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+A train leaves Station A heading east at 85 km/h. Forty-five minutes later, an express train leaves Station A on a parallel track heading east at 120 km/h. How long after the express train departs will it catch up to the first train, and how far from Station A will they meet? Show every step clearly.<|im_end|>
+<|im_start|>assistant

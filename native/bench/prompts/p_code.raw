@@ -1,0 +1,5 @@
+<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+Write a clean, well-commented Python implementation of an LRU cache using a doubly linked list and a hash map, with O(1) get and put operations, and include unit tests.<|im_end|>
+<|im_start|>assistant

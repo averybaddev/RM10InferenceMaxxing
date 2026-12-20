@@ -1,0 +1,5 @@
+<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+Explain in clear detail how modern smartphone SoCs balance CPU, GPU, and NPU workloads under tight thermal and battery power envelopes, including LPDDR5X memory bandwidth bottlenecks and DVFS governors.<|im_end|>
+<|im_start|>assistant

@@ -230,7 +230,8 @@ int htp_prefill_bind_weights(HtpPrefillContext *ctx, const HtpLayerDescs *layers
 
 int htp_prefill_run(HtpPrefillContext *ctx,
                     const float *x_in_f32, int n_tok, int start_pos,
-                    int out_from, float *x_out_f32) {
+                    int out_from, float *x_out_f32,
+                    const int tap_layers[3], float *aux_out_f32) {
   const int L = (int)ctx->hdr.n_layers;
   const int D = (int)ctx->hdr.dim;
   const int NH = (int)ctx->hdr.n_heads;
@@ -265,6 +266,7 @@ int htp_prefill_run(HtpPrefillContext *ctx,
   ggml_set_input(inp_mask);
 
   ggml_tensor *inpL = inp_embd;
+  ggml_tensor *tap_tensors[3] = {nullptr, nullptr, nullptr};
   const size_t head_q8_bytes = 136; // 4 * block_q8_0 (34B)
   const size_t kv_head_bytes = head_q8_bytes * (size_t)ctx->max_ctx;
 
@@ -330,6 +332,14 @@ int htp_prefill_run(HtpPrefillContext *ctx,
     cur = ggml_swiglu_split(gctx, gate, up);
     cur = ggml_mul_mat(gctx, lt.w_down, cur);
     inpL = ggml_add(gctx, cur, ffn_inp);
+    if (tap_layers && aux_out_f32) {
+      for (int k = 0; k < 3; k++) {
+        if (l == tap_layers[k]) {
+          ggml_set_output(inpL);
+          tap_tensors[k] = inpL;
+        }
+      }
+    }
   }
 
   ggml_set_output(inpL);
@@ -371,8 +381,35 @@ int htp_prefill_run(HtpPrefillContext *ctx,
 
   // Copy requested output hidden states [out_from..n_tok-1] to caller
   if (x_out_f32 && out_from >= 0 && out_from < n_tok) {
-    const float *src = (const float *)inpL->data + (size_t)out_from * D;
-    memcpy(x_out_f32, src, (size_t)(n_tok - out_from) * D * sizeof(float));
+    if (inpL->type == GGML_TYPE_F32) {
+      const float *src = (const float *)inpL->data + (size_t)out_from * D;
+      memcpy(x_out_f32, src, (size_t)(n_tok - out_from) * D * sizeof(float));
+    } else {
+      const __fp16 *src = (const __fp16 *)inpL->data + (size_t)out_from * D;
+      size_t cnt = (size_t)(n_tok - out_from) * D;
+      for (size_t i = 0; i < cnt; i++) x_out_f32[i] = (float)src[i];
+    }
+  }
+
+  // Copy 3-layer EAGLE-3 auxiliary hidden states into interleaved [n_tok][3][D] F32
+  if (tap_layers && aux_out_f32) {
+    for (int k = 0; k < 3; k++) {
+      ggml_tensor *tt = tap_tensors[k];
+      if (!tt || !tt->data) continue;
+      if (tt->type == GGML_TYPE_F32) {
+        const float *src = (const float *)tt->data;
+        for (int t = 0; t < n_tok; t++) {
+          memcpy(aux_out_f32 + ((size_t)t * 3 + k) * D, src + (size_t)t * D, (size_t)D * sizeof(float));
+        }
+      } else {
+        const __fp16 *src = (const __fp16 *)tt->data;
+        for (int t = 0; t < n_tok; t++) {
+          float *dst = aux_out_f32 + ((size_t)t * 3 + k) * D;
+          const __fp16 *sp = src + (size_t)t * D;
+          for (int i = 0; i < D; i++) dst[i] = (float)sp[i];
+        }
+      }
+    }
   }
 
   ggml_free(gctx);

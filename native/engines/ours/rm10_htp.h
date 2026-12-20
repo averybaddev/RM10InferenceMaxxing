@@ -46,8 +46,11 @@ int htp_prefill_bind_weights(HtpPrefillContext *ctx, const HtpLayerDescs *layers
 // - `x_out_f32`: receives hidden states for tokens `[out_from .. n_tok-1]` ([(n_tok - out_from) * dim] F32).
 //   Pass `out_from = n_tok - 1` for standard prefill (only last token needed for LM head),
 //   or `out_from = logits_from` for eval_logits / KLD!
+// - `tap_layers` / `aux_out_f32`: optional 3-layer EAGLE-3 auxiliary hidden state capture.
+//   When non-null, writes `[n_tok][3][dim]` F32 (outputs of layers tap_layers[0..2]).
 int htp_prefill_run(HtpPrefillContext *ctx,
                     const float *x_in_f32, int n_tok, int start_pos,
-                    int out_from, float *x_out_f32);
+                    int out_from, float *x_out_f32,
+                    const int tap_layers[3] = nullptr, float *aux_out_f32 = nullptr);
 
 }  // namespace rm10_ours

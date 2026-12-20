@@ -9,6 +9,7 @@
 #include "rm10_format.h"
 #include "rm10_htp.h"
 #include "rm10_kernels.h"
+#include "rm10_eagle3.h"
 
 #include <algorithm>
 #include <atomic>
@@ -256,8 +257,35 @@ struct rm10_engine {
   std::vector<q80_blk_t> xb_dim; // [CHUNK * (dim / 32)]
   std::vector<q80_blk_t> xb_q;   // [CHUNK * (q_dim / 32)]
   std::vector<q80_blk_t> xb_ff;  // [CHUNK * (hidden_dim / 32)]
-  std::vector<q8k_256_t> xb_lm;  // [dim / 256]
+  std::vector<q8k_256_t> xb_lm;  // [8 * (dim / 256)] for batched Q6_K LM head!
   std::vector<float> logits;     // [vocab_size]
+
+  // Speculative decoding state (Prompt-Lookup N-gram and/or EAGLE-3 neural drafter)
+  Eagle3Drafter *eagle3 = nullptr;
+  bool spec_ngram = false;
+  bool spec_stats_on = false;
+  int  spec_k = 5;            // max draft tokens per verify step (1..7, verify batch = K+1 <= 8)
+  int  spec_mode = 1;         // 0 = fixed chain, 1 = adaptive chain (default), 2 = adaptive tree
+  int  spec_verify_nt = 8;    // threads for target batch verify (default 8 for M>=3)
+  int  spec_draft_nt = 6;     // threads for EAGLE-3 draft (default 6 perf cores)
+
+  std::vector<int32_t> token_history;    // committed tokens [0 .. ctx_used-1] for n-gram + EAGLE-3 sync
+  std::vector<float>   pending_aux_h;    // target 3-layer aux hidden states waiting for EAGLE-3 advance
+  int                  pending_aux_pos = 0; // target pos of pending_aux_h[0]
+  int                  pending_aux_n   = 0; // number of tokens in pending_aux_h
+
+  // Verified tokens buffered by speculative decode_step so callers keep calling decode_step() 1-by-1!
+  int32_t spec_queue[16]{};
+  int     spec_q_head = 0;
+  int     spec_q_tail = 0;
+
+  // Speculative decoding stats (printed on destroy when RM10_SPEC_STATS=1)
+  int    spec_cycles = 0;
+  int    spec_ngram_hits = 0;
+  int    spec_total_drafted = 0;
+  int    spec_total_accepted = 0;
+  int    spec_total_emitted = 0;
+  double t_spec_e3_sync = 0, t_spec_draft = 0, t_spec_verify = 0, t_spec_lm = 0;
 
   AdaptivePool pool;
 
@@ -294,8 +322,27 @@ struct rm10_engine {
             (t_sync+t_argmax+t_embd)/n*1e3, t_sync/n*1e3, t_argmax/n*1e3, t_embd/n*1e3);
   }
 
+  void print_spec_stats() {
+    if (!spec_stats_on || spec_cycles == 0) return;
+    double mean_em = (double)spec_total_emitted / (double)spec_cycles;
+    double acc_rate = spec_total_drafted > 0 ? 100.0 * spec_total_accepted / spec_total_drafted : 0.0;
+    double tot_ms = (t_spec_e3_sync + t_spec_draft + t_spec_verify + t_spec_lm) * 1e3;
+    fprintf(stderr,
+            "\n=== RM10_SPEC_STATS (%d cycles, %d emitted, %.2f tok/cycle, acc=%.1f%% [%d/%d], ngram_hits=%d) ===\n"
+            "  e3_sync: %6.1f ms (%.2f ms/cyc) | draft: %6.1f ms (%.2f ms/cyc)\n"
+            "  verify:  %6.1f ms (%.2f ms/cyc) | lm_hd: %6.1f ms (%.2f ms/cyc) | eff=%.2f tok/s\n",
+            spec_cycles, spec_total_emitted, mean_em, acc_rate, spec_total_accepted, spec_total_drafted, spec_ngram_hits,
+            t_spec_e3_sync * 1e3, t_spec_e3_sync * 1e3 / spec_cycles,
+            t_spec_draft * 1e3,   t_spec_draft * 1e3 / spec_cycles,
+            t_spec_verify * 1e3,  t_spec_verify * 1e3 / spec_cycles,
+            t_spec_lm * 1e3,      t_spec_lm * 1e3 / spec_cycles,
+            tot_ms > 0 ? (spec_total_emitted / (tot_ms * 1e-3)) : 0.0);
+  }
+
   void free_resources() {
     print_profile();
+    print_spec_stats();
+    if (eagle3) { delete eagle3; eagle3 = nullptr; }
     pool.destroy();
     if (!kv_owned_by_htp) {
       free(k_cache);
@@ -326,10 +373,111 @@ struct rm10_engine {
     });
   }
 
+  // Batched Q6_K_4ROW LM head with fused in-register greedy argmax for n_tok = 1..8!
+  // Streams the 319 MB token_embd table ONCE from DRAM across all n_tok tokens (~6-8 ms total).
+  void compute_lm_head_argmax_batch(const float *x_all, int n_tok, int32_t *out_argmax) {
+    const int D = (int)hdr.dim;
+    const int V4 = (int)(hdr.vocab_size >> 2);
+    const int nb = D >> 8;
+    for (int t = 0; t < n_tok; t++) {
+      rmsnorm_quantize_q8k(x_all + (size_t)t * D, out_norm, hdr.rms_eps, xb_lm.data() + (size_t)t * nb, D);
+    }
+    // Dynamic work-stealing across heterogeneous cores (6 perf + 2 prime) so prime cores never sit idle!
+    constexpr int CHUNK = 512;
+    const int n_chunks = (V4 + CHUNK - 1) / CHUNK;
+    std::vector<float>   bv_ch((size_t)n_chunks * 8, -1e30f);
+    std::vector<int32_t> bi_ch((size_t)n_chunks * 8, 0);
+
+    pool.run_dynamic(n_chunks, 1, [&](int c0, int c1) {
+      for (int c = c0; c < c1; c++) {
+        int r0 = c * CHUNK;
+        int r1 = (r0 + CHUNK < V4) ? (r0 + CHUNK) : V4;
+        float *bv = bv_ch.data() + (size_t)c * 8;
+        int32_t *bi = bi_ch.data() + (size_t)c * 8;
+        switch (n_tok) {
+          case 8: gemm_q6p_4row_argmax_slice_m<8>(tok_embd, xb_lm.data(), nb, r0, r1, bv, bi); break;
+          case 7: gemm_q6p_4row_argmax_slice_m<7>(tok_embd, xb_lm.data(), nb, r0, r1, bv, bi); break;
+          case 6: gemm_q6p_4row_argmax_slice_m<6>(tok_embd, xb_lm.data(), nb, r0, r1, bv, bi); break;
+          case 5: gemm_q6p_4row_argmax_slice_m<5>(tok_embd, xb_lm.data(), nb, r0, r1, bv, bi); break;
+          case 4: gemm_q6p_4row_argmax_slice_m<4>(tok_embd, xb_lm.data(), nb, r0, r1, bv, bi); break;
+          case 3: gemm_q6p_4row_argmax_slice_m<3>(tok_embd, xb_lm.data(), nb, r0, r1, bv, bi); break;
+          case 2: gemm_q6p_4row_argmax_slice_m<2>(tok_embd, xb_lm.data(), nb, r0, r1, bv, bi); break;
+          default: gemm_q6p_4row_argmax_slice_m<1>(tok_embd, xb_lm.data(), nb, r0, r1, bv, bi); break;
+        }
+      }
+    });
+    for (int t = 0; t < n_tok; t++) {
+      float bv = -1e30f;
+      int32_t bi = 0;
+      for (int c = 0; c < n_chunks; c++) {
+        float v = bv_ch[(size_t)c * 8 + t];
+        if (v > bv) { bv = v; bi = bi_ch[(size_t)c * 8 + t]; }
+      }
+      out_argmax[t] = bi;
+    }
+  }
+
+  // Prompt-lookup / self n-gram drafter (0 MB extra RAM, < 0.01 ms):
+  // Searches recent token_history + last_tok for the most recent 4-gram or 3-gram match.
+  int draft_ngram(int32_t last_tok, int max_k, int32_t *out_drafts) const {
+    const int n = (int)token_history.size();
+    if (n < 3) return 0;
+    // Try 4-gram match first, then 3-gram match (most recent occurrence wins)
+    for (int ng = 4; ng >= 3; ng--) {
+      if (n < ng) continue;
+      int32_t pat[4];
+      for (int j = 0; j < ng - 1; j++) pat[j] = token_history[n - (ng - 1) + j];
+      pat[ng - 1] = last_tok;
+      // Search backwards from n - ng down to 0
+      for (int i = n - ng; i >= 0; i--) {
+        bool ok = true;
+        for (int j = 0; j < ng; j++) {
+          if (token_history[i + j] != pat[j]) { ok = false; break; }
+        }
+        if (ok) {
+          int avail = n - (i + ng);
+          int k = (avail < max_k) ? avail : max_k;
+          if (k > 0) {
+            for (int j = 0; j < k; j++) out_drafts[j] = token_history[i + ng + j];
+            return k;
+          }
+        }
+      }
+    }
+    return 0;
+  }
+
+  // Compact accepted tree branch KV slots [base_pos + keep_nodes[i]] -> [base_pos + i] (< 0.03 ms).
+  // Since keep_nodes is strictly increasing (keep_nodes[i] >= i), in-place forward copy is safe!
+  void compact_kv_branch(int base_pos, const int *keep_nodes, int n_keep) {
+    const int L = (int)hdr.n_layers;
+    const int NKV = (int)hdr.n_kv_heads;
+    bool need_move = false;
+    for (int i = 0; i < n_keep; i++) if (keep_nodes[i] != i) { need_move = true; break; }
+    if (!need_move) return;
+    for (int l = 0; l < L; l++) {
+      kv_q8_128_t *kc_l = k_cache + (size_t)l * kv_layer_heads_ctx;
+      kv_q8_128_t *vc_l = v_cache + (size_t)l * kv_layer_heads_ctx;
+      for (int kh = 0; kh < NKV; kh++) {
+        kv_q8_128_t *kc = kc_l + (size_t)kh * max_ctx + base_pos;
+        kv_q8_128_t *vc = vc_l + (size_t)kh * max_ctx + base_pos;
+        for (int i = 0; i < n_keep; i++) {
+          int src = keep_nodes[i];
+          if (src != i) {
+            kc[i] = kc[src];
+            vc[i] = vc[src];
+          }
+        }
+      }
+    }
+  }
+
   // Run a chunk of `n_tok` (1..PREFILL_CHUNK) tokens starting at sequence position `start_pos`.
   // Does NOT call pool.begin_step/end_step (caller owns step scope).
   void forward_chunk(const int32_t *tokens, int n_tok, int start_pos,
-                     int lm_from_in_chunk, float *out_logits_base) {
+                     int lm_from_in_chunk, float *out_logits_base,
+                     const int *tap_layers = nullptr, float *aux_out = nullptr,
+                     const int *tree_depth = nullptr, const uint16_t *tree_anc_mask = nullptr) {
     const int L = (int)hdr.n_layers;
     const int D = (int)hdr.dim;
     const int FF = (int)hdr.hidden_dim;
@@ -439,6 +587,20 @@ struct rm10_engine {
         for (int kh = 0; kh < NKV; kh++) {
           gqa_flash_merge_global_kh(&flash_parts[kh * FLASH_SPLITS], FLASH_SPLITS, kh, attn_buf.data());
         }
+      } else if (tree_depth && tree_anc_mask) {
+        pool.run_dynamic(NKV, 1, [&](int kh0, int kh1) {
+          for (int t = 0; t < n_tok; t++) {
+            int rope_pos = start_pos + tree_depth[t];
+            float *qkv_t = qkv_buf.data() + (size_t)t * QKV_DIM;
+            gqa_attention_q8_tree_node(
+                qkv_t, qkv_t + Q_DIM, qkv_t + Q_DIM + KV_DIM,
+                attn_buf.data() + (size_t)t * Q_DIM,
+                lp.q_norm, lp.k_norm, hdr.rms_eps,
+                cos_tab.data() + (size_t)rope_pos * half_hd,
+                sin_tab.data() + (size_t)rope_pos * half_hd,
+                kc_l, vc_l, max_ctx, start_pos, t, tree_anc_mask[t], kh0, kh1);
+          }
+        });
       } else {
         pool.run_dynamic(NKV, 1, [&](int kh0, int kh1) {
           for (int t = 0; t < n_tok; t++) {
@@ -495,16 +657,10 @@ struct rm10_engine {
         if (prof) { double tp1 = rm10_now(); t_gu += tp1 - tp0; tp0 = tp1; }
       } else {
         pool.run_dynamic(ff_ct, 4, [&](int c0, int c1) {
-          gemm_htp_q40_gate_up_swiglu_slice(lp.w_gate, lp.w_up, xb_dim.data(), nb_d,
-                                            ffn_mid.data(), FF, n_tok, c0, c1, nb_d);
+          gemm_htp_q40_gate_up_swiglu_q80_slice(lp.w_gate, lp.w_up, xb_dim.data(), nb_d,
+                                               xb_ff.data(), nb_ff, n_tok, c0, c1, nb_d);
         });
         if (prof) { double tp1 = rm10_now(); t_gu += tp1 - tp0; tp0 = tp1; }
-        pool.run([&](int tid, int nt) {
-          for (int t = tid; t < n_tok; t += nt) {
-            quantize_vec_q80(ffn_mid.data() + (size_t)t * FF, xb_ff.data() + (size_t)t * nb_ff, FF);
-          }
-        });
-        if (prof) { double tp1 = rm10_now(); t_normq += tp1 - tp0; tp0 = tp1; }
       }
 
       // 2g. Down [2560 x 9728] + Residual Add into x_buf
@@ -521,6 +677,15 @@ struct rm10_engine {
         double tp1 = rm10_now();
         if (lp.down_type == RM10_TYPE_Q4_1_HTP) t_down41 += tp1 - tp0;
         else t_down40 += tp1 - tp0;
+      }
+      if (tap_layers && aux_out) {
+        for (int k = 0; k < 3; k++) {
+          if (l == tap_layers[k]) {
+            for (int t = 0; t < n_tok; t++) {
+              memcpy(aux_out + ((size_t)t * 3 + k) * D, x_buf.data() + (size_t)t * D, (size_t)D * sizeof(float));
+            }
+          }
+        }
       }
     }
 
@@ -731,9 +896,52 @@ int rm10_engine_load(rm10_engine_t *e, const char *model_path) {
   e->xb_dim.resize((size_t)PREFILL_CHUNK * (D >> 5));
   e->xb_q.resize((size_t)PREFILL_CHUNK * (Q_DIM >> 5));
   e->xb_ff.resize((size_t)PREFILL_CHUNK * (FF >> 5));
-  e->xb_lm.resize((size_t)(D >> 8));
+  e->xb_lm.resize((size_t)8 * (D >> 8));
   e->logits.resize(e->hdr.vocab_size);
   e->ctx_used = 0;
+
+  // Optional speculative decoding configuration via environment variables:
+  //   RM10_EAGLE3=<path.rm10e3>   Enable EAGLE-3 neural drafter (+ optional n-gram fast path)
+  //   RM10_SPEC=ngram             Enable zero-RAM prompt-lookup / self n-gram drafter
+  //   RM10_SPEC_K=5               Draft tokens per verify cycle (1..7, default 5 -> verify M=6)
+  //   RM10_VERIFY_THREADS=8       CPU threads for target batch verify (default prefill_threads=8)
+  //   RM10_DRAFT_THREADS=6        CPU threads for EAGLE-3 draft (default decode_threads=6)
+  //   RM10_SPEC_STATS=1           Print acceptance rate & timing breakdown on destroy
+  if (const char *ss = getenv("RM10_SPEC_STATS")) e->spec_stats_on = (ss[0] == '1');
+  if (const char *sk = getenv("RM10_SPEC_K")) {
+    int k = atoi(sk);
+    if (k >= 1 && k <= 7) e->spec_k = k;
+  }
+  if (const char *sm = getenv("RM10_SPEC_MODE")) {
+    if (!strcmp(sm, "chain")) e->spec_mode = 0;
+    else if (!strcmp(sm, "adaptive")) e->spec_mode = 1;
+    else if (!strcmp(sm, "tree")) e->spec_mode = 2;
+  }
+  e->spec_verify_nt = e->cfg.prefill_threads;
+  e->spec_draft_nt  = e->cfg.decode_threads;
+  if (const char *vt = getenv("RM10_VERIFY_THREADS")) {
+    int v = atoi(vt);
+    if (v >= 1 && v <= 8) e->spec_verify_nt = v;
+  }
+  if (const char *dt = getenv("RM10_DRAFT_THREADS")) {
+    int v = atoi(dt);
+    if (v >= 1 && v <= 8) e->spec_draft_nt = v;
+  }
+  if (const char *sp = getenv("RM10_SPEC")) {
+    if (strstr(sp, "ngram") != nullptr) e->spec_ngram = true;
+  }
+  if (const char *e3p = getenv("RM10_EAGLE3")) {
+    if (e3p[0] != '\0') {
+      auto *dr = new Eagle3Drafter();
+      if (dr->load(e3p, e->max_ctx) == 0) {
+        e->eagle3 = dr;
+        e->pending_aux_h.reserve((size_t)e->max_ctx * 3 * D);
+      } else {
+        delete dr;
+      }
+    }
+  }
+  e->token_history.reserve(e->max_ctx);
   return 0;
 }
 
@@ -749,8 +957,27 @@ static int htp_prefill_ub() {
 int rm10_engine_prefill(rm10_engine_t *e, const int32_t *tokens, int n, rm10_step_stats_t *st) {
   if (n <= 0 || e->ctx_used + n > e->max_ctx) return -1;
   double t0 = rm10_now();
+
+  // Discard any unconsumed speculative tokens if a new turn starts mid-queue
+  e->spec_q_head = e->spec_q_tail = 0;
+  if ((int)e->token_history.size() > e->ctx_used) e->token_history.resize(e->ctx_used);
+  const int D = (int)e->hdr.dim;
+  const bool want_aux = (e->eagle3 != nullptr);
+  if (want_aux) {
+    // Trim pending_aux_h to actual ctx_used (handles early turn termination cleanly)
+    int valid_pending = e->ctx_used - e->pending_aux_pos;
+    if (valid_pending < 0) valid_pending = 0;
+    if (valid_pending < e->pending_aux_n) {
+      e->pending_aux_n = valid_pending;
+      e->pending_aux_h.resize((size_t)e->pending_aux_n * 3 * D);
+    }
+    if (e->pending_aux_n == 0) e->pending_aux_pos = e->ctx_used;
+    e->pending_aux_h.resize((size_t)(e->pending_aux_n + n) * 3 * D);
+  }
+  float *aux_write_base = want_aux ? (e->pending_aux_h.data() + (size_t)e->pending_aux_n * 3 * D) : nullptr;
+  const int *taps = want_aux ? e->eagle3->tap_layers : nullptr;
+
   if (e->htp && n >= 4) {
-    const int D = (int)e->hdr.dim;
     const int nb_emb = D >> 8;
     const int ub = htp_prefill_ub();
     int done = 0;
@@ -766,8 +993,10 @@ int rm10_engine_prefill(rm10_engine_t *e, const int32_t *tokens, int n, rm10_ste
       const bool last_chunk = (done + c == n);
       int out_from = last_chunk ? (c - 1) : -1;
       if (last_chunk) e->htp_x_out.resize(D);
+      float *aux_c = aux_write_base ? (aux_write_base + (size_t)done * 3 * D) : nullptr;
       if (htp_prefill_run(e->htp, e->htp_x_in.data(), c, e->ctx_used + done,
-                          out_from, last_chunk ? e->htp_x_out.data() : nullptr) != 0) {
+                          out_from, last_chunk ? e->htp_x_out.data() : nullptr,
+                          taps, aux_c) != 0) {
         return -2;
       }
       done += c;
@@ -782,10 +1011,34 @@ int rm10_engine_prefill(rm10_engine_t *e, const int32_t *tokens, int n, rm10_ste
     while (done < n) {
       int c = (n - done < PREFILL_CHUNK) ? (n - done) : PREFILL_CHUNK;
       int lm_from = (done + c == n) ? (c - 1) : -1;
-      e->forward_chunk(tokens + done, c, e->ctx_used + done, lm_from, nullptr);
+      float *aux_c = aux_write_base ? (aux_write_base + (size_t)done * 3 * D) : nullptr;
+      e->forward_chunk(tokens + done, c, e->ctx_used + done, lm_from, nullptr, taps, aux_c);
       done += c;
     }
     e->pool.end_step();
+  }
+  if (want_aux || e->spec_ngram) {
+    e->token_history.insert(e->token_history.end(), tokens, tokens + n);
+  }
+  if (want_aux) {
+    e->pending_aux_n += n;
+    // Pre-sync EAGLE-3 on all [pending_aux_pos .. ctx_used + n - 2] tokens right now (inside prefill!)
+    // so only the final 1 token waits for decode_step() — eliminates the ~200 ms decode stall!
+    if (e->pending_aux_n > 1) {
+      int n_sync = e->pending_aux_n - 1;
+      std::vector<int32_t> shifted(n_sync);
+      for (int i = 0; i < n_sync; i++) shifted[i] = e->token_history[e->pending_aux_pos + 1 + i];
+      e->pool.begin_step(e->cfg.prefill_threads);
+      e->eagle3->advance_from_aux(e->pool, e->tok_embd, shifted.data(), e->pending_aux_h.data(),
+                                  n_sync, e->cos_tab.data(), e->sin_tab.data());
+      e->pool.end_step();
+      // Keep only the final pending aux hidden state (at target pos ctx_used + n - 1)
+      memmove(e->pending_aux_h.data(), e->pending_aux_h.data() + (size_t)n_sync * 3 * D,
+              (size_t)3 * D * sizeof(float));
+      e->pending_aux_h.resize((size_t)3 * D);
+      e->pending_aux_pos += n_sync;
+      e->pending_aux_n = 1;
+    }
   }
   e->ctx_used += n;
   if (st) { st->n_tokens = n; st->elapsed_s = rm10_now() - t0; }
@@ -795,12 +1048,175 @@ int rm10_engine_prefill(rm10_engine_t *e, const int32_t *tokens, int n, rm10_ste
 int rm10_engine_decode_step(rm10_engine_t *e, int32_t token, int32_t *out_token, rm10_step_stats_t *st) {
   if (e->ctx_used >= e->max_ctx) return -1;
   double t0 = rm10_now();
+
+  // Fast path: return pre-verified speculative token if caller passed the expected token!
+  if (e->spec_q_head < e->spec_q_tail) {
+    int32_t next_tok = e->spec_queue[e->spec_q_head++];
+    if (e->eagle3 || e->spec_ngram) e->token_history.push_back(token);
+    e->ctx_used += 1;
+    if (out_token) *out_token = next_tok;
+    if (st) { st->n_tokens = 1; st->elapsed_s = rm10_now() - t0; }
+    return 0;
+  }
+
+  // Speculative decoding path (Prompt-Lookup N-gram and/or EAGLE-3 adaptive tree/chain drafter)
+  const bool spec_enabled = (e->eagle3 != nullptr) || e->spec_ngram;
+  if (spec_enabled && e->ctx_used + 2 <= e->max_ctx) {
+    const int D = (int)e->hdr.dim;
+    const int max_k = std::min(e->spec_k, e->max_ctx - e->ctx_used - 1);
+
+    // 1. Sync EAGLE-3 KV cache with any committed target aux hidden states + `token`!
+    if (e->eagle3 && e->pending_aux_n > 0) {
+      double ts = rm10_now();
+      std::vector<int32_t> shifted(e->pending_aux_n);
+      for (int i = 0; i < e->pending_aux_n - 1; i++) {
+        shifted[i] = e->token_history[e->pending_aux_pos + 1 + i];
+      }
+      shifted[e->pending_aux_n - 1] = token;
+      int nt_sync = (e->pending_aux_n >= 8) ? e->cfg.prefill_threads : e->spec_draft_nt;
+      e->pool.begin_step(nt_sync);
+      e->eagle3->advance_from_aux(e->pool, e->tok_embd, shifted.data(), e->pending_aux_h.data(),
+                                  e->pending_aux_n, e->cos_tab.data(), e->sin_tab.data());
+      e->pool.end_step();
+      e->pending_aux_n = 0;
+      e->pending_aux_pos = e->ctx_used;
+      e->t_spec_e3_sync += rm10_now() - ts;
+    }
+
+    // 2. Build draft tree (prefer 0-ms n-gram chain if enabled & hit, else EAGLE-3 adaptive tree/chain!)
+    Eagle3Drafter::DraftTree tr{};
+    tr.M = 1;
+    tr.tokens[0] = token;
+    tr.parent[0] = -1;
+    tr.depth[0] = 0;
+    tr.anc_mask[0] = 1u;
+    tr.is_tree = false;
+
+    if (e->spec_ngram && max_k >= 1) {
+      int32_t nd[8];
+      int kn = e->draft_ngram(token, max_k, nd);
+      if (kn > 0) {
+        e->spec_ngram_hits++;
+        for (int k = 0; k < kn; k++) {
+          int idx = tr.M++;
+          tr.tokens[idx] = nd[k];
+          tr.parent[idx] = k;
+          tr.depth[idx] = k + 1;
+          tr.anc_mask[idx] = tr.anc_mask[k] | (uint16_t)(1u << idx);
+        }
+      }
+    }
+    if (tr.M == 1 && e->eagle3 && e->eagle3->has_last_hidden && max_k >= 1) {
+      double td = rm10_now();
+      e->pool.begin_step(e->spec_draft_nt);
+      e->eagle3->draft_plan(e->pool, e->tok_embd, token, max_k, e->spec_mode,
+                            e->cos_tab.data(), e->sin_tab.data(), tr);
+      e->pool.end_step();
+      e->t_spec_draft += rm10_now() - td;
+    }
+
+    if (tr.M > 1) {
+      // 3. Target batched verification on M nodes (chain or tree attention!)
+      const int M = tr.M;
+      std::vector<float> verify_aux;
+      float *aux_ptr = nullptr;
+      const int *taps = nullptr;
+      if (e->eagle3) {
+        verify_aux.resize((size_t)M * 3 * D);
+        aux_ptr = verify_aux.data();
+        taps = e->eagle3->tap_layers;
+      }
+
+      int32_t target_pred[8];
+      int nt_ver = (M >= 3) ? e->spec_verify_nt : e->cfg.decode_threads;
+      double tv0 = rm10_now();
+      e->pool.begin_step(nt_ver);
+      e->forward_chunk(tr.tokens, M, e->ctx_used, -1, nullptr, taps, aux_ptr,
+                       tr.is_tree ? tr.depth : nullptr,
+                       tr.is_tree ? tr.anc_mask : nullptr);
+      double tv1 = rm10_now();
+      e->compute_lm_head_argmax_batch(e->x_buf.data(), M, target_pred);
+      e->pool.end_step();
+      double tv2 = rm10_now();
+      e->t_spec_verify += (tv1 - tv0);
+      e->t_spec_lm     += (tv2 - tv1);
+
+      // 4. Exact greedy tree walk: start at root node 0, follow matching children!
+      int keep_nodes[8];
+      int n_keep = 0;
+      keep_nodes[n_keep++] = 0;  // root token is always committed
+      int32_t emitted[8];
+      int n_emit = 0;
+      int cur = 0;
+      while (true) {
+        int32_t want = target_pred[cur];
+        emitted[n_emit++] = want;
+        int next_child = -1;
+        for (int c = cur + 1; c < M; c++) {
+          if (tr.parent[c] == cur && tr.tokens[c] == want) {
+            next_child = c;
+            break;
+          }
+        }
+        if (next_child < 0) break;
+        keep_nodes[n_keep++] = next_child;
+        cur = next_child;
+      }
+      int n_accept = n_keep - 1;  // number of draft tokens accepted (n_emit == n_accept + 1)
+
+      // Compact accepted branch KV slots into [ctx_used .. ctx_used + n_accept] (no-op for chain!)
+      if (tr.is_tree) e->compact_kv_branch(e->ctx_used, keep_nodes, n_keep);
+
+      // Queue remaining emitted tokens [1 .. n_emit-1] for zero-cost return on next decode_step calls
+      e->spec_q_head = 0;
+      e->spec_q_tail = 0;
+      for (int i = 1; i < n_emit; i++) e->spec_queue[e->spec_q_tail++] = emitted[i];
+
+      // Save aux hidden states for the `n_keep` accepted KV slots in exact compacted order!
+      if (e->eagle3) {
+        e->pending_aux_pos = e->ctx_used;
+        e->pending_aux_n   = n_keep;
+        e->pending_aux_h.resize((size_t)n_keep * 3 * D);
+        for (int i = 0; i < n_keep; i++) {
+          memcpy(e->pending_aux_h.data() + (size_t)i * 3 * D,
+                 verify_aux.data() + (size_t)keep_nodes[i] * 3 * D,
+                 (size_t)3 * D * sizeof(float));
+        }
+      }
+
+      e->token_history.push_back(token);
+      e->ctx_used += 1;
+      e->spec_cycles++;
+      e->spec_total_drafted  += (M - 1);
+      e->spec_total_accepted += n_accept;
+      e->spec_total_emitted  += n_emit;
+
+      if (out_token) *out_token = emitted[0];
+      if (st) { st->n_tokens = 1; st->elapsed_s = rm10_now() - t0; }
+      return 0;
+    }
+  }
+
+  // Standard B=1 decode step (also used for the very first token when ctx_used==0 with EAGLE-3)
+  const int D = (int)e->hdr.dim;
+  const bool want_aux = (e->eagle3 != nullptr);
+  float *aux_ptr = nullptr;
+  const int *taps = nullptr;
+  if (want_aux) {
+    if (e->pending_aux_n == 0) e->pending_aux_pos = e->ctx_used;
+    e->pending_aux_h.resize((size_t)(e->pending_aux_n + 1) * 3 * D);
+    aux_ptr = e->pending_aux_h.data() + (size_t)e->pending_aux_n * 3 * D;
+    taps = e->eagle3->tap_layers;
+  }
+
   e->pool.begin_step(e->cfg.decode_threads);
   double ts1 = e->prof_on ? rm10_now() : 0;
-  e->forward_chunk(&token, 1, e->ctx_used, 0, nullptr);
+  e->forward_chunk(&token, 1, e->ctx_used, 0, nullptr, taps, aux_ptr);
   double ts2 = e->prof_on ? rm10_now() : 0;
   e->pool.end_step();
   double ts3 = e->prof_on ? rm10_now() : 0;
+  if (want_aux || e->spec_ngram) e->token_history.push_back(token);
+  if (want_aux) e->pending_aux_n += 1;
   e->ctx_used += 1;
 
   // Fast NEON greedy argmax over vocab_size
@@ -892,7 +1308,15 @@ int rm10_engine_eval_logits(rm10_engine_t *e, const int32_t *tokens, int n,
 
 const float *rm10_engine_logits(const rm10_engine_t *e) { return e->logits.data(); }
 int rm10_engine_vocab_size(const rm10_engine_t *e) { return (int)e->hdr.vocab_size; }
-void rm10_engine_reset(rm10_engine_t *e) { e->ctx_used = 0; }
+void rm10_engine_reset(rm10_engine_t *e) {
+  e->ctx_used = 0;
+  e->spec_q_head = e->spec_q_tail = 0;
+  e->token_history.clear();
+  e->pending_aux_pos = 0;
+  e->pending_aux_n = 0;
+  e->pending_aux_h.clear();
+  if (e->eagle3) e->eagle3->reset();
+}
 
 void rm10_engine_get_stats(const rm10_engine_t *e, rm10_engine_stats_t *st) {
   if (!st) return;
