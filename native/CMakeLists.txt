@@ -15,9 +15,13 @@ foreach(t membw memprobe clbw clbw_tune gemv_cpu)
   endif()
 endforeach()
 
-add_library(rm10_ours STATIC engines/ours/rm10_ours.cpp)
-target_include_directories(rm10_ours PUBLIC common engines/ours)
-target_link_libraries(rm10_ours PUBLIC rm10_common m)
+set(HEX_PKG "${CMAKE_CURRENT_LIST_DIR}/../build/llamacpp-hexagon-pkg")
+add_library(rm10_ours STATIC engines/ours/rm10_ours.cpp engines/ours/rm10_htp.cpp)
+target_include_directories(rm10_ours PUBLIC common engines/ours "${HEX_PKG}/include")
+target_link_libraries(rm10_ours PUBLIC rm10_common m
+  "${HEX_PKG}/lib/libggml-hexagon.so"
+  "${HEX_PKG}/lib/libggml.so"
+  "${HEX_PKG}/lib/libggml-base.so")
 
 add_executable(ours_session bench/ours_session.cpp)
 target_include_directories(ours_session PRIVATE bench)

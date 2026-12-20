@@ -7,6 +7,7 @@
 #include "rm10.h"
 #include "rm10_engine.h"
 #include "rm10_format.h"
+#include "rm10_htp.h"
 #include "rm10_kernels.h"
 
 #include <algorithm>
@@ -217,7 +218,13 @@ struct rm10_engine {
   int fd = -1;
   uint8_t *mmap_base = nullptr;
   size_t mmap_size = 0;
+  uint64_t mmap_file_off = 0;
   bool is_anon = false;
+
+  HtpPrefillContext *htp = nullptr;
+  bool kv_owned_by_htp = false;
+  std::vector<float> htp_x_in;
+  std::vector<float> htp_x_out;
 
   rm10_header_t hdr{};
   std::vector<LayerPtrs> layers;
@@ -290,8 +297,16 @@ struct rm10_engine {
   void free_resources() {
     print_profile();
     pool.destroy();
-    free(k_cache); k_cache = nullptr;
-    free(v_cache); v_cache = nullptr;
+    if (!kv_owned_by_htp) {
+      free(k_cache);
+      free(v_cache);
+    }
+    k_cache = nullptr;
+    v_cache = nullptr;
+    if (htp) {
+      htp_prefill_destroy(htp);
+      htp = nullptr;
+    }
     if (mmap_base && mmap_base != MAP_FAILED) {
       if (is_anon) free(mmap_base);
       else munmap(mmap_base, mmap_size);
@@ -538,36 +553,40 @@ rm10_engine_t *rm10_engine_create(const rm10_engine_config_t *cfg) {
   return e;
 }
 
+static int pread_all_parallel(AdaptivePool &pool, int fd, uint8_t *dst, size_t nbytes, uint64_t file_off) {
+  constexpr size_t CHUNK = 16ULL * 1024 * 1024;
+  int n_chunks = (int)((nbytes + CHUNK - 1) / CHUNK);
+  std::atomic<int> err{0};
+  pool.begin_step(std::min(6, pool.max_nt));
+  pool.run_dynamic(n_chunks, 1, [&](int c0, int c1) {
+    for (int c = c0; c < c1; c++) {
+      size_t off = (size_t)c * CHUNK;
+      size_t len = (off + CHUNK <= nbytes) ? CHUNK : (nbytes - off);
+      size_t got = 0;
+      while (got < len) {
+        ssize_t r = pread(fd, dst + off + got, len - got, (off_t)(file_off + off + got));
+        if (r <= 0) { err.store(1, std::memory_order_relaxed); return; }
+        got += (size_t)r;
+      }
+    }
+  });
+  pool.end_step();
+  return err.load() ? -1 : 0;
+}
+
 int rm10_engine_load(rm10_engine_t *e, const char *model_path) {
   e->fd = open(model_path, O_RDONLY);
   if (e->fd < 0) { perror("open .rm10"); return -1; }
   struct stat st{};
   if (fstat(e->fd, &st) != 0) { perror("fstat"); return -1; }
-  e->mmap_size = (size_t)st.st_size;
-  if (e->cfg.madvise_mode == 3) {
-    // Anonymous 2 MB-aligned copy with MADV_HUGEPAGE (eliminates 4 KiB DTLB misses!)
-    void *buf = nullptr;
-    if (posix_memalign(&buf, 2 * 1024 * 1024, e->mmap_size) != 0) { perror("memalign"); return -1; }
-    madvise(buf, e->mmap_size, MADV_HUGEPAGE);
-    size_t got = 0;
-    while (got < e->mmap_size) {
-      ssize_t r = pread(e->fd, (uint8_t *)buf + got, e->mmap_size - got, (off_t)got);
-      if (r <= 0) { perror("pread"); free(buf); return -1; }
-      got += (size_t)r;
-    }
-    e->mmap_base = (uint8_t *)buf;
-    e->is_anon = true;
-    close(e->fd); e->fd = -1;
-  } else {
-    e->mmap_base = (uint8_t *)mmap(nullptr, e->mmap_size, PROT_READ, MAP_SHARED, e->fd, 0);
-    if (e->mmap_base == MAP_FAILED) { perror("mmap"); return -1; }
-    if (e->cfg.madvise_mode == 1) madvise(e->mmap_base, e->mmap_size, MADV_WILLNEED);
-    else if (e->cfg.madvise_mode == 2) madvise(e->mmap_base, e->mmap_size, MADV_SEQUENTIAL);
-  }
+  const size_t file_size = (size_t)st.st_size;
 
-  memcpy(&e->hdr, e->mmap_base, sizeof(rm10_header_t));
+  if (pread(e->fd, &e->hdr, sizeof(rm10_header_t), 0) != (ssize_t)sizeof(rm10_header_t)) {
+    perror("pread header");
+    return -1;
+  }
   if (memcmp(e->hdr.magic, RM10_MAGIC, 8) != 0) {
-    fprintf(stderr, "rm10_engine_load: bad magic\n");
+    fprintf(stderr, "rm10_engine_load: bad magic (expected %s)\n", RM10_MAGIC);
     return -2;
   }
 
@@ -581,12 +600,67 @@ int rm10_engine_load(rm10_engine_t *e, const char *model_path) {
   const int KV_DIM = NKV * HD;
   const int QKV_DIM = Q_DIM + 2 * KV_DIM;
 
+  // Try Hexagon HTP v79 hybrid backend (unless RM10_NO_HTP=1):
+  // Shares ONE physical rpcmem copy of layer weights + ONE physical rpcmem Q8_0 KV cache
+  // between Hexagon HTP v79 (prefill) and 6-perf-core Oryon v2 CPU (decode)!
+  e->htp = htp_prefill_create(e->hdr, e->max_ctx);
+  uint8_t *w0_base = nullptr, *w1_base = nullptr;
+  int split_layer = L / 2;
+  uint64_t w0_file_off = e->hdr.off_layers[0];
+  uint64_t w1_file_off = e->hdr.off_layers[split_layer];
+
+  if (e->htp) {
+    size_t w0_bytes = (size_t)(w1_file_off - w0_file_off);
+    size_t w1_bytes = (size_t)(e->hdr.off_out_norm - w1_file_off);
+    void *kc_ptr = nullptr, *vc_ptr = nullptr;
+    if (htp_prefill_alloc_buffers(e->htp, w0_bytes, w1_bytes, split_layer,
+                                  &w0_base, &w1_base, &kc_ptr, &vc_ptr) != 0 ||
+        pread_all_parallel(e->pool, e->fd, w0_base, w0_bytes, w0_file_off) != 0 ||
+        pread_all_parallel(e->pool, e->fd, w1_base, w1_bytes, w1_file_off) != 0) {
+      fprintf(stderr, "rm10_engine_load: HTP buffer setup failed, falling back to CPU-only\n");
+      htp_prefill_destroy(e->htp);
+      e->htp = nullptr;
+    } else {
+      e->k_cache = (kv_q8_128_t *)kc_ptr;
+      e->v_cache = (kv_q8_128_t *)vc_ptr;
+      e->kv_owned_by_htp = true;
+      uint64_t page_off = e->hdr.off_out_norm & ~4095ULL;
+      e->mmap_file_off = page_off;
+      e->mmap_size = file_size - (size_t)page_off;
+      e->mmap_base = (uint8_t *)mmap(nullptr, e->mmap_size, PROT_READ, MAP_SHARED, e->fd, (off_t)page_off);
+      if (e->mmap_base == MAP_FAILED) { perror("mmap tail"); return -1; }
+    }
+  }
+
+  if (!e->htp) {
+    e->mmap_file_off = 0;
+    e->mmap_size = file_size;
+    e->mmap_base = (uint8_t *)mmap(nullptr, e->mmap_size, PROT_READ, MAP_SHARED, e->fd, 0);
+    if (e->mmap_base == MAP_FAILED) { perror("mmap"); return -1; }
+    if (e->cfg.madvise_mode == 1) madvise(e->mmap_base, e->mmap_size, MADV_WILLNEED);
+    else if (e->cfg.madvise_mode == 2) madvise(e->mmap_base, e->mmap_size, MADV_SEQUENTIAL);
+  }
+
   e->layers.resize(L);
+  std::vector<HtpLayerDescs> htp_descs(L);
   for (int l = 0; l < L; l++) {
-    uint64_t p = e->hdr.off_layers[l];
+    const uint8_t *base_ptr = nullptr;
+    uint64_t p = 0;
+    if (e->htp) {
+      if (l < split_layer) {
+        base_ptr = w0_base;
+        p = e->hdr.off_layers[l] - w0_file_off;
+      } else {
+        base_ptr = w1_base;
+        p = e->hdr.off_layers[l] - w1_file_off;
+      }
+    } else {
+      base_ptr = e->mmap_base;
+      p = e->hdr.off_layers[l];
+    }
     auto take = [&](uint64_t bytes) -> const uint8_t * {
       p = rm10_align128(p);
-      const uint8_t *ptr = e->mmap_base + p;
+      const uint8_t *ptr = base_ptr + p;
       p = rm10_align128(p + bytes);
       return ptr;
     };
@@ -605,9 +679,19 @@ int rm10_engine_load(rm10_engine_t *e, const char *model_path) {
     lp.down_type = e->hdr.layer_down_type[l];
     uint64_t down_tile = lp.down_type == RM10_TYPE_Q4_1_HTP ? sizeof(rm10_htp_q41_tile_t) : sizeof(rm10_htp_q40_tile_t);
     lp.w_down    = take((uint64_t)(D / 32) * (FF / 32) * down_tile);
+
+    htp_descs[l] = {lp.attn_norm, lp.q_norm, lp.k_norm, lp.w_q, lp.w_k, lp.w_v, lp.w_o,
+                    lp.ffn_norm, lp.w_gate, lp.w_up, lp.w_down, lp.down_type};
   }
-  e->out_norm = (const float *)(e->mmap_base + e->hdr.off_out_norm);
-  e->tok_embd = (const rm10_q6p_4row_t *)(e->mmap_base + e->hdr.off_tok_embd);
+  e->out_norm = (const float *)(e->mmap_base + (e->hdr.off_out_norm - e->mmap_file_off));
+  e->tok_embd = (const rm10_q6p_4row_t *)(e->mmap_base + (e->hdr.off_tok_embd - e->mmap_file_off));
+
+  if (e->htp) {
+    if (htp_prefill_bind_weights(e->htp, htp_descs.data(), L) != 0) {
+      fprintf(stderr, "rm10_engine_load: htp_prefill_bind_weights failed\n");
+      return -4;
+    }
+  }
 
   // Precompute NeoX RoPE cos/sin table for [0..max_ctx)
   const int half_hd = HD >> 1;
@@ -625,13 +709,15 @@ int rm10_engine_load(rm10_engine_t *e, const char *model_path) {
     }
   }
 
-  // Allocate Q8_0 KV cache (136 B / head / token -> 153 MB total at ctx=4096 vs 288 MB FP16!)
+  // Allocate CPU Q8_0 KV cache only if HTP didn't allocate the shared rpcmem KV cache
   e->kv_layer_heads_ctx = (size_t)NKV * e->max_ctx;
-  size_t kv_bytes = (size_t)L * e->kv_layer_heads_ctx * sizeof(kv_q8_128_t);
-  if (posix_memalign((void **)&e->k_cache, 64, kv_bytes) != 0 ||
-      posix_memalign((void **)&e->v_cache, 64, kv_bytes) != 0) {
-    fprintf(stderr, "rm10_engine_load: KV cache alloc failed (%.1f MB x2)\n", kv_bytes / 1e6);
-    return -3;
+  if (!e->kv_owned_by_htp) {
+    size_t kv_bytes = (size_t)L * e->kv_layer_heads_ctx * sizeof(kv_q8_128_t);
+    if (posix_memalign((void **)&e->k_cache, 64, kv_bytes) != 0 ||
+        posix_memalign((void **)&e->v_cache, 64, kv_bytes) != 0) {
+      fprintf(stderr, "rm10_engine_load: KV cache alloc failed (%.1f MB x2)\n", kv_bytes / 1e6);
+      return -3;
+    }
   }
   e->flash_q.resize(NKV);
   e->flash_parts.resize(NKV * rm10_engine::FLASH_SPLITS);
@@ -651,19 +737,56 @@ int rm10_engine_load(rm10_engine_t *e, const char *model_path) {
   return 0;
 }
 
+static int htp_prefill_ub() {
+  static int ub = []() {
+    const char *e = getenv("RM10_HTP_UB");
+    int v = e ? atoi(e) : 1024;
+    return (v >= 64 && v <= 4096) ? v : 1024;
+  }();
+  return ub;
+}
+
 int rm10_engine_prefill(rm10_engine_t *e, const int32_t *tokens, int n, rm10_step_stats_t *st) {
   if (n <= 0 || e->ctx_used + n > e->max_ctx) return -1;
   double t0 = rm10_now();
-  int nt = (n > 1) ? e->cfg.prefill_threads : e->cfg.decode_threads;
-  e->pool.begin_step(nt);
-  int done = 0;
-  while (done < n) {
-    int c = (n - done < PREFILL_CHUNK) ? (n - done) : PREFILL_CHUNK;
-    int lm_from = (done + c == n) ? (c - 1) : -1;
-    e->forward_chunk(tokens + done, c, e->ctx_used + done, lm_from, nullptr);
-    done += c;
+  if (e->htp && n >= 4) {
+    const int D = (int)e->hdr.dim;
+    const int nb_emb = D >> 8;
+    const int ub = htp_prefill_ub();
+    int done = 0;
+    while (done < n) {
+      int c = (n - done < ub) ? (n - done) : ub;
+      e->htp_x_in.resize((size_t)c * D);
+      for (int t = 0; t < c; t++) {
+        int32_t tok = tokens[done + t];
+        if (tok < 0 || tok >= (int32_t)e->hdr.vocab_size) tok = 0;
+        dequant_q6p_4row_one(e->tok_embd + (size_t)(tok >> 2) * nb_emb, tok & 3,
+                             e->htp_x_in.data() + (size_t)t * D, D);
+      }
+      const bool last_chunk = (done + c == n);
+      int out_from = last_chunk ? (c - 1) : -1;
+      if (last_chunk) e->htp_x_out.resize(D);
+      if (htp_prefill_run(e->htp, e->htp_x_in.data(), c, e->ctx_used + done,
+                          out_from, last_chunk ? e->htp_x_out.data() : nullptr) != 0) {
+        return -2;
+      }
+      done += c;
+    }
+    e->pool.begin_step(e->cfg.decode_threads);
+    e->compute_lm_head(e->htp_x_out.data(), e->logits.data());
+    e->pool.end_step();
+  } else {
+    int nt = (n > 1) ? e->cfg.prefill_threads : e->cfg.decode_threads;
+    e->pool.begin_step(nt);
+    int done = 0;
+    while (done < n) {
+      int c = (n - done < PREFILL_CHUNK) ? (n - done) : PREFILL_CHUNK;
+      int lm_from = (done + c == n) ? (c - 1) : -1;
+      e->forward_chunk(tokens + done, c, e->ctx_used + done, lm_from, nullptr);
+      done += c;
+    }
+    e->pool.end_step();
   }
-  e->pool.end_step();
   e->ctx_used += n;
   if (st) { st->n_tokens = n; st->elapsed_s = rm10_now() - t0; }
   return 0;
@@ -707,24 +830,62 @@ int rm10_engine_eval_logits(rm10_engine_t *e, const int32_t *tokens, int n,
                             int logits_from, float *out_logits) {
   if (n <= 0 || e->ctx_used + n > e->max_ctx) return -1;
   if (logits_from < 0) logits_from = 0;
-  int nt = (n > 1) ? e->cfg.prefill_threads : e->cfg.decode_threads;
   const size_t V = e->hdr.vocab_size;
-  e->pool.begin_step(nt);
-  int done = 0;
-  while (done < n) {
-    int c = (n - done < PREFILL_CHUNK) ? (n - done) : PREFILL_CHUNK;
-    int chunk_end = done + c;
-    int lm_from = -1;
-    float *dst = nullptr;
-    if (chunk_end > logits_from) {
-      lm_from = (logits_from > done) ? (logits_from - done) : 0;
-      size_t out_idx = (size_t)(done + lm_from - logits_from);
-      dst = out_logits + out_idx * V;
+  if (e->htp && n >= 4) {
+    const int D = (int)e->hdr.dim;
+    const int nb_emb = D >> 8;
+    const int ub = htp_prefill_ub();
+    int done = 0;
+    while (done < n) {
+      int c = (n - done < ub) ? (n - done) : ub;
+      e->htp_x_in.resize((size_t)c * D);
+      for (int t = 0; t < c; t++) {
+        int32_t tok = tokens[done + t];
+        if (tok < 0 || tok >= (int32_t)e->hdr.vocab_size) tok = 0;
+        dequant_q6p_4row_one(e->tok_embd + (size_t)(tok >> 2) * nb_emb, tok & 3,
+                             e->htp_x_in.data() + (size_t)t * D, D);
+      }
+      int chunk_end = done + c;
+      int lm_from = -1;
+      int n_out = 0;
+      if (chunk_end > logits_from) {
+        lm_from = (logits_from > done) ? (logits_from - done) : 0;
+        n_out = c - lm_from;
+        e->htp_x_out.resize((size_t)n_out * D);
+      }
+      if (htp_prefill_run(e->htp, e->htp_x_in.data(), c, e->ctx_used + done,
+                          lm_from, n_out > 0 ? e->htp_x_out.data() : nullptr) != 0) {
+        return -2;
+      }
+      if (n_out > 0) {
+        size_t out_idx = (size_t)(done + lm_from - logits_from);
+        e->pool.begin_step(e->cfg.prefill_threads);
+        for (int s = 0; s < n_out; s++) {
+          e->compute_lm_head(e->htp_x_out.data() + (size_t)s * D, out_logits + (out_idx + s) * V);
+        }
+        e->pool.end_step();
+      }
+      done += c;
     }
-    e->forward_chunk(tokens + done, c, e->ctx_used + done, lm_from, dst);
-    done += c;
+  } else {
+    int nt = (n > 1) ? e->cfg.prefill_threads : e->cfg.decode_threads;
+    e->pool.begin_step(nt);
+    int done = 0;
+    while (done < n) {
+      int c = (n - done < PREFILL_CHUNK) ? (n - done) : PREFILL_CHUNK;
+      int chunk_end = done + c;
+      int lm_from = -1;
+      float *dst = nullptr;
+      if (chunk_end > logits_from) {
+        lm_from = (logits_from > done) ? (logits_from - done) : 0;
+        size_t out_idx = (size_t)(done + lm_from - logits_from);
+        dst = out_logits + out_idx * V;
+      }
+      e->forward_chunk(tokens + done, c, e->ctx_used + done, lm_from, dst);
+      done += c;
+    }
+    e->pool.end_step();
   }
-  e->pool.end_step();
   e->ctx_used += n;
   return 0;
 }
@@ -749,7 +910,7 @@ void rm10_engine_get_stats(const rm10_engine_t *e, rm10_engine_stats_t *st) {
   st->vocab_size = (int)e->hdr.vocab_size;
   st->decode_threads = e->cfg.decode_threads;
   st->prefill_threads = e->cfg.prefill_threads;
-  st->backend = "rm10-ours-cpu-sdot";
+  st->backend = e->htp ? "rm10-ours-htp+cpu" : "rm10-ours-cpu-sdot";
 }
 
 void rm10_engine_destroy(rm10_engine_t *e) {

@@ -19,6 +19,9 @@ MD=$DEV_DIR/genie/qwen3_4b_instruct_2507-genie-w4a16-qualcomm_snapdragon_8_elite
 BASECFG=$ROOT/native/engines/genie/qwen3-4b-greedy.json
 adb shell mkdir -p $S; adb push "$ROOT"/build/session/* "$ROOT/native/engines/genie/tokens/pp2048.txt" $S/ >/dev/null
 [ ! -f "$ROOT/build/android/ours_session" ] || adb push "$ROOT/build/android/ours_session" $S/ >/dev/null
+for so in libggml.so libggml-base.so libggml-cpu.so libggml-hexagon.so libggml-htp-v79.so; do
+  [ ! -f "$ROOT/build/llamacpp-hexagon-pkg/lib/$so" ] || adb push "$ROOT/build/llamacpp-hexagon-pkg/lib/$so" $S/ >/dev/null
+done
 adb shell "chmod 755 $S/*"
 rm10_ensure_benchhost; sleep 2
 
@@ -43,7 +46,7 @@ json.dump(c, open(sys.argv[2], "w"), indent=2)
 PY
       adb push "$out/config.json" $MD/config-session.json >/dev/null
       args="config-session.json $S/pp2048.txt" ;;
-    ours)    proc=ours_session; pre=""; files=$MRM; args="$MRM $S/pp2048.txt -td ${OURS_TD:-6} -tp ${OURS_TP:-8}" ;;
+    ours)    proc=ours_session; pre="LD_LIBRARY_PATH=$S ADSP_LIBRARY_PATH=$S${OURS_ENV:+ $OURS_ENV}"; files=$MRM; args="$MRM $S/pp2048.txt -td ${OURS_TD:-6} -tp ${OURS_TP:-8}" ;;
     *) echo "unknown engine $eng" >&2; exit 1 ;;
   esac
   [ $tool != sustained ] || args="$args -s $SUS"

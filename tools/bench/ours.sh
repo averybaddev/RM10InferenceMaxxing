@@ -23,19 +23,23 @@ mkdir -p "$out"
 
 adb shell mkdir -p "$S"
 adb push "$ROOT/build/android/ours_bench" "$ROOT/native/engines/genie/tokens/pp2048.txt" "$S/" >/dev/null
-adb shell "chmod 755 $S/ours_bench"
+for so in libggml.so libggml-base.so libggml-cpu.so libggml-hexagon.so libggml-htp-v79.so; do
+  [ ! -f "$ROOT/build/llamacpp-hexagon-pkg/lib/$so" ] || adb push "$ROOT/build/llamacpp-hexagon-pkg/lib/$so" "$S/" >/dev/null
+done
+adb shell "chmod 755 $S/ours_bench $S/*.so 2>/dev/null || chmod 755 $S/ours_bench"
 
 rm10_ensure_benchhost
 adb shell "dumpsys battery; grep -E 'MemAvailable|SwapFree' /proc/meminfo" > "$out/device_state_start.txt"
 rm10_mode_json > "$out/mode_start.json"
-echo "OURS_TD=$OURS_TD OURS_TP=$OURS_TP RM10_CPUS=${RM10_CPUS:-default}" > "$out/flags.txt"
+echo "OURS_TD=$OURS_TD OURS_TP=$OURS_TP RM10_CPUS=${RM10_CPUS:-default} OURS_ENV=${OURS_ENV:-default}" > "$out/flags.txt"
 adb logcat -c; sleep 2
 
 rm10_watchdog ours_bench "$out/ABORTED" & WD=$!
 trap 'kill $WD 2>/dev/null; adb logcat -d -s RM10:I -v epoch > "$out/benchhost_log.txt" 2>/dev/null || true' EXIT
 
-env_prefix=""
-[ -z "${RM10_CPUS:-}" ] || env_prefix="RM10_CPUS=$RM10_CPUS"
+env_prefix="LD_LIBRARY_PATH=$S ADSP_LIBRARY_PATH=$S"
+[ -z "${RM10_CPUS:-}" ] || env_prefix="$env_prefix RM10_CPUS=$RM10_CPUS"
+[ -z "${OURS_ENV:-}" ] || env_prefix="$env_prefix $OURS_ENV"
 
 for test in $TESTS; do
   n=${test#??}

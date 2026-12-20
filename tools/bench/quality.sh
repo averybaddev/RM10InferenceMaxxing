@@ -110,7 +110,10 @@ PY
     S=$DEV_DIR/session
     adb shell mkdir -p "$S"
     adb push "$ROOTQ/build/android/ours_kld" "$S/" >/dev/null
-    adb shell chmod 755 "$S/ours_kld"
+    for so in libggml.so libggml-base.so libggml-cpu.so libggml-hexagon.so libggml-htp-v79.so; do
+      [ ! -f "$ROOTQ/build/llamacpp-hexagon-pkg/lib/$so" ] || adb push "$ROOTQ/build/llamacpp-hexagon-pkg/lib/$so" "$S/" >/dev/null
+    done
+    adb shell "chmod 755 $S/ours_kld $S/*.so 2>/dev/null || chmod 755 $S/ours_kld"
     SEG=${SEG:-10}
     rm10_watchdog ours_kld "$out/ABORTED" & WD=$!
     trap 'kill $WD 2>/dev/null || true' EXIT
@@ -119,13 +122,13 @@ PY
       rm10_wait_cool || { echo "could not cool down" >&2; exit 1; }
       nseg=$(( CHUNKS - c0 < SEG ? CHUNKS - c0 : SEG ))
       echo "chunks $c0..$((c0 + nseg - 1))"
-      adb shell "$S/ours_kld $DEV_DIR/models/$(basename "$model") $DB $c0 $nseg -tp ${THREADS:-8}" \
+      adb shell "LD_LIBRARY_PATH=$S ADSP_LIBRARY_PATH=$S ${OURS_ENV:-} $S/ours_kld $DEV_DIR/models/$(basename "$model") $DB $c0 $nseg -tp ${THREADS:-8}" \
         >> "$out/segments.jsonl" 2>> "$out/log.txt"
       if [ -f "$out/ABORTED" ]; then echo "aborted by battery watchdog" >&2; exit 2; fi
     done
     python3 - "$out" <<'PY'
 import json, math, sys
-segs = [json.loads(l) for l in open(sys.argv[1] + "/segments.jsonl") if l.strip()]
+segs = [json.loads(l) for l in open(sys.argv[1] + "/segments.jsonl") if l.strip().startswith("{")]
 t = {k: sum(s["sums"][k] for s in segs) for k in segs[0]["sums"] if k != "max_p_diff"}
 n = t["count"]; mn, mb = t["nll"] / n, t["nll_base"] / n
 kl = t["kld"] / n

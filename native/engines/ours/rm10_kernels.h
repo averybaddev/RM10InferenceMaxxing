@@ -554,10 +554,10 @@ static inline void gqa_prepare_qkv_q8(
   const float scale = 1.0f / sqrtf((float)HD);
   float *kp = k_buf + kh * HD;
   head_rmsnorm_rope_neox(kp, k_norm, eps, cos_row, sin_row, HD);
-  kv_q8_128_t *kc = k_cache_layer + (size_t)kh * max_ctx;
-  kv_q8_128_t *vc = v_cache_layer + (size_t)kh * max_ctx;
-  quantize_head128_q80(kp, kc + pos);
-  quantize_head128_q80(v_buf + kh * HD, vc + pos);
+  // Head-major [kh][pos] layout (contiguous 136B/pos, bit-exact with 3D ggml_set_rows [128, max_ctx, 8]!)
+  const size_t slot = (size_t)kh * (size_t)max_ctx + (size_t)pos;
+  quantize_head128_q80(kp, k_cache_layer + slot);
+  quantize_head128_q80(v_buf + kh * HD, v_cache_layer + slot);
   float *qp[4];
   for (int g = 0; g < 4; g++) {
     qp[g] = q_buf + (kh * 4 + g) * HD;
@@ -624,13 +624,13 @@ static inline float32x4_t dot_qk_q8_4heads(const q_group4_q8_t &qg, const kv_q8_
 }
 
 static inline void gqa_q8_pass1_qk(
-    const q_group4_q8_t &qg, const kv_q8_128_t *kc,
+    const q_group4_q8_t &qg, const kv_q8_128_t *kc_kh,
     int p_beg, int p_end, float *scores_kh, float vmax_out[4]) {
   const float32x4_t ds0 = vld1q_f32(qg.ds[0]), ds1 = vld1q_f32(qg.ds[1]);
   const float32x4_t ds2 = vld1q_f32(qg.ds[2]), ds3 = vld1q_f32(qg.ds[3]);
   float32x4_t vmax = vdupq_n_f32(-1e30f);
   for (int p = p_beg; p < p_end; p++) {
-    float32x4_t sv = dot_qk_q8_4heads(qg, kc + p, ds0, ds1, ds2, ds3);
+    float32x4_t sv = dot_qk_q8_4heads(qg, kc_kh + p, ds0, ds1, ds2, ds3);
     vst1q_f32(scores_kh + (size_t)p * 4, sv);
     vmax = vmaxq_f32(vmax, sv);
   }
@@ -638,7 +638,7 @@ static inline void gqa_q8_pass1_qk(
 }
 
 static inline void gqa_q8_pass2_v_global(
-    const kv_q8_128_t *vc, const float *scores_kh, const float gmax_in[4],
+    const kv_q8_128_t *vc_kh, const float *scores_kh, const float gmax_in[4],
     int p_beg, int p_end, float *o0, float *o1, float *o2, float *o3, float vsum_out[4]) {
   memset(o0, 0, 128 * sizeof(float));
   memset(o1, 0, 128 * sizeof(float));
@@ -650,7 +650,7 @@ static inline void gqa_q8_pass2_v_global(
     float32x4_t wv = fast_expf_neon(vsubq_f32(vld1q_f32(scores_kh + (size_t)p * 4), gmax));
     vsum = vaddq_f32(vsum, wv);
     if (vmaxvq_f32(wv) < 1e-6f) continue;
-    accum_v_q8_4heads(vc + p,
+    accum_v_q8_4heads(vc_kh + p,
                       vgetq_lane_f32(wv, 0), vgetq_lane_f32(wv, 1),
                       vgetq_lane_f32(wv, 2), vgetq_lane_f32(wv, 3),
                       o0, o1, o2, o3);
@@ -687,6 +687,8 @@ static inline void gqa_attention_q8_slice(
     q_group4_q8_t qg;
     gqa_prepare_qkv_q8(q_buf, k_buf, v_buf, q_norm, k_norm, eps, cos_row, sin_row,
                        k_cache_layer, v_cache_layer, max_ctx, pos, kh, qg);
+    const kv_q8_128_t *kc_kh = k_cache_layer + (size_t)kh * max_ctx;
+    const kv_q8_128_t *vc_kh = v_cache_layer + (size_t)kh * max_ctx;
     float *o0 = attn_out + (kh * 4 + 0) * HD;
     float *o1 = attn_out + (kh * 4 + 1) * HD;
     float *o2 = attn_out + (kh * 4 + 2) * HD;
@@ -696,8 +698,6 @@ static inline void gqa_attention_q8_slice(
     memset(o2, 0, HD * sizeof(float));
     memset(o3, 0, HD * sizeof(float));
 
-    const kv_q8_128_t *kc = k_cache_layer + (size_t)kh * max_ctx;
-    const kv_q8_128_t *vc = v_cache_layer + (size_t)kh * max_ctx;
     const float32x4_t ds0 = vld1q_f32(qg.ds[0]), ds1 = vld1q_f32(qg.ds[1]);
     const float32x4_t ds2 = vld1q_f32(qg.ds[2]), ds3 = vld1q_f32(qg.ds[3]);
 
@@ -706,7 +706,7 @@ static inline void gqa_attention_q8_slice(
       int te = (tb + 2048 <= pos) ? (tb + 2048) : (pos + 1);
       float32x4_t tmax = vdupq_n_f32(-1e30f);
       for (int p = tb; p < te; p++) {
-        float32x4_t sv = dot_qk_q8_4heads(qg, kc + p, ds0, ds1, ds2, ds3);
+        float32x4_t sv = dot_qk_q8_4heads(qg, kc_kh + p, ds0, ds1, ds2, ds3);
         vst1q_f32(sc_buf + (p - tb) * 4, sv);
         tmax = vmaxq_f32(tmax, sv);
       }
@@ -727,7 +727,7 @@ static inline void gqa_attention_q8_slice(
         float32x4_t wv = fast_expf_neon(vsubq_f32(vld1q_f32(sc_buf + (p - tb) * 4), gmax));
         gsum = vaddq_f32(gsum, wv);
         if (vmaxvq_f32(wv) < 1e-6f) continue;
-        accum_v_q8_4heads(vc + p,
+        accum_v_q8_4heads(vc_kh + p,
                           vgetq_lane_f32(wv, 0), vgetq_lane_f32(wv, 1),
                           vgetq_lane_f32(wv, 2), vgetq_lane_f32(wv, 3),
                           o0, o1, o2, o3);

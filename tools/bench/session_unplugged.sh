@@ -82,6 +82,9 @@ cmd_start() {
   adb shell "mkdir -p $S $UNPLUG_DIR"
   adb push "$ROOT"/build/session/* "$ROOT/native/engines/genie/tokens/pp2048.txt" "$S/" >/dev/null
   [ ! -f "$ROOT/build/android/ours_session" ] || adb push "$ROOT/build/android/ours_session" "$S/" >/dev/null
+  for so in libggml.so libggml-base.so libggml-cpu.so libggml-hexagon.so libggml-htp-v79.so; do
+    [ ! -f "$ROOT/build/llamacpp-hexagon-pkg/lib/$so" ] || adb push "$ROOT/build/llamacpp-hexagon-pkg/lib/$so" "$S/" >/dev/null
+  done
   adb push "$ROOT/tools/adb/telemetry_device.sh" "$ROOT/tools/adb/session_device.sh" "$DEV_DIR/" >/dev/null
   adb shell "chmod 755 $S/* $DEV_DIR/telemetry_device.sh $DEV_DIR/session_device.sh"
 
@@ -129,7 +132,9 @@ PY
         args="config-session.json $S/pp2048.txt"
         min_mem=${MIN_MEM_MB:-6500} ;;
       ours)
-        proc=ours_session; pre=""; files=$MRM
+        proc=ours_session
+        pre="LD_LIBRARY_PATH=$S ADSP_LIBRARY_PATH=$S${OURS_ENV:+ $OURS_ENV}"
+        files=$MRM
         args="$MRM $S/pp2048.txt -td ${OURS_TD:-6} -tp ${OURS_TP:-8}"
         min_mem=${MIN_MEM_MB:-3200} ;;
       *) echo "unknown engine $eng" >&2; exit 1 ;;
