@@ -1,0 +1,1 @@
+OURS_TD=6 OURS_TP=8 RM10_CPUS=default OURS_ENV=default

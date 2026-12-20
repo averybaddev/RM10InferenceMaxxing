@@ -1,0 +1,1 @@
+LD_LIBRARY_PATH=/data/local/tmp/rm10/session ADSP_LIBRARY_PATH=/data/local/tmp/rm10/session ours_session multiturn /data/local/tmp/rm10/models/Qwen3-4B-Instruct-2507-Q4_0.rm10 /data/local/tmp/rm10/session/pp2048.txt -td 6 -tp 8

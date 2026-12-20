@@ -1,0 +1,10 @@
+[17:44:56] armed (pid 5081): waiting up to 180s for USB to be unplugged
+[17:45:12] USB unplugged! Settling for 3s...
+[17:45:15] === starting sustained-ours-v3-unplugged-20261220-174457 (sustained ours, reps=1, batt_abort=44.0C, min_pct=15%) ===
+[17:46:18] cool ready: batt=37.0C (81%) status=0 headroom=0.641
+[17:46:18] sampling cool idle baseline for 10s...
+[17:46:28] sustained ours rep 1/1 (start: batt=37.0C 81% status=0 hr=0.633 usb=false)
+[watchdog] battery 44.0C >= 44.0C: killed ours_session
+[17:51:05] rep 1/1 finished (rc=143, end: batt=44.0C 77%)
+[17:51:05] watchdog triggered: battery 44.0C >= 44.0C: killed ours_session at 2026-12-20T17:51:05
+[17:51:05] === finished sustained-ours-v3-unplugged-20261220-174457: aborted (batt=44.0C 77%) ===

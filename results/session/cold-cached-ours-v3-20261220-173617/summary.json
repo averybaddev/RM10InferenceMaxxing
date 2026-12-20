@@ -1,0 +1,86 @@
+{
+  "dir": "cold-cached-ours-v3-20261220-173617",
+  "launch_to_first_token_s": {
+    "median": 0.54,
+    "min": 0.446,
+    "max": 0.626,
+    "reps": 5
+  },
+  "load_s": {
+    "median": 0.391,
+    "min": 0.296,
+    "max": 0.476,
+    "reps": 5
+  },
+  "ttft_s": {
+    "median": 0.14,
+    "min": 0.137,
+    "max": 0.142,
+    "reps": 5
+  },
+  "pss_mb": {
+    "median": 324.0,
+    "min": 324.0,
+    "max": 324.0,
+    "reps": 5
+  },
+  "mem_available_mb_at_end": {
+    "median": 4028.0,
+    "min": 4016.0,
+    "max": 4042.0,
+    "reps": 5
+  },
+  "conditions": {
+    "max_thermal_status": 0,
+    "battery_temp_c_max": 35.0,
+    "battery_pct": [
+      83,
+      83
+    ],
+    "unplugged": false
+  },
+  "telemetry": [
+    {
+      "rep": "r1",
+      "mhz_cores0_5": 2400,
+      "mhz_cores6_7": 1017,
+      "cap_cores0_5_min_mhz": 3532.0,
+      "cap_cores6_7_min_mhz": 4320.0,
+      "cpu_c_max": 45.3,
+      "gpu_c_max": 41.3,
+      "npu_c_max": 41.1,
+      "ddr_c_max": 40.7,
+      "skin_c_max": 39.0,
+      "batt_c_max": 35.0,
+      "batt_power_w_mean": -0.79
+    },
+    {
+      "rep": "r3",
+      "mhz_cores0_5": 3532,
+      "mhz_cores6_7": 1017,
+      "cap_cores0_5_min_mhz": 3532.0,
+      "cap_cores6_7_min_mhz": 4320.0,
+      "cpu_c_max": 65.7,
+      "gpu_c_max": 51.3,
+      "npu_c_max": 47.6,
+      "ddr_c_max": 48.0,
+      "skin_c_max": 38.9,
+      "batt_c_max": 35.0,
+      "batt_power_w_mean": 1.95
+    },
+    {
+      "rep": "r5",
+      "mhz_cores0_5": 748,
+      "mhz_cores6_7": 1017,
+      "cap_cores0_5_min_mhz": 3532.0,
+      "cap_cores6_7_min_mhz": 4320.0,
+      "cpu_c_max": 65.3,
+      "gpu_c_max": 56.3,
+      "npu_c_max": 50.3,
+      "ddr_c_max": 51.9,
+      "skin_c_max": 39.0,
+      "batt_c_max": 35.0,
+      "batt_power_w_mean": 3.17
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+load=1.023s  td=6 tp=8 madv=0  pss=334MB rss=338MB
+pp2048: median=2345.87 tok/s (min=2345.87 max=2345.87)

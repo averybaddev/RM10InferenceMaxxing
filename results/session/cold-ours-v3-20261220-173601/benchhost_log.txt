@@ -1,0 +1,14 @@
+--------- beginning of main
+         1797784561.375 26453 26470 I RM10    : {"unix":1797784561.375,"thermal_status":0,"headroom10s":0.625,"battery_pct":83,"battery_temp_dc":360,"current_ua":-11000,"voltage_uv":8353000,"mem_available_mb":6176}
+         1797784562.425 26453 26470 I RM10    : {"unix":1797784562.424,"thermal_status":0,"headroom10s":0.624,"battery_pct":83,"battery_temp_dc":360,"current_ua":21000,"voltage_uv":8356000,"mem_available_mb":6176}
+         1797784563.222 26453 26470 I RM10    : {"unix":1797784563.222,"thermal_status":0,"headroom10s":0.624,"battery_pct":83,"battery_temp_dc":350,"current_ua":20000,"voltage_uv":8334000,"mem_available_mb":4226}
+         1797784564.246 26453 26470 I RM10    : {"unix":1797784564.245,"thermal_status":0,"headroom10s":0.624,"battery_pct":83,"battery_temp_dc":350,"current_ua":-141000,"voltage_uv":8258000,"mem_available_mb":3880}
+         1797784565.285 26453 26470 I RM10    : {"unix":1797784565.285,"thermal_status":0,"headroom10s":0.623,"battery_pct":83,"battery_temp_dc":350,"current_ua":-294000,"voltage_uv":8332000,"mem_available_mb":4242}
+         1797784566.323 26453 26470 I RM10    : {"unix":1797784566.323,"thermal_status":0,"headroom10s":0.623,"battery_pct":83,"battery_temp_dc":350,"current_ua":-389000,"voltage_uv":8253000,"mem_available_mb":4022}
+         1797784567.350 26453 26470 I RM10    : {"unix":1797784567.350,"thermal_status":0,"headroom10s":0.627,"battery_pct":83,"battery_temp_dc":350,"current_ua":-652000,"voltage_uv":8195000,"mem_available_mb":6330}
+         1797784568.384 26453 26470 I RM10    : {"unix":1797784568.384,"thermal_status":0,"headroom10s":0.630,"battery_pct":83,"battery_temp_dc":350,"current_ua":-676000,"voltage_uv":8250000,"mem_available_mb":4063}
+         1797784569.405 26453 26470 I RM10    : {"unix":1797784569.405,"thermal_status":0,"headroom10s":0.634,"battery_pct":83,"battery_temp_dc":350,"current_ua":-765000,"voltage_uv":8138000,"mem_available_mb":6345}
+         1797784570.206 26453 26470 I RM10    : {"unix":1797784570.206,"thermal_status":0,"headroom10s":0.634,"battery_pct":83,"battery_temp_dc":350,"current_ua":-698000,"voltage_uv":8253000,"mem_available_mb":4070}
+         1797784571.230 26453 26470 I RM10    : {"unix":1797784571.230,"thermal_status":0,"headroom10s":0.638,"battery_pct":83,"battery_temp_dc":350,"current_ua":-675000,"voltage_uv":8258000,"mem_available_mb":4362}
+         1797784572.251 26453 26470 I RM10    : {"unix":1797784572.251,"thermal_status":0,"headroom10s":0.643,"battery_pct":83,"battery_temp_dc":350,"current_ua":-629000,"voltage_uv":8279000,"mem_available_mb":4083}
+         1797784573.278 26453 26470 I RM10    : {"unix":1797784573.278,"thermal_status":0,"headroom10s":0.648,"battery_pct":83,"battery_temp_dc":350,"current_ua":-660000,"voltage_uv":8244000,"mem_available_mb":4055}
