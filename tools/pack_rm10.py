@@ -120,6 +120,69 @@ def pack_gate_up_interleaved(gate_raw, up_raw, hidden_dim, dim):
     return out.tobytes()
 
 
+def pack_q6p_4row(raw_bytes, M, K):
+    """Repack [M, K/256] GGUF block_q6_K (210B) -> [M/4, K/256] rm10_q6p_4row_t (840B).
+
+    Bit-exact lossless repack of the 6-bit quants (0..63) into linear 16-element subblocks
+    arranged in 4 groups of 64 cols (4 subblocks/group) interleaved across 4 rows.
+    """
+    assert M % 4 == 0 and K % 256 == 0
+    nb = K // 256
+    # Process in row-chunks of 1024 rows to keep peak RAM < 100 MB
+    out_chunks = []
+    blk_bytes = 210
+    row_bytes = nb * blk_bytes
+    for r0 in range(0, M, 1024):
+        r1 = min(M, r0 + 1024)
+        nr = r1 - r0
+        nr4 = nr // 4
+        chunk = np.frombuffer(raw_bytes[r0 * row_bytes : r1 * row_bytes], dtype=np.uint8)
+        chunk = chunk.reshape(nr4, 4, nb, 210)
+        # Transpose to [nr4, nb, 4, 210]
+        t = np.transpose(chunk, (0, 2, 1, 3))
+        ql = t[:, :, :, 0:128]      # [nr4, nb, 4, 128]
+        qh = t[:, :, :, 128:192]    # [nr4, nb, 4, 64]
+        sc = t[:, :, :, 192:208]    # [nr4, nb, 4, 16]
+        d  = t[:, :, :, 208:210]    # [nr4, nb, 4, 2]
+
+        # Reconstruct 16 linear subblocks of 16 unsigned 6-bit quants [nr4, nb, 4, 16, 16]
+        q6 = np.empty((nr4, nb, 4, 16, 16), dtype=np.uint8)
+        for half in range(2):
+            ql_h = ql[:, :, :, half * 64 : (half + 1) * 64]
+            qh_h = qh[:, :, :, half * 32 : (half + 1) * 32]
+            for is_idx in range(2):
+                a, b = is_idx * 16, (is_idx + 1) * 16
+                ql0 = ql_h[:, :, :, a:b]
+                ql1 = ql_h[:, :, :, 32 + a : 32 + b]
+                qhv = qh_h[:, :, :, a:b]
+                sb = half * 8 + is_idx
+                q6[:, :, :, sb + 0, :] = (ql0 & 0x0F) | ((qhv & 0x03) << 4)
+                q6[:, :, :, sb + 2, :] = (ql1 & 0x0F) | (((qhv >> 2) & 0x03) << 4)
+                q6[:, :, :, sb + 4, :] = (ql0 >> 4)   | (((qhv >> 4) & 0x03) << 4)
+                q6[:, :, :, sb + 6, :] = (ql1 >> 4)   | (((qhv >> 6) & 0x03) << 4)
+
+        # Now pack into rm10_q6p_4row_t [nr4, nb, 840]:
+        #   ql[4][4*32=128]: group g packs subblocks (4g+0, 4g+1, 4g+2, 4g+3)
+        #   qh[4][4*16=64]
+        #   sc[16][4]
+        #   d[4*2=8]
+        out = np.empty((nr4, nb, 840), dtype=np.uint8)
+        ql_out = out[:, :, 0:512].reshape(nr4, nb, 4, 4, 32)
+        qh_out = out[:, :, 512:768].reshape(nr4, nb, 4, 4, 16)
+        for g in range(4):
+            s0 = q6[:, :, :, 4 * g + 0, :]
+            s1 = q6[:, :, :, 4 * g + 1, :]
+            s2 = q6[:, :, :, 4 * g + 2, :]
+            s3 = q6[:, :, :, 4 * g + 3, :]
+            ql_out[:, :, g, :, 0:16]  = (s0 & 0x0F) | ((s2 & 0x0F) << 4)
+            ql_out[:, :, g, :, 16:32] = (s1 & 0x0F) | ((s3 & 0x0F) << 4)
+            qh_out[:, :, g, :, :]     = ((s0 >> 4) & 3) | (((s1 >> 4) & 3) << 2) | (((s2 >> 4) & 3) << 4) | (((s3 >> 4) & 3) << 6)
+        out[:, :, 768:832] = np.transpose(sc, (0, 1, 3, 2)).reshape(nr4, nb, 64)
+        out[:, :, 832:840] = d.reshape(nr4, nb, 8)
+        out_chunks.append(out.tobytes())
+    return b"".join(out_chunks)
+
+
 def main():
     if len(sys.argv) != 3:
         print(f"Usage: {sys.argv[0]} <input.gguf> <output.rm10>", file=sys.stderr)
@@ -224,18 +287,19 @@ def main():
             if (l + 1) % 6 == 0 or l == n_layers - 1:
                 print(f"  packed layers 0..{l} ({fout.tell() / 1e6:.1f} MB)")
 
-        # Final norm + Q6_K token_embd (LM head)
+        # Final norm + Q6_K_4ROW token_embd (LM head)
         _, t_on, b_on = read_t("output_norm.weight")
         assert t_on == "F32"
         off_out_norm = write_aligned(b_on)
         _, _, b_embd = read_t("token_embd.weight")
-        off_tok_embd = write_aligned(b_embd)
+        print("  packing token_embd Q6_K -> Q6_K_4ROW...")
+        off_tok_embd = write_aligned(pack_q6p_4row(b_embd, vocab_size, dim))
         file_size = fout.tell()
 
         # Write header at offset 0 (matches rm10_header_t exact C layout)
         hdr = struct.pack(
             "<8s9Iff4I64I64QQQQ",
-            b"RM10v001", 1, n_layers, dim, hidden_dim, n_heads, n_kv_heads, head_dim,
+            b"RM10v002", 2, n_layers, dim, hidden_dim, n_heads, n_kv_heads, head_dim,
             vocab_size, eos_token, rms_eps, rope_theta,
             0, 0, 0, 0,
             *layer_down_type,

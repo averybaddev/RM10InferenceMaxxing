@@ -18,7 +18,7 @@ int main(int argc, char **argv) {
   double seconds = 600.0;
   rm10_engine_config_t cfg{};
   cfg.max_ctx = 4096;
-  cfg.decode_threads = 2;
+  cfg.decode_threads = 6;
   cfg.prefill_threads = 8;
   cfg.madvise_mode = 0;
 

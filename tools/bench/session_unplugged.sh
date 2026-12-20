@@ -7,7 +7,7 @@
 # Usage:
 #   tools/bench/session_unplugged.sh start <mode> <engine...>
 #     mode:   cold | cold-cached | multiturn | sustained
-#     engine: cpu opencl hexagon hexagon-careful genie
+#     engine: cpu opencl hexagon hexagon-careful genie ours
 #   tools/bench/session_unplugged.sh status [run_id]
 #   tools/bench/session_unplugged.sh pull [run_id|--all] [--clean]
 #   tools/bench/session_unplugged.sh stop
@@ -74,12 +74,14 @@ cmd_start() {
   fi
 
   local S=$DEV_DIR/session M=$DEV_DIR/models/Qwen3-4B-Instruct-2507-Q4_0.gguf
+  local MRM=$DEV_DIR/models/Qwen3-4B-Instruct-2507-Q4_0.rm10
   local MD=$DEV_DIR/genie/qwen3_4b_instruct_2507-genie-w4a16-qualcomm_snapdragon_8_elite_for_galaxy
   local GL=$DEV_DIR/genie/lib
   local BASECFG=$ROOT/native/engines/genie/qwen3-4b-greedy.json
 
   adb shell "mkdir -p $S $UNPLUG_DIR"
   adb push "$ROOT"/build/session/* "$ROOT/native/engines/genie/tokens/pp2048.txt" "$S/" >/dev/null
+  [ ! -f "$ROOT/build/android/ours_session" ] || adb push "$ROOT/build/android/ours_session" "$S/" >/dev/null
   adb push "$ROOT/tools/adb/telemetry_device.sh" "$ROOT/tools/adb/session_device.sh" "$DEV_DIR/" >/dev/null
   adb shell "chmod 755 $S/* $DEV_DIR/telemetry_device.sh $DEV_DIR/session_device.sh"
 
@@ -126,6 +128,10 @@ PY
         adb push "$STAGE_TMP/config-$eng.json" "$MD/config-session.json" >/dev/null
         args="config-session.json $S/pp2048.txt"
         min_mem=${MIN_MEM_MB:-6500} ;;
+      ours)
+        proc=ours_session; pre=""; files=$MRM
+        args="$MRM $S/pp2048.txt -td ${OURS_TD:-6} -tp ${OURS_TP:-8}"
+        min_mem=${MIN_MEM_MB:-3200} ;;
       *) echo "unknown engine $eng" >&2; exit 1 ;;
     esac
     [ "$tool" != sustained ] || args="$args -s $SUS"

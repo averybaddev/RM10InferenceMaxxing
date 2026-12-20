@@ -3,7 +3,7 @@
 #pragma once
 #include <stdint.h>
 
-#define RM10_MAGIC "RM10v001"
+#define RM10_MAGIC "RM10v002"
 #define RM10_MAX_LAYERS 64
 #define RM10_HEADER_BYTES 4096
 
@@ -24,13 +24,19 @@ typedef struct __attribute__((packed)) {
   uint16_t m[4];   // binary16 mins for rows 0..3
 } rm10_q41_4row_t;
 
-// Standard GGUF Q6_K block (256 weights, 210 bytes) — kept bit-exact for token_embd / LM head.
+// 4-row interleaved packed Q6_K block (256 cols x 4 rows = 1024 weights, 840 B = 210 B/row).
+// 4 groups of 64 cols (4 subblocks of 16 cols each):
+//   ql[g][r*32 +  0..15]: low nibbles = sb(g*4+0)[0..15], high nibbles = sb(g*4+2)[0..15]
+//   ql[g][r*32 + 16..31]: low nibbles = sb(g*4+1)[0..15], high nibbles = sb(g*4+3)[0..15]
+//   qh[g][r*16 +  0..15]: bits 1:0 = sb(g*4+0), bits 3:2 = sb(g*4+1), bits 5:4 = sb(g*4+2), bits 7:6 = sb(g*4+3)
+//   sc[s][r]: int8 scale for subblock s (0..15), row r (0..3)
+//   d[r]:     binary16 superblock scale for row r (0..3)
 typedef struct __attribute__((packed)) {
-  uint8_t  ql[128];
-  uint8_t  qh[64];
-  int8_t   scales[16];
-  uint16_t d;      // binary16 superblock scale
-} rm10_q6k_t;
+  uint8_t  ql[4][128];
+  uint8_t  qh[4][64];
+  int8_t   sc[16][4];
+  uint16_t d[4];
+} rm10_q6p_4row_t;
 
 typedef struct __attribute__((packed)) {
   char     magic[8];

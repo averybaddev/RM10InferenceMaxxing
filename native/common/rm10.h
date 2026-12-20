@@ -2,7 +2,9 @@
 // CPU layout on this chip: cpu0-5 = performance cluster, cpu6-7 = prime cluster.
 // (Confirmed per-device by devinfo.sh reading cpufreq max; see results/device_facts.json.)
 #pragma once
+#ifndef _GNU_SOURCE
 #define _GNU_SOURCE
+#endif
 #include <sched.h>
 #include <stdint.h>
 #include <stdio.h>

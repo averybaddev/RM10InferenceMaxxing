@@ -3,7 +3,7 @@
 #   tools/bench/session.sh <mode> <engine...>
 #     mode:   cold | cold-cached | multiturn | sustained   (scenarios: native/bench/session_common.h)
 #             cold evicts the model files from the page cache first; cold-cached leaves them in.
-#     engine: cpu opencl hexagon hexagon-careful genie
+#     engine: cpu opencl hexagon hexagon-careful genie ours
 #   Env: REPS (default 5; sustained 1)  SECONDS_SUSTAINED=600  LABEL=  + limits in tools/adb/thermal.sh
 # Needs tools/build_session.sh, and tools/bench/{llamacpp,genie}.sh run once (they push engines + models).
 # Output: results/session/<mode>-<engine>[-label]-<ts>/r<N>.jsonl, thermal log, telemetry.csv (clocks, throttling, temperatures), summary.json.
@@ -14,9 +14,12 @@ mode=${1:?mode}; shift
 case $mode in cold|cold-cached|multiturn) REPS=${REPS:-5} ;; sustained) REPS=${REPS:-1} ;; *) echo "bad mode" >&2; exit 1 ;; esac
 tool=${mode%-cached}; SUS=${SECONDS_SUSTAINED:-600}
 S=$DEV_DIR/session; M=$DEV_DIR/models/Qwen3-4B-Instruct-2507-Q4_0.gguf
+MRM=$DEV_DIR/models/Qwen3-4B-Instruct-2507-Q4_0.rm10
 MD=$DEV_DIR/genie/qwen3_4b_instruct_2507-genie-w4a16-qualcomm_snapdragon_8_elite_for_galaxy; GL=$DEV_DIR/genie/lib
 BASECFG=$ROOT/native/engines/genie/qwen3-4b-greedy.json
-adb shell mkdir -p $S; adb push "$ROOT"/build/session/* "$ROOT/native/engines/genie/tokens/pp2048.txt" $S/ >/dev/null; adb shell "chmod 755 $S/*"
+adb shell mkdir -p $S; adb push "$ROOT"/build/session/* "$ROOT/native/engines/genie/tokens/pp2048.txt" $S/ >/dev/null
+[ ! -f "$ROOT/build/android/ours_session" ] || adb push "$ROOT/build/android/ours_session" $S/ >/dev/null
+adb shell "chmod 755 $S/*"
 rm10_ensure_benchhost; sleep 2
 
 for eng in "$@"; do
@@ -40,6 +43,7 @@ json.dump(c, open(sys.argv[2], "w"), indent=2)
 PY
       adb push "$out/config.json" $MD/config-session.json >/dev/null
       args="config-session.json $S/pp2048.txt" ;;
+    ours)    proc=ours_session; pre=""; files=$MRM; args="$MRM $S/pp2048.txt -td ${OURS_TD:-6} -tp ${OURS_TP:-8}" ;;
     *) echo "unknown engine $eng" >&2; exit 1 ;;
   esac
   [ $tool != sustained ] || args="$args -s $SUS"

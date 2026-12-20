@@ -54,7 +54,8 @@ struct LayerPtrs {
 struct AdaptivePool {
   int max_nt = 1;
   int active_nt = 1;
-  std::function<void(int tid, int nt)> task;
+  void (*task_fn)(void *, int, int) = nullptr;
+  void *task_ctx = nullptr;
 
   std::atomic<int> gen{0};
   std::atomic<int> done{0};
@@ -70,11 +71,34 @@ struct AdaptivePool {
   struct WArg { AdaptivePool *pool; int tid; };
   WArg wargs[RM10_N_CPUS]{};
 
+  // Default order: 6 homogeneous performance cores (cpu5..0, shared 12 MB L2, zero Tj fade)
+  // first for decode, plus the 2 prime cores (cpu7, cpu6) for 8-core prefill.
+  int cpu_map[RM10_N_CPUS]{5, 4, 3, 2, 1, 0, 7, 6};
+
   void init(int nt) {
     if (nt < 1) nt = 1;
     if (nt > RM10_N_CPUS) nt = RM10_N_CPUS;
     max_nt = nt;
-    rm10_pin(rm10_cpu_order[0]);
+    const char *cm = getenv("RM10_CPUS");
+    if (cm && cm[0]) {
+      bool used[RM10_N_CPUS] = {};
+      int k = 0;
+      const char *p = cm;
+      while (*p && k < RM10_N_CPUS) {
+        int c = atoi(p);
+        if (c >= 0 && c < RM10_N_CPUS && !used[c]) {
+          cpu_map[k++] = c;
+          used[c] = true;
+        }
+        while (*p && *p != ',') p++;
+        if (*p == ',') p++;
+      }
+      for (int i = 0; i < RM10_N_CPUS && k < RM10_N_CPUS; i++) {
+        int c = rm10_cpu_order[i];
+        if (!used[c]) { cpu_map[k++] = c; used[c] = true; }
+      }
+    }
+    rm10_pin(cpu_map[0]);
     for (int t = 1; t < max_nt; t++) {
       wargs[t] = {this, t};
       pthread_create(&th[t], nullptr, &AdaptivePool::worker_entry, &wargs[t]);
@@ -112,12 +136,14 @@ struct AdaptivePool {
     while (spinning.load(std::memory_order_acquire) > 0) __asm__ volatile("yield");
   }
 
-  void run(const std::function<void(int tid, int nt)> &fn) {
+  template <class F>
+  void run(F &&fn) {
     if (active_nt <= 1) {
       fn(0, 1);
       return;
     }
-    task = fn;
+    task_ctx = (void *)&fn;
+    task_fn = [](void *ctx, int tid, int nt) { (*(F *)ctx)(tid, nt); };
     done.store(0, std::memory_order_relaxed);
     gen.fetch_add(1, std::memory_order_release);
     fn(0, active_nt);
@@ -126,11 +152,30 @@ struct AdaptivePool {
     }
   }
 
+  // Dynamic atomic work-stealing over [0..total) in chunks of `chunk`:
+  // eliminates straggler jitter (IRQs on cpu0) and auto-balances prime vs perf cores!
+  template <class F>
+  void run_dynamic(int total, int chunk, F &&fn) {
+    if (active_nt <= 1) {
+      fn(0, total);
+      return;
+    }
+    std::atomic<int> cursor{0};
+    run([&](int, int) {
+      for (;;) {
+        int a = cursor.fetch_add(chunk, std::memory_order_relaxed);
+        if (a >= total) break;
+        int b = (a + chunk < total) ? (a + chunk) : total;
+        fn(a, b);
+      }
+    });
+  }
+
   static void *worker_entry(void *arg) {
     WArg *wa = (WArg *)arg;
     AdaptivePool *p = wa->pool;
     int tid = wa->tid;
-    rm10_pin(rm10_cpu_order[tid]);
+    rm10_pin(p->cpu_map[tid]);
 
     for (;;) {
       int my_gen = 0;
@@ -149,7 +194,7 @@ struct AdaptivePool {
         int cur = p->gen.load(std::memory_order_acquire);
         if (cur != my_gen) {
           my_gen = cur;
-          p->task(tid, p->active_nt);
+          p->task_fn(p->task_ctx, tid, p->active_nt);
           p->done.fetch_add(1, std::memory_order_release);
         } else {
           __asm__ volatile("yield");
@@ -172,7 +217,7 @@ struct rm10_engine {
   rm10_header_t hdr{};
   std::vector<LayerPtrs> layers;
   const float *out_norm = nullptr;
-  const rm10_q6k_t *tok_embd = nullptr;
+  const rm10_q6p_4row_t *tok_embd = nullptr;
 
   int max_ctx = 4096;
   int ctx_used = 0;
@@ -247,13 +292,11 @@ struct rm10_engine {
 
   void compute_lm_head(const float *x_vec, float *out_logits) {
     const int D = (int)hdr.dim;
-    const int V = (int)hdr.vocab_size;
+    const int V4 = (int)(hdr.vocab_size >> 2);
     const int nb = D >> 8;
     rmsnorm_quantize_q8k(x_vec, out_norm, hdr.rms_eps, xb_lm.data(), D);
-    pool.run([&](int tid, int nt) {
-      int r0 = (int)((int64_t)V * tid / nt);
-      int r1 = (int)((int64_t)V * (tid + 1) / nt);
-      gemv_q6k_slice(tok_embd, xb_lm.data(), out_logits, r0, r1, nb);
+    pool.run_dynamic(V4, 256, [&](int r0, int r1) {
+      gemv_q6p_4row_slice(tok_embd, xb_lm.data(), out_logits, r0, r1, nb);
     });
   }
 
@@ -285,7 +328,7 @@ struct rm10_engine {
     for (int t = 0; t < n_tok; t++) {
       int32_t tok = tokens[t];
       if (tok < 0 || tok >= (int32_t)hdr.vocab_size) tok = 0;
-      dequant_q6k_row(tok_embd + (size_t)tok * nb_emb, x_buf.data() + (size_t)t * D, D);
+      dequant_q6p_4row_one(tok_embd + (size_t)(tok >> 2) * nb_emb, tok & 3, x_buf.data() + (size_t)t * D, D);
     }
     if (prof) t_embd += rm10_now() - tp0;
 
@@ -309,9 +352,7 @@ struct rm10_engine {
 
       // 2b. Fused QKV projection [6144 x 2560]
       const int qkv_r4 = QKV_DIM >> 2;
-      pool.run([&](int tid, int nt) {
-        int r0 = (qkv_r4 * tid) / nt;
-        int r1 = (qkv_r4 * (tid + 1)) / nt;
+      pool.run_dynamic(qkv_r4, 32, [&](int r0, int r1) {
         gemm_q40_slice(lp.w_qkv, xb_dim.data(), nb_d, qkv_buf.data(), QKV_DIM, n_tok, r0, r1, nb_d, false);
       });
       if (prof) { double tp1 = rm10_now(); t_qkv += tp1 - tp0; tp0 = tp1; }
@@ -319,10 +360,7 @@ struct rm10_engine {
       // 2c. Fused QK-RMSNorm + RoPE + KV-cache store + 4-Q-per-KV GQA Attention
       __fp16 *kc_l = k_cache + (size_t)l * kv_layer_elems;
       __fp16 *vc_l = v_cache + (size_t)l * kv_layer_elems;
-      pool.run([&](int tid, int nt) {
-        int kh0 = (NKV * tid) / nt;
-        int kh1 = (NKV * (tid + 1)) / nt;
-        if (kh0 >= kh1) return;
+      pool.run_dynamic(NKV, 1, [&](int kh0, int kh1) {
         for (int t = 0; t < n_tok; t++) {
           int pos = start_pos + t;
           float *qkv_t = qkv_buf.data() + (size_t)t * QKV_DIM;
@@ -349,9 +387,7 @@ struct rm10_engine {
       }
       if (prof) { double tp1 = rm10_now(); t_normq += tp1 - tp0; tp0 = tp1; }
       const int d_r4 = D >> 2;
-      pool.run([&](int tid, int nt) {
-        int r0 = (d_r4 * tid) / nt;
-        int r1 = (d_r4 * (tid + 1)) / nt;
+      pool.run_dynamic(d_r4, 16, [&](int r0, int r1) {
         gemm_q40_slice(lp.w_o, xb_q.data(), nb_q, x_buf.data(), D, n_tok, r0, r1, nb_q, true);
       });
       if (prof) { double tp1 = rm10_now(); t_o += tp1 - tp0; tp0 = tp1; }
@@ -369,30 +405,29 @@ struct rm10_engine {
       }
       if (prof) { double tp1 = rm10_now(); t_normq += tp1 - tp0; tp0 = tp1; }
 
-      // 2f. Fused interleaved Gate + Up + SwiGLU [9728 x 2560]
+      // 2f. Fused interleaved Gate + Up + SwiGLU (+ direct Q8_0 quantization for B=1!)
       const int ff_r4 = FF >> 2;
-      pool.run([&](int tid, int nt) {
-        int r0 = (ff_r4 * tid) / nt;
-        int r1 = (ff_r4 * (tid + 1)) / nt;
-        gemm_q40_gate_up_swiglu_slice(lp.w_gate_up, xb_dim.data(), nb_d,
-                                      ffn_mid.data(), FF, n_tok, r0, r1, nb_d);
-      });
-      if (prof) { double tp1 = rm10_now(); t_gu += tp1 - tp0; tp0 = tp1; }
-
-      // 2g. Quantize SwiGLU mid -> Q8_0, then Down [2560 x 9728] + Residual Add into x_buf
       if (n_tok == 1) {
-        quantize_vec_q80(ffn_mid.data(), xb_ff.data(), FF);
+        pool.run_dynamic(ff_r4, 32, [&](int r0, int r1) {
+          gemv_q40_gate_up_swiglu_q80_slice(lp.w_gate_up, xb_dim.data(), xb_ff.data(), r0, r1, nb_d);
+        });
+        if (prof) { double tp1 = rm10_now(); t_gu += tp1 - tp0; tp0 = tp1; }
       } else {
+        pool.run_dynamic(ff_r4, 32, [&](int r0, int r1) {
+          gemm_q40_gate_up_swiglu_slice(lp.w_gate_up, xb_dim.data(), nb_d,
+                                        ffn_mid.data(), FF, n_tok, r0, r1, nb_d);
+        });
+        if (prof) { double tp1 = rm10_now(); t_gu += tp1 - tp0; tp0 = tp1; }
         pool.run([&](int tid, int nt) {
           for (int t = tid; t < n_tok; t += nt) {
             quantize_vec_q80(ffn_mid.data() + (size_t)t * FF, xb_ff.data() + (size_t)t * nb_ff, FF);
           }
         });
+        if (prof) { double tp1 = rm10_now(); t_normq += tp1 - tp0; tp0 = tp1; }
       }
-      if (prof) { double tp1 = rm10_now(); t_normq += tp1 - tp0; tp0 = tp1; }
-      pool.run([&](int tid, int nt) {
-        int r0 = (d_r4 * tid) / nt;
-        int r1 = (d_r4 * (tid + 1)) / nt;
+
+      // 2g. Down [2560 x 9728] + Residual Add into x_buf
+      pool.run_dynamic(d_r4, 16, [&](int r0, int r1) {
         if (lp.down_type == RM10_TYPE_Q4_1_4ROW) {
           gemm_q41_slice((const rm10_q41_4row_t *)lp.w_down, xb_ff.data(), nb_ff,
                          x_buf.data(), D, n_tok, r0, r1, nb_ff, true);
@@ -427,7 +462,7 @@ rm10_engine_t *rm10_engine_create(const rm10_engine_config_t *cfg) {
   auto *e = new rm10_engine();
   if (cfg) e->cfg = *cfg;
   if (e->cfg.max_ctx <= 0) e->cfg.max_ctx = 4096;
-  if (e->cfg.decode_threads <= 0) e->cfg.decode_threads = 2;   // 2 prime cores (70.2 GB/s!)
+  if (e->cfg.decode_threads <= 0) e->cfg.decode_threads = 6;   // 6 homogeneous perf cores (cpu5..0)
   if (e->cfg.prefill_threads <= 0) e->cfg.prefill_threads = 8; // all 8 Oryon cores for compute-bound prefill
   e->max_ctx = e->cfg.max_ctx;
   const char *pe = getenv("RM10_PROFILE");
@@ -502,7 +537,7 @@ int rm10_engine_load(rm10_engine_t *e, const char *model_path) {
     lp.w_down    = take((uint64_t)(D / 4) * (FF / 32) * down_blk);
   }
   e->out_norm = (const float *)(e->mmap_base + e->hdr.off_out_norm);
-  e->tok_embd = (const rm10_q6k_t *)(e->mmap_base + e->hdr.off_tok_embd);
+  e->tok_embd = (const rm10_q6p_4row_t *)(e->mmap_base + e->hdr.off_tok_embd);
 
   // Precompute NeoX RoPE cos/sin table for [0..max_ctx)
   const int half_hd = HD >> 1;
