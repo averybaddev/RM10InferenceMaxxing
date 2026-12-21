@@ -27,8 +27,25 @@ data class ChatMessage(
     val genTokens: Int = 0,
     val tokPerCycle: Double = 1.0,
     val accPct: Double = 0.0,
-    val backend: String = ""
+    val backend: String = "",
+    val error: String? = null,
+    val chatFull: Boolean = false,
+    val note: String? = null
 )
+
+/** One line about the engine for the person using the app. */
+data class Notice(val text: String, val isError: Boolean = false)
+
+/** The three setups worth choosing between. Speeds: results/STEP3_HYBRID.md and STEP4_1_SPECULATIVE.md. */
+enum class EngineMode(val title: String, val sub: String, val useHtp: Boolean, val useEagle3: Boolean) {
+    FASTEST("Fastest", "NPU reads, CPU writes, a small model drafts ahead. 29–36 tok/s", true, true),
+    NO_DRAFT("No drafting", "NPU reads, CPU writes. About 25 tok/s", true, false),
+    CPU_ONLY("CPU only", "Same writing speed, but reads prompts about 20 times slower", false, false);
+
+    companion object {
+        fun of(c: EngineConfigUi) = entries.firstOrNull { it.useHtp == c.useHtp && it.useEagle3 == c.useEagle3 && !c.useNgram && c.specMode == 1 }
+    }
+}
 
 data class ModelFilesState(
     val modelsDirPath: String = "",
@@ -44,7 +61,7 @@ data class EngineConfigUi(
     val specMode: Int = 1, // 0=chain, 1=adaptive, 2=tree
     val specK: Int = 5,
     val maxCtx: Int = 4096,
-    val maxNewTokens: Int = 512,
+    val maxNewTokens: Int = 1024,
     val systemPrompt: String = "You are a concise, technically accurate assistant running locally on a RedMagic 10 Pro (Snapdragon 8 Elite)."
 )
 
@@ -67,6 +84,9 @@ data class BenchUiState(
     val history: List<BenchReport> = emptyList()
 )
 
+/** Redrawing the reply takes CPU time from the engine: 12 times a second still reads as continuous. */
+private const val UI_PUSH_MS = 80L
+
 class InferenceViewModel(application: Application) : AndroidViewModel(application) {
     private val appCtx = application.applicationContext
     private val engineDispatcher = Executors.newSingleThreadExecutor { r ->
@@ -88,8 +108,17 @@ class InferenceViewModel(application: Application) : AndroidViewModel(applicatio
     private val _isLoading = MutableStateFlow(false)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
 
-    private val _loadBanner = MutableStateFlow<String?>(null)
-    val loadBanner: StateFlow<String?> = _loadBanner.asStateFlow()
+    private val _notice = MutableStateFlow<Notice?>(null)
+    val notice: StateFlow<Notice?> = _notice.asStateFlow()
+
+    private val prefs = application.getSharedPreferences("ui", Application.MODE_PRIVATE)
+    private val _theme = MutableStateFlow(prefs.getString("theme", null))
+    val theme: StateFlow<String?> = _theme.asStateFlow()
+
+    fun setTheme(id: String) {
+        _theme.value = id
+        prefs.edit().putString("theme", id).apply()
+    }
 
     private val _messages = MutableStateFlow<List<ChatMessage>>(emptyList())
     val messages: StateFlow<List<ChatMessage>> = _messages.asStateFlow()
@@ -128,7 +157,7 @@ class InferenceViewModel(application: Application) : AndroidViewModel(applicatio
         if (autoLoad && model != null && tok != null) {
             loadEngine()
         } else if (model == null || tok == null) {
-            _loadBanner.value = "Push .rm10 + .rm10tok files to ${dir.absolutePath}"
+            _notice.value = Notice("The model files are not on this phone yet.", isError = true)
         }
     }
 
@@ -137,17 +166,13 @@ class InferenceViewModel(application: Application) : AndroidViewModel(applicatio
         val model = f.modelFile
         val tok = f.tokenizerFile
         if (model == null || tok == null) {
-            _loadBanner.value = "Missing model (.rm10) or tokenizer (.rm10tok) in models folder."
+            _notice.value = Notice("The model files are not on this phone yet.", isError = true)
             return
         }
         val cfg = _config.value
         viewModelScope.launch(engineDispatcher) {
             _isLoading.value = true
-            _loadBanner.value = if (cfg.useHtp) {
-                "Initializing Hexagon HTP v79 + mmap ${model.name}..."
-            } else {
-                "Loading Pure CPU engine + mmap ${model.name}..."
-            }
+            _notice.value = null
             try {
                 val initJson = NativeEngine.nativeInit(
                     appCtx.applicationInfo.nativeLibraryDir,
@@ -165,15 +190,14 @@ class InferenceViewModel(application: Application) : AndroidViewModel(applicatio
                 val st = NativeEngine.parseStatus(NativeEngine.nativeGetStatus())
                 _status.value = st
                 hasCompletedFirstTurn = false
+                _messages.value = emptyList()      // loading empties the engine's memory of the chat
                 if (res.ok) {
-                    val htpTag = if (res.htpActive) "Hexagon HTP v79" else "CPU SDOT"
-                    val e3Tag = if (st.eagle3Enabled) " + EAGLE-3" else ""
-                    _loadBanner.value = "Ready in ${"%.2f".format(res.loadSeconds)}s · $htpTag$e3Tag · PSS ${res.pssMb} MB"
+                    _notice.value = Notice("Loaded in ${"%.1f".format(Locale.US, res.loadSeconds)} s")
                 } else {
-                    _loadBanner.value = "Load error: ${res.error} (init=$initJson)"
+                    _notice.value = Notice("The model could not be loaded: ${res.error.ifEmpty { initJson }}", isError = true)
                 }
             } catch (t: Throwable) {
-                _loadBanner.value = "Native error: ${t.message}"
+                _notice.value = Notice("The engine failed: ${t.message}", isError = true)
             } finally {
                 _isLoading.value = false
             }
@@ -186,21 +210,21 @@ class InferenceViewModel(application: Application) : AndroidViewModel(applicatio
             _status.value = NativeEngine.parseStatus(NativeEngine.nativeGetStatus())
             _messages.value = emptyList()
             hasCompletedFirstTurn = false
-            _loadBanner.value = "Engine unloaded."
+            _notice.value = null
         }
     }
 
-    fun applyPreset(useHtp: Boolean, useEagle3: Boolean, useNgram: Boolean) {
+    fun applyMode(mode: EngineMode) {
         val prevHtp = _config.value.useHtp
         _config.update {
             it.copy(
-                useHtp = useHtp,
-                useEagle3 = useEagle3,
-                useNgram = useNgram,
+                useHtp = mode.useHtp,
+                useEagle3 = mode.useEagle3,
+                useNgram = false,
                 specMode = 1
             )
         }
-        if (!_status.value.loaded || prevHtp != useHtp) {
+        if (!_status.value.loaded || prevHtp != mode.useHtp) {
             loadEngine()
         } else {
             applySpecLive()
@@ -230,7 +254,6 @@ class InferenceViewModel(application: Application) : AndroidViewModel(applicatio
             _status.value = NativeEngine.parseStatus(NativeEngine.nativeGetStatus())
             hasCompletedFirstTurn = false
             _messages.value = emptyList()
-            _loadBanner.value = "Updated speculative config (chat KV reset)."
         }
     }
 
@@ -254,7 +277,6 @@ class InferenceViewModel(application: Application) : AndroidViewModel(applicatio
         val clean = prompt.trim()
         if (clean.isEmpty() || _liveGen.value.isGenerating || _isLoading.value || _bench.value.isRunning) return
         if (!_status.value.loaded) {
-            _loadBanner.value = "Load model first in the Engine tab."
             return
         }
 
@@ -287,7 +309,7 @@ class InferenceViewModel(application: Application) : AndroidViewModel(applicatio
                     val piece = String(utf8Bytes, Charsets.UTF_8)
                     sb.append(piece)
                     val now = System.currentTimeMillis()
-                    if (now - lastUiPush >= 32L || genCount <= 3) {
+                    if (now - lastUiPush >= UI_PUSH_MS || genCount <= 3) {
                         lastUiPush = now
                         val snap = sb.toString()
                         _messages.update { list ->
@@ -328,10 +350,9 @@ class InferenceViewModel(application: Application) : AndroidViewModel(applicatio
                 val summary = NativeEngine.parseChatSummary(resJson)
                 val finalText = if (summary.ok) {
                     hasCompletedFirstTurn = true
-                    sb.toString().ifEmpty { "(empty response)" }
-                } else {
-                    "Error: ${summary.error}"
-                }
+                    sb.toString()
+                } else ""
+                val full = !summary.ok && summary.error.startsWith("Context limit")
                 _messages.update { list ->
                     list.map { m ->
                         if (m.id == asstId) m.copy(
@@ -343,7 +364,19 @@ class InferenceViewModel(application: Application) : AndroidViewModel(applicatio
                             genTokens = summary.genTokens,
                             tokPerCycle = summary.tokPerCycle,
                             accPct = summary.accPct,
-                            backend = summary.backend
+                            backend = summary.backend,
+                            error = when {
+                                summary.ok -> null
+                                full -> "This chat is full. Start a new one to continue."
+                                else -> "The engine could not answer: ${summary.error}"
+                            },
+                            chatFull = full,
+                            note = when {
+                                !summary.ok || summary.hitEos -> null
+                                summary.stopped -> "Stopped."
+                                summary.ctxUsed + 4 >= summary.maxCtx -> "This chat is full. Start a new one to continue."
+                                else -> "Cut off at ${summary.genTokens} tokens. You can raise the limit in Engine."
+                            }
                         ) else m
                     }
                 }
@@ -352,7 +385,7 @@ class InferenceViewModel(application: Application) : AndroidViewModel(applicatio
                 _messages.update { list ->
                     list.map { m ->
                         if (m.id == asstId) m.copy(
-                            text = "Crash/Error: ${t.message}",
+                            error = "The engine failed: ${t.message}",
                             isStreaming = false
                         ) else m
                     }
@@ -366,7 +399,6 @@ class InferenceViewModel(application: Application) : AndroidViewModel(applicatio
     fun runBenchmark(suite: String) {
         if (_bench.value.isRunning || _liveGen.value.isGenerating || _isLoading.value) return
         if (!_status.value.loaded) {
-            _loadBanner.value = "Load model first before running benchmarks."
             return
         }
 

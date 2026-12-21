@@ -1,224 +1,117 @@
 package dev.rm10.inference.ui
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import dev.rm10.inference.*
+import dev.rm10.inference.BenchItem
+import dev.rm10.inference.BenchReport
+import dev.rm10.inference.InferenceViewModel
+
+private class Suite(val id: String, val title: String, val sub: String)
+
+private val Suites = listOf(
+    Suite("quick", "Quick check", "Reads 512 tokens, writes 128, with and without drafting. About 12 s"),
+    Suite("spec", "Drafting", "Code, math and prose, with and without drafting. About 45 s"),
+    Suite("multiturn", "Long chat", "Five turns in one growing chat. About 35 s")
+)
+
+private fun suiteTitle(id: String) = Suites.firstOrNull { it.id == id }?.title ?: id
+
+private val turnRe = Regex("Turn (\\d+) \\(ctx (\\d+)\\)")
+private fun itemTitle(name: String): String = when (name) {
+    "pp512 + tg128 (Base)" -> "Without drafting"
+    "Code tg128 (EAGLE-3)" -> "With drafting, code"
+    "Python Code" -> "Code"
+    "Math Reasoning" -> "Math"
+    "Tech Prose" -> "Prose"
+    else -> turnRe.find(name)?.let { "Turn ${it.groupValues[1]}, ${num(it.groupValues[2].toInt())} tokens in" } ?: name
+}
 
 @Composable
-fun BenchmarkScreen(
-    status: EngineStatus,
-    telemetry: DeviceTelemetry,
-    bench: BenchUiState,
-    onRunSuite: (String) -> Unit,
-    onStop: () -> Unit,
-    onShare: (BenchReport) -> Unit
-) {
-    val ctx = LocalContext.current
+fun BenchmarkScreen(vm: InferenceViewModel, onShare: (BenchReport) -> Unit, onMenu: () -> Unit) = Page("Benchmarks", onMenu) {
+    val c = Ui.c
+    val status by vm.status.collectAsState()
+    val bench by vm.bench.collectAsState()
+    val gen by vm.liveGen.collectAsState()
+    val loading by vm.isLoading.collectAsState()
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(RM10Colors.Bg)
-            .verticalScroll(rememberScrollState())
-            .padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text("ON-DEVICE BENCHMARK", style = MaterialTheme.typography.titleLarge)
-            Text(
-                "%.1f°C · %.1fW".format(telemetry.batteryTempC, telemetry.powerWatts),
-                style = MaterialTheme.typography.labelMedium,
-                color = if (telemetry.batteryTempC >= 42f) RM10Colors.Crimson else RM10Colors.Cyan
-            )
+    Muted(if (status.loaded) "Running a benchmark clears the current chat." else "Load the model in Engine first.", Modifier.padding(bottom = 12.dp))
+    if (bench.isRunning) Panel {
+        Column(Modifier.padding(14.dp)) {
+            Row {
+                Text(bench.stage, Modifier.weight(1f), color = c.text, style = Ui.item)
+                Text("${bench.progressPct}%", color = c.muted, style = Ui.figures)
+            }
+            Muted(bench.detail, Modifier.padding(top = 2.dp, bottom = 12.dp))
+            Meter(bench.progressPct / 100f)
+            Spacer(Modifier.height(14.dp))
+            Btn("Stop", vm::stopBenchmark, icon = Icons.Stop)
         }
-
-        // Suite Launcher Cards
-        BenchSuiteButton(
-            title = "Quick Check (pp512 + tg128)",
-            subtitle = "Verify Hexagon HTP prefill, 6-core CPU decode, and EAGLE-3 coding speed (~12s)",
-            enabled = status.loaded && !bench.isRunning,
-            accent = RM10Colors.Cyan,
-            onClick = { onRunSuite("quick") }
-        )
-        BenchSuiteButton(
-            title = "Speculative Suite (Code · Math · Prose)",
-            subtitle = "Head-to-head Baseline vs EAGLE-3 Adaptive on all 3 realistic prompts (~45s)",
-            enabled = status.loaded && !bench.isRunning,
-            accent = RM10Colors.Crimson,
-            onClick = { onRunSuite("spec") }
-        )
-        BenchSuiteButton(
-            title = "Multi-Turn KV Growth (5 Turns)",
-            subtitle = "512 + 4×256 prefill & 5×128 decode tracking TTFT + decode stability (~35s)",
-            enabled = status.loaded && !bench.isRunning,
-            accent = RM10Colors.Emerald,
-            onClick = { onRunSuite("multiturn") }
-        )
-
-        // Active Progress Card
-        if (bench.isRunning) {
-            Card(
-                colors = CardDefaults.cardColors(containerColor = RM10Colors.SurfaceElevated),
-                border = BorderStroke(1.dp, RM10Colors.Cyan)
-            ) {
-                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(bench.stage, fontWeight = FontWeight.Bold, color = RM10Colors.Cyan)
-                        Text("${bench.progressPct}%", style = MaterialTheme.typography.labelMedium)
-                    }
-                    LinearProgressIndicator(
-                        progress = { bench.progressPct / 100f },
-                        modifier = Modifier.fillMaxWidth(),
-                        color = RM10Colors.Cyan,
-                        trackColor = RM10Colors.Bg
-                    )
-                    Text(bench.detail, fontSize = 12.sp, color = RM10Colors.TextSecondary)
-                    OutlinedButton(
-                        onClick = onStop,
-                        border = BorderStroke(1.dp, RM10Colors.Crimson),
-                        modifier = Modifier.align(Alignment.End)
-                    ) {
-                        Icon(Icons.Default.Stop, null, tint = RM10Colors.Crimson, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(4.dp))
-                        Text("Abort", color = RM10Colors.Crimson)
-                    }
+    } else Panel {
+        Suites.forEachIndexed { i, s ->
+            if (i > 0) Divider()
+            Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(s.title, color = c.text, style = Ui.item)
+                    Muted(s.sub)
                 }
+                Spacer(Modifier.width(12.dp))
+                Btn("Run", { vm.runBenchmark(s.id) }, enabled = status.loaded && !gen.isGenerating && !loading)
             }
         }
+    }
+    if (!bench.isRunning && bench.stage == "Error") Text("The benchmark failed: ${bench.detail}", Modifier.padding(top = 10.dp), color = c.bad, style = Ui.small)
 
-        // Latest Report Card
-        bench.latestReport?.let { report ->
-            ReportCard(
-                report = report,
-                title = "LATEST RESULT · ${report.suite.uppercase()}",
-                onShare = { onShare(report) }
-            )
-        }
+    val latest = bench.latestReport
+    if (latest != null) {
+        SectionLabel("Latest result")
+        ReportPanel(latest, startOpen = true, onShare)
+    }
+    val older = bench.history.filter { it !== latest }
+    if (older.isNotEmpty()) {
+        SectionLabel("Earlier")
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { older.forEach { key(it.timestamp, it.suite) { ReportPanel(it, startOpen = false, onShare) } } }
+    }
+}
 
-        // Saved History
-        if (bench.history.size > 1) {
-            Text(
-                "SAVED RUN HISTORY (${bench.history.size})",
-                style = MaterialTheme.typography.labelMedium,
-                color = RM10Colors.TextSecondary
-            )
-            bench.history.drop(1).forEach { rep ->
-                ReportCard(
-                    report = rep,
-                    title = "${rep.suite.uppercase()} · ${rep.timestamp}",
-                    onShare = { onShare(rep) }
-                )
+@Composable
+private fun ReportPanel(r: BenchReport, startOpen: Boolean, onShare: (BenchReport) -> Unit) {
+    val c = Ui.c
+    var open by rememberSaveable { mutableStateOf(startOpen) }
+    Panel {
+        Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { open = !open }.padding(start = 14.dp, end = 4.dp, top = 5.dp, bottom = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(suiteTitle(r.suite) + if (r.stopped) ", stopped early" else "", color = c.text, style = Ui.item)
+                Muted(r.timestamp.take(16))
             }
+            IconBtn(Icons.Share, "Share the raw result", { onShare(r) }, glyph = 19)
+        }
+        if (open) {
+            if (!r.ok) { Divider(); Text(r.error.ifEmpty { "This run failed." }, Modifier.padding(14.dp), color = c.bad, style = Ui.small) }
+            r.items.forEach { Divider(); ItemRow(it) }
         }
     }
 }
 
 @Composable
-private fun BenchSuiteButton(
-    title: String,
-    subtitle: String,
-    enabled: Boolean,
-    accent: Color,
-    onClick: () -> Unit
-) {
-    Surface(
-        onClick = onClick,
-        enabled = enabled,
-        color = RM10Colors.Surface,
-        shape = RoundedCornerShape(12.dp),
-        border = BorderStroke(1.dp, if (enabled) accent.copy(alpha = 0.5f) else RM10Colors.Border),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Row(
-            modifier = Modifier.padding(14.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(Icons.Default.Speed, null, tint = if (enabled) accent else RM10Colors.TextSecondary)
-            Spacer(Modifier.width(12.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(title, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = RM10Colors.TextPrimary)
-                Text(subtitle, fontSize = 12.sp, color = RM10Colors.TextSecondary)
-            }
-            Icon(Icons.Default.PlayArrow, null, tint = if (enabled) accent else RM10Colors.TextSecondary)
+private fun ItemRow(b: BenchItem) {
+    val c = Ui.c
+    Column(Modifier.padding(horizontal = 14.dp, vertical = 11.dp)) {
+        Row(Modifier.fillMaxWidth()) {
+            Text(itemTitle(b.name), Modifier.weight(1f).alignByBaseline(), color = c.text, style = Ui.item)
+            Text(num(b.tgTps, 1), Modifier.alignByBaseline(), color = c.text, style = Ui.figures)
+            Text(" tok/s", Modifier.alignByBaseline(), color = c.muted, style = Ui.tiny)
         }
-    }
-}
-
-@Composable
-private fun ReportCard(report: BenchReport, title: String, onShare: () -> Unit) {
-    Card(
-        colors = CardDefaults.cardColors(containerColor = RM10Colors.Surface),
-        border = BorderStroke(1.dp, RM10Colors.Border)
-    ) {
-        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column {
-                    Text(title, style = MaterialTheme.typography.labelMedium, color = RM10Colors.Cyan)
-                    Text(
-                        "${report.backend} · PSS ${report.pssMb} MB · Free ${report.freeRamMb} MB",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = RM10Colors.TextSecondary
-                    )
-                }
-                IconButton(onClick = onShare, modifier = Modifier.size(32.dp)) {
-                    Icon(Icons.Default.Share, contentDescription = "Share JSON", tint = RM10Colors.TextSecondary, modifier = Modifier.size(18.dp))
-                }
-            }
-            HorizontalDivider(color = RM10Colors.Border)
-            report.items.forEach { item ->
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text(item.name, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = RM10Colors.TextPrimary)
-                        val speedTxt = if (item.baseTps > 0 && item.speedup > 1.01) {
-                            "%.2f tok/s (%.2fx)".format(item.tgTps, item.speedup)
-                        } else {
-                            "%.2f tok/s".format(item.tgTps)
-                        }
-                        Text(speedTxt, style = MaterialTheme.typography.labelMedium, color = RM10Colors.Emerald)
-                    }
-                    val meta = buildString {
-                        if (item.baseTps > 0) append("Base %.2f · ".format(item.baseTps))
-                        append("Eff %.1f GB/s".format(item.effGbs))
-                        if (item.ppTps > 0) append(" · PP %.0f".format(item.ppTps))
-                        append(" · TTFT %.0fms".format(item.ttftMs))
-                        if (item.tokPerCycle > 1.05) {
-                            append(" · %.2f tok/cyc (%.0f%%)".format(item.tokPerCycle, item.accPct))
-                        }
-                    }
-                    Text(meta, style = MaterialTheme.typography.labelSmall, color = RM10Colors.TextSecondary)
-                }
-                HorizontalDivider(color = RM10Colors.Border.copy(alpha = 0.4f))
-            }
-        }
+        Muted(buildList {
+            if (b.baseTps > 0) add("${num(b.speedup, 2)}× the ${num(b.baseTps, 1)} without drafting")
+            if (b.ppTps > 0 && b.ttftMs > 0) add("read the prompt at ${num(b.ppTps)} tok/s")
+            if (b.ttftMs > 0) add("first token after ${num(b.ttftMs / 1000, 2)} s")
+        }.joinToString(", ").replaceFirstChar { it.uppercase() })
     }
 }

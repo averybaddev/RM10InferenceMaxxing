@@ -3,489 +3,258 @@ package dev.rm10.inference.ui
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
-import android.widget.Toast
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsDraggedAsState
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.*
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupProperties
 import dev.rm10.inference.*
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
-private val QuickPrompts = listOf(
-    "Python LRU Cache" to "Write a clean Python implementation of an LRU cache using a doubly linked list and dictionary with O(1) get and put operations, including type hints.",
-    "Math Train Problem" to "A train leaves Station A at 9:00 AM traveling at 80 km/h. Another train leaves Station B, 420 km away, at 9:30 AM traveling toward Station A at 100 km/h. At what exact time and how far from Station A do they meet? Show step-by-step calculations.",
-    "Why Speculative Decode?" to "Explain in 4 concise bullets how memory bandwidth limits mobile LLM decode and how EAGLE-3 speculative decoding breaks past it with zero quality loss.",
-    "ARMv8.6 i8mm Tip" to "Write a compact C++ ARM NEON i8mm dot-product snippet explaining vmmlaq_s32 tile layout."
+private val Starters = listOf(
+    "Write an LRU cache in Python" to "Write a clean Python implementation of an LRU cache using a doubly linked list and dictionary with O(1) get and put operations, including type hints.",
+    "When do the two trains meet?" to "A train leaves Station A at 9:00 AM traveling at 80 km/h. Another train leaves Station B, 420 km away, at 9:30 AM traveling toward Station A at 100 km/h. At what exact time and how far from Station A do they meet? Show step-by-step calculations.",
+    "Why does memory limit AI speed?" to "Explain in 4 concise bullets how memory bandwidth limits mobile LLM decode and how speculative decoding gets past it without losing quality."
 )
 
 @Composable
-fun ChatScreen(
-    status: EngineStatus,
-    telemetry: DeviceTelemetry,
-    messages: List<ChatMessage>,
-    liveGen: LiveGenMetrics,
-    isLoading: Boolean,
-    loadBanner: String?,
-    onSend: (String) -> Unit,
-    onStop: () -> Unit,
-    onNewChat: () -> Unit
-) {
-    var input by remember { mutableStateOf("") }
-    val listState = rememberLazyListState()
+fun ChatScreen(vm: InferenceViewModel, onMenu: () -> Unit, onEngine: () -> Unit) {
+    val c = Ui.c
+    val messages by vm.messages.collectAsState()
     val ctx = LocalContext.current
-
-    LaunchedEffect(messages.size, messages.lastOrNull()?.text?.length) {
-        if (messages.isNotEmpty()) {
-            listState.animateScrollToItem(messages.lastIndex)
-        }
+    val copy = remember(ctx) {
+        { s: String -> (ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("Reply", s)) }
     }
 
+    Column(Modifier.fillMaxSize()) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 11.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconBtn(Icons.Menu, "Menu", onMenu, boxed = true)
+            Spacer(Modifier.width(12.dp))
+            Wordmark(17.dp)
+            Spacer(Modifier.weight(1f))
+            if (messages.isNotEmpty()) IconBtn(Icons.Plus, "New chat", vm::newChat, boxed = true)
+        }
+        Divider()
+        if (messages.isEmpty()) EmptyChat(vm, onEngine, Modifier.weight(1f))
+        else Transcript(messages, copy, vm::newChat, Modifier.weight(1f))
+        Composer(vm, messages.isNotEmpty(), onEngine)
+    }
+}
+
+@Composable
+private fun EmptyChat(vm: InferenceViewModel, onEngine: () -> Unit, modifier: Modifier) {
+    val c = Ui.c
+    val status by vm.status.collectAsState()
+    val loading by vm.isLoading.collectAsState()
+    val notice by vm.notice.collectAsState()
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(RM10Colors.Bg)
-    ) {
-        // Live Telemetry + Engine HUD Bar
-        LiveHudBar(status = status, telemetry = telemetry, liveGen = liveGen, onNewChat = onNewChat)
-
-        if (isLoading || loadBanner != null) {
-            Surface(
-                color = RM10Colors.SurfaceElevated,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    if (isLoading) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(14.dp),
-                            strokeWidth = 2.dp,
-                            color = RM10Colors.Cyan
-                        )
-                        Spacer(Modifier.width(8.dp))
-                    }
-                    Text(
-                        text = loadBanner ?: "",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = if (isLoading) RM10Colors.Cyan else RM10Colors.TextSecondary,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-            }
-        }
-
-        // Chat Feed or Empty Quick-Start State
-        if (messages.isEmpty()) {
-            EmptyChatState(
-                status = status,
-                onSelectPrompt = { onSend(it) },
-                modifier = Modifier.weight(1f)
-            )
-        } else {
-            LazyColumn(
-                state = listState,
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth(),
-                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                items(messages, key = { it.id }) { msg ->
-                    MessageBubble(msg = msg, onCopy = { text ->
-                        val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                        cm.setPrimaryClip(ClipData.newPlainText("RM10 Output", text))
-                        Toast.makeText(ctx, "Copied to clipboard", Toast.LENGTH_SHORT).show()
-                    })
-                }
-            }
-        }
-
-        // Bottom Input Bar
-        Surface(
-            color = RM10Colors.Surface,
-            tonalElevation = 4.dp,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Row(
-                modifier = Modifier
-                    .padding(horizontal = 10.dp, vertical = 8.dp)
-                    .fillMaxWidth(),
-                verticalAlignment = Alignment.Bottom
-            ) {
-                OutlinedTextField(
-                    value = input,
-                    onValueChange = { input = it },
-                    modifier = Modifier.weight(1f),
-                    placeholder = {
-                        Text(
-                            if (status.loaded) "Ask Qwen3-4B on Snapdragon 8 Elite..." else "Loading engine...",
-                            color = RM10Colors.TextSecondary,
-                            fontSize = 14.sp
-                        )
-                    },
-                    maxLines = 4,
-                    shape = RoundedCornerShape(16.dp),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = RM10Colors.Cyan,
-                        unfocusedBorderColor = RM10Colors.Border,
-                        focusedContainerColor = RM10Colors.Bg,
-                        unfocusedContainerColor = RM10Colors.Bg
-                    ),
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-                    keyboardActions = KeyboardActions(onSend = {
-                        if (input.isNotBlank() && !liveGen.isGenerating) {
-                            onSend(input)
-                            input = ""
-                        }
-                    })
-                )
-                Spacer(Modifier.width(8.dp))
-                if (liveGen.isGenerating) {
-                    FilledIconButton(
-                        onClick = onStop,
-                        colors = IconButtonDefaults.filledIconButtonColors(
-                            containerColor = RM10Colors.Crimson,
-                            contentColor = Color.White
-                        ),
-                        modifier = Modifier.size(48.dp)
-                    ) {
-                        Icon(Icons.Default.Stop, contentDescription = "Stop")
-                    }
-                } else {
-                    FilledIconButton(
-                        onClick = {
-                            if (input.isNotBlank()) {
-                                onSend(input)
-                                input = ""
-                            }
-                        },
-                        enabled = status.loaded && input.isNotBlank(),
-                        colors = IconButtonDefaults.filledIconButtonColors(
-                            containerColor = RM10Colors.Cyan,
-                            contentColor = Color(0xFF002026)
-                        ),
-                        modifier = Modifier.size(48.dp)
-                    ) {
-                        Icon(Icons.Default.ArrowUpward, contentDescription = "Send")
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun LiveHudBar(
-    status: EngineStatus,
-    telemetry: DeviceTelemetry,
-    liveGen: LiveGenMetrics,
-    onNewChat: () -> Unit
-) {
-    Surface(
-        color = RM10Colors.Surface,
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        "RM10",
-                        fontWeight = FontWeight.Black,
-                        fontSize = 18.sp,
-                        color = RM10Colors.Crimson
-                    )
-                    Text(
-                        " INFERENCE",
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 15.sp,
-                        color = RM10Colors.TextPrimary
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    val badgeText = when {
-                        !status.loaded -> "OFFLINE"
-                        status.htpActive && status.eagle3Enabled -> "HTP+EAGLE3"
-                        status.htpActive && status.ngramEnabled -> "HTP+NGRAM"
-                        status.htpActive -> "HTP+CPU"
-                        status.eagle3Enabled -> "CPU+EAGLE3"
-                        else -> "PURE CPU"
-                    }
-                    Surface(
-                        color = if (status.htpActive) Color(0xFF0D2E38) else Color(0xFF2B1C24),
-                        shape = RoundedCornerShape(6.dp),
-                        border = BorderStroke(1.dp, if (status.htpActive) RM10Colors.Cyan else RM10Colors.Crimson)
-                    ) {
-                        Text(
-                            badgeText,
-                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = if (status.htpActive) RM10Colors.Cyan else RM10Colors.Crimson
-                        )
-                    }
-                }
-                TextButton(
-                    onClick = onNewChat,
-                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
-                ) {
-                    Icon(Icons.Default.Refresh, contentDescription = "New Chat", modifier = Modifier.size(16.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text("New", fontSize = 12.sp)
-                }
-            }
-            Spacer(Modifier.height(4.dp))
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                if (liveGen.isGenerating) {
-                    HudPill("%.1f tok/s".format(liveGen.liveTokPerSec), RM10Colors.Emerald)
-                    HudPill("%.0f GB/s".format(liveGen.liveEffGbs), RM10Colors.Cyan)
-                    if (liveGen.liveTokPerCycle > 1.05) {
-                        HudPill("%.2fx cyc".format(liveGen.liveTokPerCycle), RM10Colors.Amber)
-                    }
-                }
-                val tempColor = when {
-                    telemetry.batteryTempC >= 42f -> RM10Colors.Crimson
-                    telemetry.batteryTempC >= 38f -> RM10Colors.Amber
-                    else -> RM10Colors.Emerald
-                }
-                HudPill("%.1f°C".format(telemetry.batteryTempC), tempColor)
-                HudPill("%.1fW".format(telemetry.powerWatts), RM10Colors.TextSecondary)
-                HudPill("RAM %.1fGB".format(telemetry.freeRamMb / 1024f), RM10Colors.TextSecondary)
-                HudPill("CTX ${status.ctxUsed}/${status.maxCtx}", RM10Colors.TextSecondary)
-            }
-        }
-    }
-}
-
-@Composable
-private fun HudPill(text: String, color: Color) {
-    Surface(
-        color = RM10Colors.Bg,
-        shape = RoundedCornerShape(6.dp),
-        border = BorderStroke(0.8.dp, RM10Colors.Border)
-    ) {
-        Text(
-            text = text,
-            modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
-            style = MaterialTheme.typography.labelSmall,
-            color = color
-        )
-    }
-}
-
-@Composable
-private fun EmptyChatState(
-    status: EngineStatus,
-    onSelectPrompt: (String) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(20.dp),
-        verticalArrangement = Arrangement.Center,
+        modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 14.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Icon(
-            Icons.Default.Bolt,
-            contentDescription = null,
-            tint = RM10Colors.Crimson,
-            modifier = Modifier.size(44.dp)
-        )
+        Spacer(Modifier.fillMaxWidth().height(110.dp))
+        Text("How can I help?", color = c.text, style = Ui.title.copy(fontSize = 25.sp, lineHeight = 32.sp))
         Spacer(Modifier.height(8.dp))
-        Text(
-            "Qwen3-4B · Snapdragon 8 Elite",
-            style = MaterialTheme.typography.titleLarge,
-            color = RM10Colors.TextPrimary
-        )
-        Spacer(Modifier.height(4.dp))
-        Text(
-            "Hexagon HTP v79 Prefill · 6-Core CPU + EAGLE-3 Speculative Decode",
-            style = MaterialTheme.typography.bodySmall,
-            color = RM10Colors.TextSecondary
-        )
-        Spacer(Modifier.height(20.dp))
-        QuickPrompts.forEach { (title, prompt) ->
-            OutlinedCard(
-                onClick = { if (status.loaded) onSelectPrompt(prompt) },
-                enabled = status.loaded,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 4.dp),
-                colors = CardDefaults.outlinedCardColors(containerColor = RM10Colors.Surface),
-                border = BorderStroke(1.dp, RM10Colors.Border)
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        Icons.Default.AutoAwesome,
-                        contentDescription = null,
-                        tint = RM10Colors.Cyan,
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Spacer(Modifier.width(10.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(title, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = RM10Colors.TextPrimary)
-                        Text(
-                            prompt,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            fontSize = 12.sp,
-                            color = RM10Colors.TextSecondary
-                        )
-                    }
-                }
+        when {
+            notice?.isError == true -> {
+                Text(notice!!.text, Modifier.widthIn(max = 320.dp), color = c.bad, style = Ui.small, textAlign = TextAlign.Center)
+                Spacer(Modifier.height(14.dp))
+                Btn("Open engine settings", onEngine)
+            }
+            loading -> Muted("Loading the model…")
+            !status.loaded -> {
+                Muted("The model is not loaded.")
+                Spacer(Modifier.height(14.dp))
+                Btn("Load the model", vm::loadEngine, tone = Tone.Primary)
+            }
+            else -> Muted("Qwen3 4B, running entirely on this phone.")
+        }
+        Spacer(Modifier.height(30.dp))
+        Starters.forEach { (title, prompt) ->
+            Text(
+                title,
+                Modifier.padding(vertical = 4.dp).alpha(if (status.loaded) 1f else 0.45f).clip(CircleShape).border(1.dp, c.line, CircleShape)
+                    .clickable(enabled = status.loaded, role = Role.Button) { vm.sendMessage(prompt) }.padding(horizontal = 16.dp, vertical = 11.dp),
+                color = c.text, style = Ui.small
+            )
+        }
+        Spacer(Modifier.height(16.dp))
+    }
+}
+
+@Composable
+private fun Transcript(messages: List<ChatMessage>, copy: (String) -> Unit, onNewChat: () -> Unit, modifier: Modifier) {
+    val list = rememberLazyListState(Int.MAX_VALUE / 2)
+    val dragged by list.interactionSource.collectIsDraggedAsState()
+    val scope = rememberCoroutineScope()
+    var follow by remember { mutableStateOf(true) }      // stick to the end of the reply until the reader scrolls up
+    LaunchedEffect(list) {
+        snapshotFlow { dragged to list.canScrollForward }.collect { (drag, more) -> if (!more) follow = true else if (drag) follow = false }
+    }
+    LaunchedEffect(messages.size) { follow = true }
+    val last = messages.last()
+    val height by remember { derivedStateOf { list.layoutInfo.viewportSize.height } }      // the keyboard opening counts as growth too
+    LaunchedEffect(messages.size, last.text.length, last.isStreaming, follow, height) { if (follow) list.scrollToItem(messages.lastIndex, 1_000_000) }
+
+    Box(modifier.fillMaxWidth()) {
+        LazyColumn(Modifier.fillMaxSize(), list, PaddingValues(start = 14.dp, end = 14.dp, top = 16.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+            items(messages, key = { it.id }, contentType = { it.isUser }) { m -> if (m.isUser) UserMessage(m.text) else Reply(m, copy, onNewChat) }
+        }
+        if (!follow) Box(
+            Modifier.align(Alignment.BottomCenter).padding(bottom = 10.dp).size(40.dp).clip(CircleShape).background(Ui.c.panel2).border(1.dp, Ui.c.line, CircleShape)
+                .clickable(role = Role.Button) { follow = true; scope.launch { list.scrollToItem(messages.lastIndex, 1_000_000) } },
+            Alignment.Center
+        ) { Glyph(Icons.Down, Ui.c.text, 18.dp, "Go to the end") }
+    }
+}
+
+@Composable
+private fun UserMessage(text: String) {
+    val c = Ui.c
+    Box(Modifier.fillMaxWidth().padding(start = 44.dp), Alignment.CenterEnd) {
+        SelectionContainer {
+            Text(text, Modifier.clip(R14).background(c.panel2).border(1.dp, c.line, R14).padding(horizontal = 14.dp, vertical = 10.dp), color = c.text, style = Ui.body)
+        }
+    }
+}
+
+@Composable
+private fun Reply(m: ChatMessage, copy: (String) -> Unit, onNewChat: () -> Unit) {
+    val c = Ui.c
+    var details by rememberSaveable(m.id) { mutableStateOf(false) }
+    Column(Modifier.fillMaxWidth()) {
+        when {
+            m.error != null -> {
+                Text(m.error, color = c.bad, style = Ui.body)
+                if (m.chatFull) { Spacer(Modifier.height(10.dp)); Btn("New chat", onNewChat, icon = Icons.Plus) }
+                return@Column
+            }
+            m.text.isEmpty() && m.isStreaming -> { Muted("Reading your message…"); return@Column }
+            m.text.isEmpty() -> { Muted("Stopped before the first word."); return@Column }
+        }
+        SelectionContainer { Markdown(m.text, copy) }
+        if (m.note != null) Muted(m.note, Modifier.padding(top = 8.dp), if (m.note == "Stopped.") c.muted else c.warn)
+        Row(Modifier.fillMaxWidth().heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (!m.isStreaming) CopyButton { copy(m.text) }
+            if (m.genTokens > 1) Text(
+                "${num(m.tokPerSec, 1)} tok/s · ${m.genTokens} tokens",
+                Modifier.clip(R8).clickable(onClickLabel = "Show speed details") { details = !details }.padding(vertical = 8.dp, horizontal = if (m.isStreaming) 0.dp else 2.dp),
+                color = c.muted, style = Ui.tiny.copy(fontFeatureSettings = "tnum")
+            )
+        }
+        if (details) Column(Modifier.padding(bottom = 6.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Detail("First token after", "${num(m.ttftMs / 1000, 2)} s")
+            Detail("Equivalent memory speed", "${num(m.effGbs)} GB/s")
+            if (m.tokPerCycle > 1.05) {
+                Detail("Tokens per pass", num(m.tokPerCycle, 2))
+                Detail("Drafted tokens kept", "${num(m.accPct)}%")
             }
         }
     }
 }
 
 @Composable
-private fun MessageBubble(msg: ChatMessage, onCopy: (String) -> Unit) {
-    val align = if (msg.isUser) Alignment.End else Alignment.Start
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalAlignment = align
-    ) {
-        Surface(
-            color = if (msg.isUser) Color(0xFF281420) else RM10Colors.Surface,
-            shape = RoundedCornerShape(
-                topStart = 14.dp,
-                topEnd = 14.dp,
-                bottomStart = if (msg.isUser) 14.dp else 4.dp,
-                bottomEnd = if (msg.isUser) 4.dp else 14.dp
-            ),
-            border = BorderStroke(
-                1.dp,
-                if (msg.isUser) RM10Colors.Crimson.copy(alpha = 0.5f) else RM10Colors.Border
-            ),
-            modifier = Modifier.widthIn(max = 340.dp)
+private fun Detail(name: String, value: String) = Row(Modifier.widthIn(max = 290.dp).fillMaxWidth()) {
+    Muted(name, Modifier.weight(1f)); Text(value, color = Ui.c.text, style = Ui.small.copy(fontFeatureSettings = "tnum"))
+}
+
+@Composable
+private fun CopyButton(onClick: () -> Unit) {
+    var done by remember { mutableStateOf(false) }
+    LaunchedEffect(done) { if (done) { delay(1500); done = false } }
+    IconBtn(if (done) Icons.Check else Icons.Copy, if (done) "Copied" else "Copy reply", { onClick(); done = true }, Modifier.offset(x = (-6).dp).width(30.dp), tint = if (done) Ui.c.accent else Ui.c.muted, glyph = 18)
+}
+
+@Composable
+private fun Composer(vm: InferenceViewModel, hasChat: Boolean, onEngine: () -> Unit) {
+    val c = Ui.c
+    val status by vm.status.collectAsState()
+    val gen by vm.liveGen.collectAsState()
+    val loading by vm.isLoading.collectAsState()
+    val bench by vm.bench.collectAsState()
+    var input by rememberSaveable { mutableStateOf("") }
+    val source = remember { MutableInteractionSource() }
+    val focused by source.collectIsFocusedAsState()
+    val ready = status.loaded && !loading && !bench.isRunning
+
+    Column(Modifier.padding(start = 10.dp, end = 10.dp, top = 4.dp, bottom = 10.dp).fillMaxWidth().clip(R14).background(c.panel).border(1.dp, if (focused) c.accent else c.line, R14)) {
+        BasicTextField(
+            input, { input = it },
+            Modifier.fillMaxWidth().heightIn(max = 168.dp).padding(start = 14.dp, end = 14.dp, top = 13.dp, bottom = 4.dp),
+            textStyle = Ui.body.copy(color = c.text), cursorBrush = SolidColor(c.accent), interactionSource = source,
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+            decorationBox = { field -> Box { if (input.isEmpty()) Text(if (bench.isRunning) "A benchmark is running…" else "Message…", color = c.muted, style = Ui.body); field() } }
+        )
+        Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            ModePicker(vm, hasChat, enabled = !gen.isGenerating && !loading && !bench.isRunning, loading, onEngine)
+            Spacer(Modifier.weight(1f))
+            if (hasChat && status.maxCtx > 0) {
+                val used = status.ctxUsed.toFloat() / status.maxCtx
+                Text("${num(used * 100)}% full", Modifier.padding(end = 10.dp), color = if (used > 0.85f) c.warn else c.muted, style = Ui.tiny.copy(fontFeatureSettings = "tnum"))
+            }
+            val canSend = ready && input.isNotBlank()
+            Box(
+                Modifier.size(40.dp).alpha(if (gen.isGenerating || canSend) 1f else 0.4f).clip(CircleShape).background(c.accent)
+                    .clickable(enabled = gen.isGenerating || canSend, role = Role.Button) {
+                        if (gen.isGenerating) vm.stopGeneration() else { vm.sendMessage(input); input = "" }
+                    },
+                Alignment.Center
+            ) { Glyph(if (gen.isGenerating) Icons.Stop else Icons.Up, c.onAccent, 20.dp, if (gen.isGenerating) "Stop" else "Send") }
+        }
+    }
+}
+
+@Composable
+private fun ModePicker(vm: InferenceViewModel, hasChat: Boolean, enabled: Boolean, loading: Boolean, onEngine: () -> Unit) {
+    val c = Ui.c
+    val config by vm.config.collectAsState()
+    var open by remember { mutableStateOf(false) }
+    val current = EngineMode.of(config)
+    Box {
+        Row(
+            Modifier.heightIn(min = 40.dp).clip(R10).clickable(enabled = enabled, role = Role.DropdownList) { open = true }.padding(horizontal = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Column(modifier = Modifier.padding(12.dp)) {
-                if (msg.isUser) {
-                    Text(msg.text, style = MaterialTheme.typography.bodyMedium, color = RM10Colors.TextPrimary)
-                } else {
-                    FormattedAssistantText(
-                        text = if (msg.isStreaming && msg.text.isEmpty()) "Prefilling on Hexagon HTP..." else msg.text,
-                        isStreaming = msg.isStreaming
-                    )
-                }
-
-                if (!msg.isUser && (msg.genTokens > 0 || msg.ttftMs > 0)) {
-                    Spacer(Modifier.height(8.dp))
-                    HorizontalDivider(color = RM10Colors.Border.copy(alpha = 0.6f))
-                    Spacer(Modifier.height(6.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        val metrics = buildString {
-                            append("%.1f tok/s".format(msg.tokPerSec))
-                            append(" · %.0f GB/s".format(msg.effGbs))
-                            append(" · TTFT %.0fms".format(msg.ttftMs))
-                            if (msg.tokPerCycle > 1.05) {
-                                append(" · E3 %.2fx".format(msg.tokPerCycle))
-                            }
-                        }
-                        Text(
-                            text = metrics,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = RM10Colors.Cyan,
-                            modifier = Modifier.weight(1f)
-                        )
-                        IconButton(
-                            onClick = { onCopy(msg.text) },
-                            modifier = Modifier.size(24.dp)
-                        ) {
-                            Icon(
-                                Icons.Default.ContentCopy,
-                                contentDescription = "Copy",
-                                tint = RM10Colors.TextSecondary,
-                                modifier = Modifier.size(14.dp)
-                            )
-                        }
-                    }
-                }
-            }
+            Text(if (loading) "Loading…" else current?.title ?: "Custom", color = if (loading) c.muted else c.text, style = Ui.small.copy(fontWeight = FontWeight.Medium))
+            Spacer(Modifier.width(4.dp))
+            Glyph(Icons.Chevron, c.muted, 16.dp)
         }
-    }
-}
-
-@Composable
-private fun FormattedAssistantText(text: String, isStreaming: Boolean) {
-    // Lightweight fenced code block splitter for crisp Python/C++ readability
-    val parts = remember(text) { text.split("```") }
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        parts.forEachIndexed { idx, part ->
-            val trimmed = part.trim('\n')
-            if (trimmed.isEmpty() && parts.size > 1) return@forEachIndexed
-            if (idx % 2 == 1) {
-                // Code block
-                val firstNl = trimmed.indexOf('\n')
-                val lang = if (firstNl in 1..16) trimmed.substring(0, firstNl).trim() else ""
-                val code = if (lang.isNotEmpty()) trimmed.substring(firstNl + 1) else trimmed
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(RM10Colors.CodeBg)
-                        .padding(10.dp)
-                ) {
-                    if (lang.isNotEmpty()) {
-                        Text(
-                            lang.uppercase(),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = RM10Colors.Amber
-                        )
-                        Spacer(Modifier.height(4.dp))
-                    }
-                    Text(
-                        text = code + if (isStreaming && idx == parts.lastIndex) " ▍" else "",
-                        fontFamily = FontFamily.Monospace,
-                        fontSize = 12.sp,
-                        lineHeight = 17.sp,
-                        color = Color(0xFFD6E4FF),
-                        modifier = Modifier.horizontalScroll(rememberScrollState())
-                    )
+        if (open) Popup(Alignment.BottomStart, onDismissRequest = { open = false }, properties = PopupProperties(focusable = true)) {
+            Column(Modifier.padding(bottom = 46.dp).width(320.dp).clip(R14).background(c.panel2).border(1.dp, c.line, R14).padding(vertical = 5.dp)) {
+                EngineMode.entries.forEach { mode ->
+                    ChoiceRow(mode.title, mode.sub, mode == current, { open = false; if (mode != current) vm.applyMode(mode) })
                 }
-            } else {
-                Text(
-                    text = trimmed + if (isStreaming && idx == parts.lastIndex) " ▍" else "",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = RM10Colors.TextPrimary
-                )
+                Box(Modifier.padding(vertical = 5.dp)) { Divider() }
+                Text("Engine settings", Modifier.fillMaxWidth().clickable(role = Role.Button) { open = false; onEngine() }.padding(horizontal = 14.dp, vertical = 12.dp), color = c.text, style = Ui.item)
+                if (hasChat) Muted("Changing the mode starts a new chat.", Modifier.padding(start = 14.dp, end = 14.dp, bottom = 9.dp))
             }
         }
     }

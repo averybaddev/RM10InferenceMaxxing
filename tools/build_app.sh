@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Reproducible builder & deployer for RM10 Inference Android App (dev.rm10.inference).
 # Usage:
-#   tools/build_app.sh [--release] [--install] [--push-models]
+#   tools/build_app.sh [--debug] [--install] [--push-models]
+# Release is the default: a debug build draws the interface about twice as slowly, on the cores the engine needs.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -9,12 +10,13 @@ export PATH="$HOME/Android/Sdk/platform-tools:$PATH"
 export JAVA_HOME="${JAVA_HOME:-$HOME/.local/jdks/jdk-21}"
 export ANDROID_HOME="${ANDROID_HOME:-$HOME/Android/Sdk}"
 
-VARIANT="Debug"
+VARIANT="Release"
 DO_INSTALL=0
 DO_PUSH_MODELS=0
 for arg in "$@"; do
   case "$arg" in
     --release) VARIANT="Release" ;;
+    --debug) VARIANT="Debug" ;;
     --install) DO_INSTALL=1 ;;
     --push-models) DO_PUSH_MODELS=1 ;;
     *) echo "Unknown arg: $arg" >&2; exit 1 ;;

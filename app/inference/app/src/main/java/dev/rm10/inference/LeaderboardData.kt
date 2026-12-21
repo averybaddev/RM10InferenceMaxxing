@@ -1,76 +1,89 @@
 package dev.rm10.inference
 
-enum class MetricCategory(
-    val title: String,
-    val unit: String,
-    val higherIsBetter: Boolean,
-    val subtitle: String
-) {
-    DECODE("Decode", "tok/s", true, "Qwen3-4B Q4_0 token generation speed (higher is better)"),
-    PREFILL("Prefill", "tok/s", true, "pp512 prompt ingestion throughput (higher is better)"),
-    ENERGY("Energy", "J/tok", false, "Unplugged 10-min sustained total energy per token (lower is better)"),
-    COLD("Cold Start", "s", false, "Evicted page-cache time to first token (lower is better)"),
-    QUALITY("Quality", "KLD", false, "KL divergence vs F16 reference on WikiText-2 (lower is better)")
+enum class MetricCategory(val title: String, val unit: String, val digits: Int, val higherIsBetter: Boolean, val summary: String, val method: String) {
+    DECODE(
+        "Writing", "tok/s", 1, true,
+        "With drafting, our engine writes faster than anything else we tested. Without it, llama.cpp on the CPU is slightly ahead.",
+        "Drafting rows write 256 tokens from real chat prompts. The others write 128 tokens (tg128)."
+    ),
+    PREFILL(
+        "Reading", "tok/s", 0, true,
+        "llama.cpp on the NPU still reads prompts faster than our engine, by 14% at similar accuracy and 28% at its quickest setting.",
+        "Reading a 512-token prompt (pp512)."
+    ),
+    ENERGY(
+        "Energy", "J/token", 3, false,
+        "Our engine uses the least energy per token, 22% less than the best other engine.",
+        "Whole phone, unplugged, writing without a break until the battery reached 44 °C. Shorter is better. Drafting not measured yet."
+    ),
+    COLD(
+        "Cold start", "s", 2, false,
+        "Our engine gives its first word about a second sooner than the best other engine.",
+        "From launch to the first token, with the model files not in memory. Shorter is better."
+    ),
+    QUALITY(
+        "Accuracy", "KLD", 4, false,
+        "On the CPU our engine is level with llama.cpp. Reading on the NPU costs a little accuracy.",
+        "Distance from the full-precision model on WikiText-2. Shorter is better. Drafting does not change it."
+    )
 }
 
-data class LeaderboardEntry(
-    val label: String,
-    val detail: String,
-    val value: Float,
-    val isOurs: Boolean,
-    val isRecord: Boolean = false
-)
+data class LeaderboardEntry(val label: String, val detail: String, val value: Float, val isOurs: Boolean = false)
 
+/**
+ * Medians measured on this phone. Every number is copied from results/BASELINES.md, STEP2_OURS.md,
+ * STEP3_HYBRID.md or STEP4_1_SPECULATIVE.md: change those first, then this.
+ */
 object LeaderboardData {
-    // Verified on-device measurements from RedMagic 10 Pro (SM8750, Rise + 100% fan)
-    // Sources: results/STEP2_OURS.md, results/STEP3_HYBRID.md, results/STEP4_1_SPECULATIVE.md
-    fun entriesFor(category: MetricCategory): List<LeaderboardEntry> = when (category) {
-        MetricCategory.DECODE -> listOf(
-            LeaderboardEntry("Ours v4 EAGLE-3 (Code)", "1.47x spec · 85.1 GB/s eff · 0 KLD", 35.92f, isOurs = true, isRecord = true),
-            LeaderboardEntry("Ours v4 EAGLE-3 (Math)", "1.46x spec · 83.3 GB/s eff · 0 KLD", 35.15f, isOurs = true),
-            LeaderboardEntry("Ours v4 EAGLE-3 (Prose)", "1.22x spec · 69.4 GB/s eff · 0 KLD", 29.30f, isOurs = true),
-            LeaderboardEntry("Ours v3 Hybrid (Base)", "6 perf cores · 58.7 GB/s", 24.76f, isOurs = true),
-            LeaderboardEntry("Qualcomm Genie NPU", "HTP INT4 · W4A16", 24.66f, isOurs = false),
-            LeaderboardEntry("Ours v2 Pure CPU", "6 perf cores · Q4_0_4ROW", 24.62f, isOurs = true),
-            LeaderboardEntry("llama.cpp GPU (OpenCL)", "Adreno 830 Q4_0", 23.81f, isOurs = false),
-            LeaderboardEntry("llama.cpp Hexagon", "HTP v79 Q4_0", 23.09f, isOurs = false),
-            LeaderboardEntry("llama.cpp CPU", "8 Oryon threads", 21.84f, isOurs = false)
-        )
+    private fun ours(label: String, detail: String, value: Float) = LeaderboardEntry(label, detail, value, isOurs = true)
 
-        MetricCategory.PREFILL -> listOf(
-            LeaderboardEntry("Ours v3/v4 Hybrid HTP", "HTP v79 FP16 FA · zero-copy Q8 KV", 2432.5f, isOurs = true, isRecord = true),
-            LeaderboardEntry("llama.cpp Hexagon", "HTP v79 careful", 1806.0f, isOurs = false),
-            LeaderboardEntry("Qualcomm Genie NPU", "HTP INT4", 1188.0f, isOurs = false),
-            LeaderboardEntry("llama.cpp GPU (OpenCL)", "Adreno 830", 856.0f, isOurs = false),
-            LeaderboardEntry("llama.cpp CPU", "8 Oryon threads", 514.0f, isOurs = false),
-            LeaderboardEntry("Ours v2 Pure CPU", "8 Oryon threads", 351.0f, isOurs = true)
+    private val rows = mapOf(
+        MetricCategory.DECODE to listOf(
+            ours("Ours, drafting: code", "1.47× its speed without drafting", 35.92f),
+            ours("Ours, drafting: math", "1.46× its speed without drafting", 35.15f),
+            ours("Ours, drafting: prose", "1.22× its speed without drafting", 29.30f),
+            LeaderboardEntry("llama.cpp, CPU", "", 25.29f),
+            ours("Ours, no drafting", "NPU and CPU", 24.76f),
+            ours("Ours, CPU only", "First version", 24.69f),
+            LeaderboardEntry("Qualcomm Genie, NPU", "", 23.93f),
+            LeaderboardEntry("llama.cpp, NPU", "Default 8-bit", 22.80f),
+            LeaderboardEntry("llama.cpp, GPU", "", 21.00f)
+        ),
+        MetricCategory.PREFILL to listOf(
+            LeaderboardEntry("llama.cpp, NPU", "Default 8-bit, less accurate", 3103.2f),
+            LeaderboardEntry("llama.cpp, NPU", "Careful 8-bit", 2768.5f),
+            ours("Ours, NPU and CPU", "", 2432.46f),
+            LeaderboardEntry("Qualcomm Genie, NPU", "", 2197.8f),
+            LeaderboardEntry("llama.cpp, GPU", "", 269.98f),
+            LeaderboardEntry("llama.cpp, CPU", "", 130.94f),
+            ours("Ours, CPU only", "", 113.59f)
+        ),
+        MetricCategory.ENERGY to listOf(
+            ours("Ours, NPU and CPU", "22.1 tok/s at 11.6 W", 0.558f),
+            ours("Ours, CPU only", "20.5 tok/s at 11.8 W", 0.642f),
+            LeaderboardEntry("Qualcomm Genie, NPU", "19.3 tok/s at 12.9 W", 0.717f),
+            LeaderboardEntry("llama.cpp, GPU", "19.7 tok/s at 13.4 W", 0.733f),
+            LeaderboardEntry("llama.cpp, NPU", "19.3 tok/s at 13.4 W", 0.734f),
+            LeaderboardEntry("llama.cpp, CPU", "17.2 tok/s at 13.3 W", 0.830f)
+        ),
+        MetricCategory.COLD to listOf(
+            ours("Ours, CPU only", "0.27 s when already in memory", 1.204f),
+            ours("Ours, NPU and CPU", "0.54 s when already in memory", 1.428f),
+            LeaderboardEntry("llama.cpp, CPU", "1.58 s when already in memory", 2.52f),
+            LeaderboardEntry("llama.cpp, NPU", "3.77 s when already in memory", 3.85f),
+            LeaderboardEntry("Qualcomm Genie, NPU", "4.29 s when already in memory", 4.16f),
+            LeaderboardEntry("llama.cpp, GPU", "10.44 s when already in memory", 10.58f)
+        ),
+        MetricCategory.QUALITY to listOf(
+            LeaderboardEntry("llama.cpp, CPU", "Same top word 90.0% of the time", 0.0530f),
+            ours("Ours, CPU only", "Same top word 90.0% of the time", 0.0542f),
+            LeaderboardEntry("llama.cpp, GPU", "Same top word 89.4% of the time", 0.0594f),
+            LeaderboardEntry("llama.cpp, NPU, careful", "Same top word 89.4% of the time", 0.0599f),
+            ours("Ours, NPU and CPU", "Same top word 89.6% of the time", 0.0604f),
+            LeaderboardEntry("llama.cpp, NPU, default", "Same top word 88.3% of the time", 0.0709f),
+            LeaderboardEntry("Qualcomm Genie, NPU", "Same top word 86.0% of the time", 0.1135f)
         )
+    )
 
-        MetricCategory.ENERGY -> listOf(
-            LeaderboardEntry("Ours v3 Hybrid", "22.09 tok/s sust · 11.63 W mean", 0.558f, isOurs = true, isRecord = true),
-            LeaderboardEntry("Ours v2 Pure CPU", "21.92 tok/s sust · 14.07 W mean", 0.642f, isOurs = true),
-            LeaderboardEntry("Qualcomm Genie NPU", "20.23 tok/s sust · 14.51 W mean", 0.717f, isOurs = false),
-            LeaderboardEntry("llama.cpp GPU (OpenCL)", "20.69 tok/s sust · 15.17 W mean", 0.733f, isOurs = false),
-            LeaderboardEntry("llama.cpp Hexagon", "19.86 tok/s sust · 14.58 W mean", 0.734f, isOurs = false),
-            LeaderboardEntry("llama.cpp CPU", "18.88 tok/s sust · 15.67 W mean", 0.830f, isOurs = false)
-        )
-
-        MetricCategory.COLD -> listOf(
-            LeaderboardEntry("Ours v2 Pure CPU", "Cached: 0.250s · zero-copy mmap", 1.384f, isOurs = true, isRecord = true),
-            LeaderboardEntry("Ours v3/v4 Hybrid", "Cached: 0.540s · HTP + mmap", 1.428f, isOurs = true),
-            LeaderboardEntry("llama.cpp CPU", "GGUF mmap", 1.595f, isOurs = false),
-            LeaderboardEntry("llama.cpp GPU (OpenCL)", "OpenCL kernel cache", 4.749f, isOurs = false),
-            LeaderboardEntry("llama.cpp Hexagon", "HTP repack on load", 6.956f, isOurs = false),
-            LeaderboardEntry("Qualcomm Genie NPU", "QNN context binary", 7.110f, isOurs = false)
-        )
-
-        MetricCategory.QUALITY -> listOf(
-            LeaderboardEntry("Ours v3/v4 Hybrid", "PPL 9.503 · Top-1 89.6% · EAGLE-3 0.00 Δ", 0.0604f, isOurs = true, isRecord = true),
-            LeaderboardEntry("Ours v2 Pure CPU", "PPL 9.524 · Top-1 89.6%", 0.0612f, isOurs = true),
-            LeaderboardEntry("llama.cpp CPU", "PPL 9.514 · Top-1 89.6%", 0.0616f, isOurs = false),
-            LeaderboardEntry("llama.cpp Hexagon", "PPL 9.516 · Top-1 89.4%", 0.0628f, isOurs = false),
-            LeaderboardEntry("llama.cpp GPU (OpenCL)", "PPL 9.597 · Top-1 89.4%", 0.0672f, isOurs = false),
-            LeaderboardEntry("Qualcomm Genie NPU", "PPL 9.889 · Top-1 86.0% (INT4)", 0.1135f, isOurs = false)
-        )
-    }
+    fun entriesFor(category: MetricCategory): List<LeaderboardEntry> = rows.getValue(category)
 }

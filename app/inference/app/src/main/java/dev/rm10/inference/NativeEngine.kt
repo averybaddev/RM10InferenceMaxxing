@@ -61,6 +61,7 @@ data class ChatTurnSummary(
     val accPct: Double = 0.0,
     val specCycles: Int = 0,
     val stopped: Boolean = false,
+    val hitEos: Boolean = true,
     val backend: String = "",
     val error: String = ""
 )
@@ -180,6 +181,7 @@ object NativeEngine {
             accPct = j.optDouble("acc_pct", 0.0),
             specCycles = j.optInt("spec_cycles", 0),
             stopped = j.optBoolean("stopped", false),
+            hitEos = j.optBoolean("hit_eos", true),
             backend = j.optString("backend", ""),
             error = j.optString("error", "")
         )

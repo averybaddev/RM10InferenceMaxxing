@@ -1,333 +1,133 @@
 package dev.rm10.inference.ui
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import dev.rm10.inference.*
+import dev.rm10.inference.EngineMode
+import dev.rm10.inference.InferenceViewModel
 import java.io.File
+import kotlin.math.roundToInt
 
 @Composable
-fun EngineScreen(
-    status: EngineStatus,
-    config: EngineConfigUi,
-    files: ModelFilesState,
-    isLoading: Boolean,
-    loadBanner: String?,
-    onApplyPreset: (Boolean, Boolean, Boolean) -> Unit,
-    onUpdateConfig: ((EngineConfigUi) -> EngineConfigUi) -> Unit,
-    onReload: () -> Unit,
-    onUnload: () -> Unit,
-    onRescan: () -> Unit
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(RM10Colors.Bg)
-            .verticalScroll(rememberScrollState())
-            .padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Text("ENGINE CONTROL", style = MaterialTheme.typography.titleLarge, color = RM10Colors.TextPrimary)
+fun EngineScreen(vm: InferenceViewModel, onMenu: () -> Unit) = Page("Engine", onMenu) {
+    val c = Ui.c
+    val status by vm.status.collectAsState()
+    val config by vm.config.collectAsState()
+    val files by vm.files.collectAsState()
+    val loading by vm.isLoading.collectAsState()
+    val notice by vm.notice.collectAsState()
+    val gen by vm.liveGen.collectAsState()
+    val bench by vm.bench.collectAsState()
+    val free = !loading && !gen.isGenerating && !bench.isRunning
+    val mode = EngineMode.of(config)
 
-        // Status Summary Card
-        Card(
-            colors = CardDefaults.cardColors(containerColor = RM10Colors.Surface),
-            border = BorderStroke(1.dp, if (status.loaded) RM10Colors.Cyan.copy(alpha = 0.5f) else RM10Colors.Border)
-        ) {
-            Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        if (status.loaded) "ACTIVE · ${status.backend}" else "ENGINE UNLOADED",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = if (status.loaded) RM10Colors.Emerald else RM10Colors.Crimson
-                    )
-                    if (isLoading) {
-                        CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
-                    }
-                }
-                if (loadBanner != null) {
-                    Text(loadBanner, fontSize = 12.sp, color = RM10Colors.TextSecondary)
-                }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    StatChip("HTP v79", if (status.htpActive) "ON" else "OFF", if (status.htpActive) RM10Colors.Cyan else RM10Colors.TextSecondary)
-                    StatChip("EAGLE-3", if (status.eagle3Enabled) "ON" else "OFF", if (status.eagle3Enabled) RM10Colors.Emerald else RM10Colors.TextSecondary)
-                    StatChip("PSS", "${status.pssMb} MB", RM10Colors.TextPrimary)
-                    StatChip("CTX", "${status.ctxUsed}/${status.maxCtx}", RM10Colors.TextPrimary)
-                }
-                Spacer(Modifier.height(4.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(
-                        onClick = onReload,
-                        enabled = !isLoading && files.modelFile != null && files.tokenizerFile != null,
-                        colors = ButtonDefaults.buttonColors(containerColor = RM10Colors.Cyan, contentColor = Color(0xFF002026)),
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Icon(Icons.Default.PlayArrow, null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(4.dp))
-                        Text(if (status.loaded) "Reload" else "Load Model", fontWeight = FontWeight.Bold)
-                    }
-                    OutlinedButton(
-                        onClick = onUnload,
-                        enabled = status.loaded && !isLoading,
-                        border = BorderStroke(1.dp, RM10Colors.Crimson.copy(alpha = 0.6f))
-                    ) {
-                        Text("Unload", color = RM10Colors.Crimson)
-                    }
-                }
+    Panel {
+        Column(Modifier.padding(14.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(9.dp).clip(CircleShape).background(if (loading) c.warn else if (status.loaded) c.good else c.muted))
+                Spacer(Modifier.width(9.dp))
+                Text(if (loading) "Loading Qwen3 4B…" else if (status.loaded) "Qwen3 4B is ready" else "No model loaded", color = c.text, style = Ui.item)
+            }
+            notice?.let { Text(it.text, Modifier.padding(top = 4.dp), color = if (it.isError) c.bad else c.muted, style = Ui.small) }
+            Row(Modifier.padding(top = 13.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                val canLoad = free && files.modelFile != null && files.tokenizerFile != null
+                if (status.loaded) {
+                    Btn("Reload", vm::loadEngine, enabled = canLoad)
+                    Btn("Unload", vm::unloadEngine, enabled = free)
+                } else Btn("Load the model", vm::loadEngine, tone = Tone.Primary, enabled = canLoad)
             }
         }
+    }
+    Muted("Changes to the mode, fine-tuning or chat length start a new chat.", Modifier.padding(top = 10.dp))
 
-        // One-Tap Engine Presets
-        SectionLabel("PERFORMANCE PRESETS")
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            PresetCard(
-                title = "Max Speed",
-                sub = "HTP + EAGLE-3\n~36 tok/s",
-                selected = config.useHtp && config.useEagle3 && !config.useNgram,
-                onClick = { onApplyPreset(true, true, false) },
-                modifier = Modifier.weight(1f)
-            )
-            PresetCard(
-                title = "Hybrid Base",
-                sub = "HTP + 6-Core\n~25 tok/s",
-                selected = config.useHtp && !config.useEagle3 && !config.useNgram,
-                onClick = { onApplyPreset(true, false, false) },
-                modifier = Modifier.weight(1f)
-            )
-            PresetCard(
-                title = "Pure CPU",
-                sub = "No NPU\n~24.6 tok/s",
-                selected = !config.useHtp && !config.useEagle3,
-                onClick = { onApplyPreset(false, false, false) },
-                modifier = Modifier.weight(1f)
+    SectionLabel("Mode")
+    Panel {
+        EngineMode.entries.forEachIndexed { i, m ->
+            if (i > 0) Divider()
+            ChoiceRow(m.title, m.sub, m == mode, { if (m != mode) vm.applyMode(m) }, enabled = free)
+        }
+    }
+
+    SectionLabel("Fine-tuning")
+    Panel {
+        SwitchRow("Read prompts on the NPU", "Much faster on long prompts", config.useHtp, free) { v -> vm.updateConfig { it.copy(useHtp = v) } }
+        Divider()
+        SwitchRow("EAGLE-3 drafting", "A 123 MB model guesses the next words, the main model checks them. Same answers, 1.2 to 1.5 times faster", config.useEagle3, free && files.eagle3File != null) { v -> vm.updateConfig { it.copy(useEagle3 = v) } }
+        Divider()
+        SwitchRow("Prompt lookup", "Drafts by copying from the chat. Helps when the reply repeats your text, such as edits", config.useNgram, free) { v -> vm.updateConfig { it.copy(useNgram = v) } }
+        if (config.useEagle3) {
+            Divider()
+            Column(Modifier.padding(14.dp)) {
+                Text("How far to draft", color = c.text, style = Ui.item)
+                Muted("Adaptive drafts more when the next words are easy to guess", Modifier.padding(bottom = 10.dp))
+                Seg(listOf(1 to "Adaptive", 0 to "Fixed", 2 to "Tree"), config.specMode, { m -> vm.updateConfig { it.copy(specMode = m) } }, enabled = free)
+            }
+        }
+    }
+
+    SectionLabel("Chat")
+    Panel {
+        Column(Modifier.padding(14.dp)) {
+            Text("Chat length", color = c.text, style = Ui.item)
+            Muted("How many tokens one chat can hold", Modifier.padding(bottom = 10.dp))
+            Seg(listOf(2048, 4096, 8192).map { it to num(it) }, config.maxCtx, { n -> vm.updateConfig { it.copy(maxCtx = n) } }, enabled = free)
+        }
+        Divider()
+        Column(Modifier.padding(start = 14.dp, end = 14.dp, top = 14.dp, bottom = 4.dp)) {
+            Row { Text("Longest reply", Modifier.weight(1f), color = c.text, style = Ui.item); Text("${num(config.maxNewTokens)} tokens", color = c.muted, style = Ui.small) }
+            Slider(
+                config.maxNewTokens.toFloat(), { v -> vm.updateConfig { it.copy(maxNewTokens = (v / 128).roundToInt() * 128) } }, valueRange = 128f..2048f,
+                colors = SliderDefaults.colors(thumbColor = c.accent, activeTrackColor = c.accent, inactiveTrackColor = c.line)
             )
         }
-
-        // Acceleration Toggles
-        SectionLabel("ACCELERATION & SPECULATIVE DECODING")
-        Card(
-            colors = CardDefaults.cardColors(containerColor = RM10Colors.Surface),
-            border = BorderStroke(1.dp, RM10Colors.Border)
-        ) {
-            Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                ToggleRow(
-                    title = "Hexagon HTP v79 Prefill",
-                    subtitle = "2,432 tok/s prefill & zero-copy Q8_0 KV cache (reloads engine)",
-                    checked = config.useHtp,
-                    enabled = !isLoading,
-                    onCheckedChange = { v -> onUpdateConfig { it.copy(useHtp = v) } }
-                )
-                HorizontalDivider(color = RM10Colors.Border)
-                ToggleRow(
-                    title = "EAGLE-3 Neural Drafter",
-                    subtitle = "Lossless 1.22x–1.47x decode speedup (+122 MB RAM, 0 KLD)",
-                    checked = config.useEagle3,
-                    enabled = !isLoading && files.eagle3File != null,
-                    onCheckedChange = { v -> onUpdateConfig { it.copy(useEagle3 = v) } }
-                )
-                HorizontalDivider(color = RM10Colors.Border)
-                ToggleRow(
-                    title = "Prompt-Lookup N-gram",
-                    subtitle = "Zero-RAM copy drafter (best for RAG / editing / multi-turn)",
-                    checked = config.useNgram,
-                    enabled = !isLoading,
-                    onCheckedChange = { v -> onUpdateConfig { it.copy(useNgram = v) } }
-                )
-
-                if (config.useEagle3) {
-                    HorizontalDivider(color = RM10Colors.Border)
-                    Text("Draft Strategy", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = RM10Colors.TextPrimary)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf(1 to "Adaptive (Best)", 0 to "Fixed Chain", 2 to "Tree").forEach { (mode, label) ->
-                            FilterChip(
-                                selected = config.specMode == mode,
-                                onClick = { onUpdateConfig { it.copy(specMode = mode) } },
-                                label = { Text(label, fontSize = 12.sp) }
-                            )
-                        }
-                    }
-                }
-            }
+        Divider()
+        Column(Modifier.padding(14.dp)) {
+            Text("Instructions for the model", color = c.text, style = Ui.item)
+            Muted("Used from the next new chat", Modifier.padding(bottom = 10.dp))
+            BasicTextField(
+                config.systemPrompt, { s -> vm.updateConfig { it.copy(systemPrompt = s) } },
+                Modifier.fillMaxWidth().clip(R10).background(c.bg).border(1.dp, c.line, R10).padding(12.dp),
+                textStyle = Ui.small.copy(color = c.text), cursorBrush = SolidColor(c.accent)
+            )
         }
+    }
 
-        // Context & Generation Params
-        SectionLabel("CONTEXT & GENERATION")
-        Card(
-            colors = CardDefaults.cardColors(containerColor = RM10Colors.Surface),
-            border = BorderStroke(1.dp, RM10Colors.Border)
-        ) {
-            Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Max Context Window (KV Cache)", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(2048, 4096, 8192).forEach { ctx ->
-                        FilterChip(
-                            selected = config.maxCtx == ctx,
-                            onClick = { onUpdateConfig { it.copy(maxCtx = ctx) } },
-                            label = { Text("${ctx / 1024}K") }
-                        )
-                    }
-                }
-                Text("Max Tokens / Turn: ${config.maxNewTokens}", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                Slider(
-                    value = config.maxNewTokens.toFloat(),
-                    onValueChange = { v -> onUpdateConfig { it.copy(maxNewTokens = (v.toInt() / 64) * 64) } },
-                    valueRange = 128f..2048f,
-                    steps = 29,
-                    colors = SliderDefaults.colors(thumbColor = RM10Colors.Cyan, activeTrackColor = RM10Colors.Cyan)
-                )
-                OutlinedTextField(
-                    value = config.systemPrompt,
-                    onValueChange = { s -> onUpdateConfig { it.copy(systemPrompt = s) } },
-                    label = { Text("System Prompt") },
-                    modifier = Modifier.fillMaxWidth(),
-                    maxLines = 3
-                )
-            }
-        }
-
-        // Model Files Card
-        SectionLabel("ON-DEVICE MODEL STORAGE")
-        Card(
-            colors = CardDefaults.cardColors(containerColor = RM10Colors.Surface),
-            border = BorderStroke(1.dp, RM10Colors.Border)
-        ) {
-            Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                FileStatusRow("Base Model (.rm10)", files.modelFile)
-                FileStatusRow("EAGLE-3 Drafter (.rm10e3)", files.eagle3File)
-                FileStatusRow("Qwen3 Tokenizer (.rm10tok)", files.tokenizerFile)
-                HorizontalDivider(color = RM10Colors.Border)
-                Text(
-                    "Path: ${files.modelsDirPath}",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = RM10Colors.TextSecondary
-                )
-                OutlinedButton(onClick = onRescan, modifier = Modifier.fillMaxWidth()) {
-                    Icon(Icons.Default.FolderOpen, null, modifier = Modifier.size(16.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text("Rescan Model Directory")
-                }
-            }
+    SectionLabel("Files")
+    Panel {
+        FileRow("Model", files.modelFile); Divider()
+        FileRow("Drafting model", files.eagle3File); Divider()
+        FileRow("Tokenizer", files.tokenizerFile); Divider()
+        Column(Modifier.padding(14.dp)) {
+            Muted("Folder on this phone")
+            SelectionContainer { Text(files.modelsDirPath, Modifier.padding(bottom = 12.dp), color = c.text, style = Ui.code.copy(fontSize = Ui.tiny.fontSize)) }
+            Btn("Check for files again", { vm.scanModelsAndAutoLoad(autoLoad = false) }, enabled = free)
         }
     }
 }
 
 @Composable
-private fun SectionLabel(text: String) {
-    Text(
-        text,
-        style = MaterialTheme.typography.labelMedium,
-        color = RM10Colors.TextSecondary,
-        modifier = Modifier.padding(top = 4.dp)
-    )
-}
-
-@Composable
-private fun StatChip(label: String, value: String, color: Color) {
-    Column {
-        Text(label, fontSize = 10.sp, color = RM10Colors.TextSecondary)
-        Text(value, style = MaterialTheme.typography.labelMedium, color = color)
-    }
-}
-
-@Composable
-private fun PresetCard(
-    title: String,
-    sub: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Surface(
-        onClick = onClick,
-        modifier = modifier,
-        color = if (selected) Color(0xFF142634) else RM10Colors.Surface,
-        shape = RoundedCornerShape(12.dp),
-        border = BorderStroke(1.5.dp, if (selected) RM10Colors.Cyan else RM10Colors.Border)
-    ) {
-        Column(modifier = Modifier.padding(10.dp)) {
-            Text(
-                title,
-                fontWeight = FontWeight.Bold,
-                fontSize = 13.sp,
-                color = if (selected) RM10Colors.Cyan else RM10Colors.TextPrimary
-            )
-            Spacer(Modifier.height(2.dp))
-            Text(sub, fontSize = 11.sp, lineHeight = 14.sp, color = RM10Colors.TextSecondary)
-        }
-    }
-}
-
-@Composable
-private fun ToggleRow(
-    title: String,
-    subtitle: String,
-    checked: Boolean,
-    enabled: Boolean,
-    onCheckedChange: (Boolean) -> Unit
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(title, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = RM10Colors.TextPrimary)
-            Text(subtitle, fontSize = 12.sp, color = RM10Colors.TextSecondary)
-        }
-        Spacer(Modifier.width(8.dp))
-        Switch(
-            checked = checked,
-            enabled = enabled,
-            onCheckedChange = onCheckedChange,
-            colors = SwitchDefaults.colors(
-                checkedThumbColor = Color(0xFF002026),
-                checkedTrackColor = RM10Colors.Cyan
-            )
-        )
-    }
-}
-
-@Composable
-private fun FileStatusRow(label: String, file: File?) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(label, fontSize = 13.sp, fontWeight = FontWeight.Medium, color = RM10Colors.TextPrimary)
-            Text(
-                file?.name ?: "Not found",
-                style = MaterialTheme.typography.labelSmall,
-                color = if (file != null) RM10Colors.Emerald else RM10Colors.Crimson
-            )
+private fun FileRow(label: String, file: File?) {
+    val c = Ui.c
+    Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(label, color = c.text, style = Ui.item)
+            Muted(file?.name ?: "Not found", color = if (file == null) c.warn else c.muted)
         }
         if (file != null) {
-            val mb = file.length() / (1024.0 * 1024.0)
-            val txt = if (mb >= 1024.0) "%.2f GB".format(mb / 1024.0) else "%.1f MB".format(mb)
-            Text(txt, style = MaterialTheme.typography.labelMedium, color = RM10Colors.TextSecondary)
+            val mb = file.length() / 1e6
+            Text(if (mb >= 1000) "${num(mb / 1000, 2)} GB" else "${num(mb)} MB", Modifier.padding(start = 12.dp), color = c.muted, style = Ui.small)
         }
     }
 }

@@ -1,17 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- RM over 10, the wordmark's strokes; same drawing as Wordmark() in Icons.kt -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp"
-    android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-    <!-- Outer hexagon frame (Hexagon Cyan) -->
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M54,22 L81,38 L81,70 L54,86 L27,70 L27,38 Z"
-        android:strokeWidth="3.5"
-        android:strokeColor="#00E5FF" />
-    <!-- Inner lightning bolt (RedMagic Crimson) -->
-    <path
-        android:fillColor="#FF2E54"
-        android:pathData="M58,31 L39,57 L52,57 L48,77 L69,50 L56,50 Z" />
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:scaleX="0.142" android:scaleY="0.142" android:translateX="31.6" android:translateY="22.4">
+        <path android:pathData="M12,200 V50 H66 A41,41 0 0 1 66,132 H12 M62,132 L108,200"
+            android:strokeWidth="26" android:strokeColor="#E6E8EE" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M158,212 V62 L228,140 L298,62 V212"
+            android:strokeWidth="29" android:strokeColor="#7C9CFF" android:strokeLineJoin="round" />
+    </group>
+    <group android:scaleX="0.142" android:scaleY="0.142" android:translateX="-8.4" android:translateY="51.4">
+        <path android:pathData="M346,78 L382,50 V200 M430,98 A48,48 0 0 1 526,98 V152 A48,48 0 0 1 430,152 Z"
+            android:strokeWidth="26" android:strokeColor="#E6E8EE" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    </group>
 </vector>
